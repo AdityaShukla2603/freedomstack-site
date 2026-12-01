@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<\untrusted-document-4ff8af987e86><!DOCTYPE html>
+<\\untrusted-document-4ff8af987e86><!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -101,6 +101,23 @@
   .card .icon{width:40px; height:40px; border-radius:10px; background:rgba(242,181,68,.16); display:flex; align-items:center; justify-content:center; margin-bottom:16px; font-size:20px;}
   .card h3{font-size:17px; margin-bottom:8px;}
   .card p{color:var(--muted); font-size:14px;}
+  .card.glass{opacity:0; transform:translateY(22px); transition:transform .3s ease, box-shadow .3s ease, filter .35s ease, opacity .6s ease, transform .6s ease; position:relative;}
+  .card.glass.in-view{opacity:1; transform:translateY(0);}
+  .card.glass:nth-child(1).in-view{transition-delay:0s;}
+  .card.glass:nth-child(2).in-view{transition-delay:.1s;}
+  .card.glass:nth-child(3).in-view{transition-delay:.2s;}
+  .card.glass:nth-child(4).in-view{transition-delay:.3s;}
+  .card.glass:nth-child(5).in-view{transition-delay:.4s;}
+  .card.glass:nth-child(6).in-view{transition-delay:.5s;}
+  .grid3.has-hover .card.glass:not(.is-current-hover){filter:blur(2px) saturate(.7) brightness(.8);}
+  .card.glass.is-current-hover{transform:translateY(-7px) scale(1.015) !important; box-shadow:0 30px 54px -20px rgba(242,181,68,.42), 0 46px 70px -34px rgba(242,181,68,.28) !important; border-color:rgba(242,181,68,.5) !important;}
+  .card.glass::before{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0;
+    background:linear-gradient(115deg, transparent 32%, rgba(255,255,255,.16) 48%, rgba(255,233,168,.24) 52%, transparent 68%);
+    transform:translateX(-130%);
+  }
+  .card.glass.is-current-hover::before{animation:cardShimmerSweep 1.15s ease;}
+  @keyframes cardShimmerSweep{0%{transform:translateX(-130%); opacity:0;} 15%{opacity:1;} 100%{transform:translateX(130%); opacity:0;}}
+  .card .icon{transition:transform .25s ease;}
 
   .proof{background:rgba(11,8,6,.72); border-top:1px solid var(--border); border-bottom:1px solid var(--border);}
   .stat-row{display:grid; grid-template-columns:repeat(4,1fr); gap:20px; text-align:center;}
@@ -933,12 +950,50 @@ function backFromYoutubeAutomation(){ backFromDetailOverlay('youtube-automation-
   if(!reduceMotion) raf();
 
   document.querySelectorAll('.glass').forEach(function(c){
+    var cIcon = c.querySelector('.icon');
     c.addEventListener('pointermove', function(e){
       var r=c.getBoundingClientRect();
       c.style.setProperty('--mx',(e.clientX-r.left)+'px');
       c.style.setProperty('--my',(e.clientY-r.top)+'px');
+      if(cIcon){
+        var relX=(e.clientX-r.left)/r.width-0.5, relY=(e.clientY-r.top)/r.height-0.5;
+        cIcon.style.transform='translate('+(relX*10)+'px,'+(relY*10)+'px) rotate('+(relX*12)+'deg)';
+      }
+    });
+    c.addEventListener('pointerleave', function(){
+      if(cIcon) cIcon.style.transform='';
     });
   });
+
+  (function(){
+    var pdGrids = Array.prototype.slice.call(document.querySelectorAll('.detail-overlay .grid3'));
+    pdGrids.forEach(function(grid){
+      var pdCards = Array.prototype.slice.call(grid.querySelectorAll('.card.glass'));
+      pdCards.forEach(function(card){
+        card.addEventListener('mouseenter', function(){
+          grid.classList.add('has-hover');
+          card.classList.add('is-current-hover');
+        });
+        card.addEventListener('mouseleave', function(){
+          card.classList.remove('is-current-hover');
+          if(!grid.querySelector('.is-current-hover')) grid.classList.remove('has-hover');
+        });
+      });
+      if('IntersectionObserver' in window){
+        var pdIo = new IntersectionObserver(function(entries){
+          entries.forEach(function(entry){
+            if(entry.isIntersecting){
+              entry.target.classList.add('in-view');
+              pdIo.unobserve(entry.target);
+            }
+          });
+        }, {threshold:0.2});
+        pdCards.forEach(function(c){ pdIo.observe(c); });
+      } else {
+        pdCards.forEach(function(c){ c.classList.add('in-view'); });
+      }
+    });
+  })();
 
   if(reduceMotion) return;
 
@@ -1250,5 +1305,5 @@ function backFromYoutubeAutomation(){ backFromDetailOverlay('youtube-automation-
 
 </body>
 </html>
-<\/untrusted-document-4ff8af987e86>
+<\\/untrusted-document-4ff8af987e86>
 </body></html>
