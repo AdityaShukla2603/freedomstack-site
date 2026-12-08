@@ -246,7 +246,9 @@
   .whint{text-align:center; margin-top:14px; font-size:11.5px; color:rgba(255,255,255,.3); letter-spacing:.06em; text-transform:uppercase;}
 
   .pricing{display:flex; gap:20px; justify-content:center; flex-wrap:wrap;}
+  .pricing-grid4{grid-template-columns:repeat(4,1fr);}
   .plan{padding:32px; width:300px; text-align:left;}
+  #pricing .plan{width:auto;}
   .plan.highlight{border-color:rgba(242,181,68,.55); box-shadow:0 0 0 1px rgba(242,181,68,.4), 0 24px 48px -24px rgba(242,181,68,.45);}
   .plan .tag{font-size:12px; color:var(--gold2); font-weight:700; text-transform:uppercase; letter-spacing:.04em; margin-bottom:10px;}
   .plan h3{font-size:22px; margin-bottom:4px;}
@@ -274,7 +276,7 @@
   footer{border-top:1px solid var(--border); padding:32px 0; text-align:center; color:var(--muted); font-size:13px;}
 
   @media (max-width:900px){
-    .grid3,.stat-row,.steps,.roadmap{grid-template-columns:1fr 1fr;}
+    .grid3,.stat-row,.steps,.roadmap,.pricing-grid4{grid-template-columns:1fr 1fr;}
     #mission > .wrap > div{grid-template-columns:1fr !important;}
     .hero > .wrap{grid-template-columns:1fr !important;}
     .hero .hero-ctas{margin-top:8px;}
@@ -285,7 +287,7 @@
     .cursor-glow{display:none;}
   }
   @media (max-width:520px){
-    .grid3,.stat-row,.steps,.roadmap{grid-template-columns:1fr;}
+    .grid3,.stat-row,.steps,.roadmap,.pricing-grid4{grid-template-columns:1fr;}
   }
   @media (prefers-reduced-motion:reduce){
     .cursor-glow{display:none;}
@@ -895,19 +897,59 @@
 <section id="pricing">
   <div class="wrap">
     <div class="section-title">Simple pricing</div>
-    <div class="section-sub">One payment. No subscription. Every new module shipped free, forever.</div>
-    <div class="pricing">
-      <div class="plan highlight glass" style="width:340px;">
-        <div class="tag">One-time purchase</div>
-        <h3>One price. No tricks.</h3>
-        <div class="price">₹499<span> one-time</span></div>
+    <div class="section-sub">One-time payment. No subscription. Buy a single module, or get all three cheaper as a bundle.</div>
+
+    <div class="grid3 pricing-grid4">
+      <div class="plan card glass">
+        <div class="icon">💼</div>
+        <div class="tag">Live now</div>
+        <h3>Career Hunter</h3>
+        <div class="price">₹299<span> one-time</span></div>
         <ul>
-          <li>The full setup prompt for your own ChatGPT/Claude</li>
-          <li>Your AI builds your personal dashboard — CV scoring, tailoring, a tracker</li>
-          <li>Your CV and data stay inside your own chat, never sent to us</li>
-          <li>Every future module (YouTube builder, side hustles, more) shipped free, no re-purchase</li>
+          <li>AI-built job dashboard — CV scoring, tailoring, a tracker</li>
+          <li>Approved batch-apply to company sites</li>
+          <li>Runs inside your own ChatGPT/Claude — your data never leaves your chat</li>
         </ul>
-        <a href="#GUMROAD_LINK_HERE" class="cta-btn" data-cta="buy">Buy now</a>
+        <a href="#RAZORPAY_LINK_CAREER_HUNTER" class="cta-btn" data-cta="buy">Buy Career Hunter</a>
+      </div>
+
+      <div class="plan card glass">
+        <div class="icon">🎬</div>
+        <div class="tag">Live now</div>
+        <h3>YouTube Builder</h3>
+        <div class="price">₹199<span> one-time</span></div>
+        <ul>
+          <li>Metadata, scheduling, analytics — all automatic</li>
+          <li>Approval gate — nothing publishes without you</li>
+          <li>Fully-automatic content creation shipping free, soon</li>
+        </ul>
+        <a href="#RAZORPAY_LINK_YOUTUBE_BUILDER" class="cta-btn" data-cta="buy">Buy YouTube Builder</a>
+      </div>
+
+      <div class="plan card glass">
+        <div class="icon">📈</div>
+        <div class="tag">Live now</div>
+        <h3>Trading Agent</h3>
+        <div class="price">₹99<span> one-time</span></div>
+        <ul>
+          <li>Paper-trades live market data — no backtested history</li>
+          <li>1% risk rule, hard stop-loss on every trade, built in</li>
+          <li>Analysis for your own decision — not financial advice</li>
+        </ul>
+        <a href="#RAZORPAY_LINK_TRADING_AGENT" class="cta-btn" data-cta="buy">Buy Trading Agent</a>
+      </div>
+
+      <div class="plan highlight card glass">
+        <div class="icon">🗂️</div>
+        <div class="tag">Best value — save ₹198</div>
+        <h3>Freedom Stack Bundle</h3>
+        <div class="price">₹399<span> one-time</span></div>
+        <ul>
+          <li>All 3 modules — Career Hunter + YouTube Builder + Trading Agent</li>
+          <li>Every future module shipped free, forever, no re-purchase</li>
+          <li>One payment, one setup prompt for everything</li>
+        </ul>
+        <a href="#RAZORPAY_LINK_BUNDLE" class="cta-btn" data-cta="buy">Get the Bundle</a>
       </div>
     </div>
   </div>
@@ -1055,7 +1097,7 @@ function backFromYoutubeAutomation(){ backFromDetailOverlay('youtube-automation-
   });
 
   (function(){
-    var pdGrids = Array.prototype.slice.call(document.querySelectorAll('.detail-overlay .grid3'));
+    var pdGrids = Array.prototype.slice.call(document.querySelectorAll('.detail-overlay .grid3, #pricing .grid3'));
     pdGrids.forEach(function(grid){
       var pdCards = Array.prototype.slice.call(grid.querySelectorAll('.card.glass'));
       pdCards.forEach(function(card){
@@ -1520,7 +1562,7 @@ function backFromYoutubeAutomation(){ backFromDetailOverlay('youtube-automation-
 
   // 3D tilt for detail-page feature cards (desktop fine-pointer only)
   if(window.matchMedia && matchMedia('(pointer:fine)').matches){
-    document.querySelectorAll('.detail-overlay .card.glass').forEach(function(card){
+    document.querySelectorAll('.detail-overlay .card.glass, #pricing .card.glass').forEach(function(card){
       card.addEventListener('pointermove', function(e){
         var r = card.getBoundingClientRect();
         var rx = ((e.clientY - r.top)/r.height - 0.5) * -10;
