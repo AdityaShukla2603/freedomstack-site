@@ -14,11 +14,11 @@ Razorpay Dashboard → **Payment Links** (left sidebar) → **Create Payment Lin
 
 For **each** of the 4 products, fill in:
 
-| Field | Career Hunter | YouTube Builder | Trading Agent | Bundle |
+| Field | CareerChoice | YouTube Builder | Trading Agent | Bundle |
 |---|---|---|---|---|
-| **Title** | FreedomStack — Career Hunter | FreedomStack — YouTube Builder | FreedomStack — Trading Agent | FreedomStack — Full Bundle |
+| **Title** | FreedomStack — CareerChoice | FreedomStack — YouTube Builder | FreedomStack — Trading Agent | FreedomStack — Full Bundle |
 | **Amount** | ₹299 | ₹199 | ₹99 | ₹399 |
-| **Description** | Career Hunter module — one-time purchase | YouTube Builder module — one-time purchase | Trading Agent module — one-time purchase | All 3 modules — one-time purchase |
+| **Description** | CareerChoice module — one-time purchase | YouTube Builder module — one-time purchase | Trading Agent module — one-time purchase | All 3 modules — one-time purchase |
 | **Accept partial payments** | No | No | No | No |
 
 Also, for all 4:
@@ -34,7 +34,7 @@ Scroll to **Advanced Options** (or **After Payment** settings, Razorpay's UI nam
 
 | Product | Redirect URL |
 |---|---|
-| Career Hunter | `https://freedomstack.in/deliver-career-hunter.html` |
+| CareerChoice | `https://freedomstack.in/deliver-career-hunter.html` |
 | YouTube Builder | `https://freedomstack.in/deliver-youtube-builder.html` |
 | Trading Agent | `https://freedomstack.in/deliver-trading-agent.html` |
 | Bundle | `https://freedomstack.in/deliver-bundle.html` |
