@@ -44,9 +44,75 @@
   .back-link{display:inline-block; margin-top:6px;}
   details{margin-top:4px;}
   summary{cursor:pointer; color:var(--gold1); font-weight:700; font-size:14px; margin-bottom:10px;}
+
+  /* ---- consent gate ---- */
+  body.consent-locked > *:not(.consent-overlay):not(.fs-hidden-iframe) {
+    filter: blur(10px);
+    pointer-events: none;
+    user-select: none;
+    transition: filter .4s ease;
+  }
+  body:not(.consent-locked) .consent-overlay { display:none; }
+  .consent-overlay {
+    position: fixed; inset:0; z-index:999;
+    background: rgba(4,3,2,.62);
+    display:flex; align-items:center; justify-content:center;
+    padding:20px;
+  }
+  .consent-card {
+    max-width:460px; width:100%;
+    background: linear-gradient(165deg, rgba(255,215,130,.08), rgba(255,215,130,.02)), var(--panel);
+    border:1px solid var(--panel-edge); border-radius:var(--radius);
+    padding:30px; max-height:88vh; overflow-y:auto;
+  }
+  .consent-badge {
+    display:inline-block; font-size:12px; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
+    color:#1a1304; background:linear-gradient(100deg,var(--gold1),var(--gold2)); padding:5px 12px; border-radius:999px; margin-bottom:14px;
+  }
+  .consent-title { font-size:22px; margin-bottom:6px; }
+  .consent-sub { color:var(--muted); font-size:14px; margin-bottom:20px; }
+  .consent-label { display:block; font-size:13px; color:var(--muted); margin-bottom:14px; }
+  .consent-label input {
+    display:block; width:100%; margin-top:6px; background:rgba(0,0,0,.35); border:1px solid var(--border);
+    border-radius:8px; padding:10px 12px; color:var(--text); font-size:14px; font-family:inherit;
+  }
+  .consent-label input:focus { outline:none; border-color:var(--gold2); }
+  .consent-check { display:flex; gap:10px; align-items:flex-start; font-size:12.5px; color:var(--muted); line-height:1.5; margin:18px 0; }
+  .consent-check input { margin-top:3px; accent-color: var(--gold2); flex-shrink:0; }
+  .consent-error { color:#ff8a8a; font-size:13px; margin-bottom:12px; }
+  .consent-submit {
+    width:100%; background:linear-gradient(100deg,var(--gold1),var(--gold2) 60%,var(--gold3)); color:#1a1304;
+    border:none; padding:13px 20px; border-radius:999px; font-weight:800; font-size:15px; cursor:pointer;
+  }
+  .consent-submit:disabled { opacity:.7; cursor:default; }
 </style>
 </head>
-<body>
+<body class="consent-locked">
+<div class="consent-overlay" id="fs-consent-overlay">
+  <div class="consent-card">
+    <div class="consent-badge">One quick step</div>
+    <h2 class="consent-title">Before we unlock your build</h2>
+    <p class="consent-sub">A few details for your license record, then you're straight in — takes 20 seconds.</p>
+    <form id="fs-consent-form">
+      <label class="consent-label">Full Name
+        <input type="text" id="fs-c-name" autocomplete="name" required>
+      </label>
+      <label class="consent-label">Email Address
+        <input type="email" id="fs-c-email" autocomplete="email" required>
+      </label>
+      <label class="consent-label">Phone Number
+        <input type="tel" id="fs-c-phone" autocomplete="tel" required>
+      </label>
+      <label class="consent-check">
+        <input type="checkbox" id="fs-c-agree" required>
+        <span>I understand this is a personal, single-user license. I agree not to resell, redistribute, or share this product, and I consent to FreedomStack storing my name, email, and phone number for order verification and license-compliance purposes.</span>
+      </label>
+      <p class="consent-error" id="fs-consent-error" style="display:none;"></p>
+      <button type="submit" class="consent-submit" id="fs-consent-submit">Unlock my build &rarr;</button>
+    </form>
+  </div>
+</div>
+<iframe name="fs_hidden_iframe" class="fs-hidden-iframe" style="display:none;" title="hidden"></iframe>
 <header><div class="wrap brand"><span class="dot"></span>FreedomStack</div></header>
 
 <section class="hero">
@@ -353,6 +419,75 @@ document.querySelectorAll('.download-btn').forEach(function(btn){
     setTimeout(function(){ btn.textContent = original; btn.classList.remove('done'); }, 1800);
   });
 });
+<script>
+(function(){
+  var PRODUCT_NAME = "Bundle (Career Choice + YouTube Builder + Trading Agent)";
+  var CONSENT_KEY = "fs_consent_bundle";
+  var CONSENT_TEXT = "I understand this is a personal, single-user license. I agree not to resell, redistribute, or share this product, and I consent to FreedomStack storing my name, email, and phone number for order verification and license-compliance purposes.";
+  var FORM_ACTION = "https://docs.google.com/forms/u/0/d/e/1FAIpQLSfa-ni512Edon9QZLWNRuPah0afLeoBbvXLnziz7MQ_re7-cQ/formResponse";
+
+  if (localStorage.getItem(CONSENT_KEY) === '1') {
+    document.body.classList.remove('consent-locked');
+  }
+
+  function submitToGoogleForm(values) {
+    var form = document.createElement('form');
+    form.action = FORM_ACTION;
+    form.method = 'POST';
+    form.target = 'fs_hidden_iframe';
+    form.style.display = 'none';
+    for (var key in values) {
+      var input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = key;
+      input.value = values[key];
+      form.appendChild(input);
+    }
+    document.body.appendChild(form);
+    form.submit();
+    setTimeout(function(){ if (form.parentNode) form.parentNode.removeChild(form); }, 1500);
+  }
+
+  var consentForm = document.getElementById('fs-consent-form');
+  if (!consentForm) return;
+  consentForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = document.getElementById('fs-c-name').value.trim();
+    var email = document.getElementById('fs-c-email').value.trim();
+    var phone = document.getElementById('fs-c-phone').value.trim();
+    var agree = document.getElementById('fs-c-agree').checked;
+    var errorEl = document.getElementById('fs-consent-error');
+
+    if (!name || !email || !phone || !agree) {
+      errorEl.textContent = 'Please fill every field and check the box to continue.';
+      errorEl.style.display = 'block';
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errorEl.textContent = "That email address doesn't look right — please check it.";
+      errorEl.style.display = 'block';
+      return;
+    }
+    errorEl.style.display = 'none';
+
+    var btn = document.getElementById('fs-consent-submit');
+    btn.disabled = true;
+    btn.textContent = 'Unlocking…';
+
+    submitToGoogleForm({
+      'entry.1975861982': name,
+      'entry.65708225': email,
+      'entry.1416586961': phone,
+      'entry.868726173': PRODUCT_NAME,
+      'entry.1984548515': CONSENT_TEXT
+    });
+
+    localStorage.setItem(CONSENT_KEY, '1');
+    setTimeout(function(){
+      document.body.classList.remove('consent-locked');
+    }, 600);
+  });
+})();
 </script>
 </body>
 </html>
