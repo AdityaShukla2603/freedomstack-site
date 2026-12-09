@@ -14,16 +14,16 @@ Razorpay Dashboard → **Payment Links** (left sidebar) → **Create Payment Lin
 
 For **each** of the 4 products, fill in:
 
-| Field | CareerChoice | YouTube Builder | Trading Agent | Bundle |
+| Field | Career Choice | YouTube Builder | Trading Agent | Bundle |
 |---|---|---|---|---|
-| **Title** | FreedomStack — CareerChoice | FreedomStack — YouTube Builder | FreedomStack — Trading Agent | FreedomStack — Full Bundle |
+| **Title** | FreedomStack — Career Choice | FreedomStack — YouTube Builder | FreedomStack — Trading Agent | FreedomStack — Full Bundle |
 | **Amount** | ₹299 | ₹199 | ₹99 | ₹399 |
-| **Description** | CareerChoice module — one-time purchase | YouTube Builder module — one-time purchase | Trading Agent module — one-time purchase | All 3 modules — one-time purchase |
+| **Description** | Career Choice module — one-time purchase | YouTube Builder module — one-time purchase | Trading Agent module — one-time purchase | All 3 modules — one-time purchase |
 | **Accept partial payments** | No | No | No | No |
 
 Also, for all 4:
 - **Customer details to collect**: turn ON **Email** (required — this is how the receipt + delivery page link reaches them if they close the tab). Phone number optional.
-- **Notes** (optional but useful): add a note like `product: career-hunter` so you can tell which product a payment was for when you check your Razorpay dashboard later.
+- **Notes** (optional but useful): add a note like `product: career-choice` so you can tell which product a payment was for when you check your Razorpay dashboard later.
 
 ## Step 3 — Set the redirect URL (the important part)
 
@@ -34,7 +34,7 @@ Scroll to **Advanced Options** (or **After Payment** settings, Razorpay's UI nam
 
 | Product | Redirect URL |
 |---|---|
-| CareerChoice | `https://freedomstack.in/deliver-career-hunter.html` |
+| Career Choice | `https://freedomstack.in/deliver-career-choice.html` |
 | YouTube Builder | `https://freedomstack.in/deliver-youtube-builder.html` |
 | Trading Agent | `https://freedomstack.in/deliver-trading-agent.html` |
 | Bundle | `https://freedomstack.in/deliver-bundle.html` |
@@ -55,7 +55,7 @@ window.RAZORPAY_LINKS = {
 
 ```js
 window.RAZORPAY_LINKS = {
-  "buy-career-hunter":   "https://rzp.io/l/YOUR_REAL_LINK_1",
+  "buy-career-choice":   "https://rzp.io/l/YOUR_REAL_LINK_1",
   "buy-youtube-builder": "https://rzp.io/l/YOUR_REAL_LINK_2",
   "buy-trading-agent":   "https://rzp.io/l/YOUR_REAL_LINK_3",
   "buy-bundle":          "https://rzp.io/l/YOUR_REAL_LINK_4"
