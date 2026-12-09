@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Your Freedom Stack Bundle is ready — FreedomStack</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root{
+    --bg:#040302; --bg2:#0b0806;
+    --panel:rgba(20,16,10,.7); --panel-edge:rgba(255,215,130,.16);
+    --text:#f7f1e3; --muted:#b9ac8e;
+    --gold1:#ffe9a8; --gold2:#f2b544; --gold3:#a8731c;
+    --border:rgba(255,215,130,.14); --radius:16px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.6;}
+  a{color:var(--gold1);}
+  .wrap{max-width:820px; margin:0 auto; padding:0 24px;}
+  header{padding:22px 0; border-bottom:1px solid var(--border);}
+  .brand{font-weight:800; font-size:18px; display:flex; align-items:center; gap:8px;}
+  .brand .dot{width:8px;height:8px;border-radius:50%;background:var(--gold2);}
+  .hero{padding:48px 0 24px; text-align:center;}
+  .pill{display:inline-block; font-size:13px; color:var(--gold1); background:rgba(242,181,68,.1); border:1px solid rgba(242,181,68,.35); padding:6px 14px; border-radius:999px; margin-bottom:18px;}
+  h1{font-size:32px; margin-bottom:14px; font-weight:800;}
+  h1 span{background:linear-gradient(100deg,var(--gold1),var(--gold2) 55%,var(--gold3)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .sub{color:var(--muted); font-size:16px; max-width:640px; margin:0 auto;}
+  section{padding:32px 0;}
+  .glass{background:linear-gradient(165deg, rgba(255,215,130,.07), rgba(255,215,130,.02)), var(--panel); border:1px solid var(--panel-edge); border-radius:var(--radius); padding:28px;}
+  .step-badge{display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:#1a1304; background:linear-gradient(100deg,var(--gold1),var(--gold2)); padding:6px 14px; border-radius:999px; margin-bottom:14px;}
+  .step-badge.alt{background:rgba(255,255,255,.08); color:var(--text); border:1px solid var(--border);}
+  h2{font-size:20px; margin-bottom:8px;}
+  .note{color:var(--muted); font-size:14px; margin-bottom:16px;}
+  pre{white-space:pre-wrap; word-break:break-word; background:rgba(0,0,0,.35); border:1px solid var(--border); border-radius:10px; padding:18px; font-size:13px; line-height:1.6; color:var(--text); max-height:380px; overflow-y:auto; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+  .copy-btn{display:inline-flex; align-items:center; gap:8px; margin-top:14px; background:linear-gradient(100deg,var(--gold1),var(--gold2) 60%,var(--gold3)); color:#1a1304; border:none; padding:10px 20px; border-radius:999px; font-weight:800; font-size:14px; cursor:pointer;}
+  .copy-btn:hover{opacity:.92;}
+  .copy-btn.copied{background:#3ecf8e; color:#06281a;}
+  .divider{height:1px; background:var(--border); margin:36px 0;}
+  footer{border-top:1px solid var(--border); padding:28px 0; text-align:center; color:var(--muted); font-size:13px;}
+  .back-link{display:inline-block; margin-top:6px;}
+  details{margin-top:4px;}
+  summary{cursor:pointer; color:var(--gold1); font-weight:700; font-size:14px; margin-bottom:10px;}
+</style>
+</head>
+<body>
+<header><div class="wrap brand"><span class="dot"></span>FreedomStack</div></header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="pill">Payment received ✓ — Bundle (all 3 modules + future ones free)</span>
+    <h1>Your <span>Freedom Stack Bundle</span> is ready to build.</h1>
+    <p class="sub">Paste the home builder first. Then paste each module whenever your AI asks which one to build next — build all three now, or come back for the rest later. Every future module we ship lands in your inbox free, no re-purchase.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="glass">
+      <span class="step-badge">Paste first — every time, always first</span>
+      <h2>Build your Freedom Stack home</h2>
+      <p class="note">Open a new chat with Claude or ChatGPT (any plan works, no paid API needed) and paste everything in the box below. It will ask your name, show you a theme picker, then ask which module to build first.</p>
+      <pre id="block0">I'm setting up my "Freedom Stack" — a personal dashboard system with three
+modules: a job-search engine (Career Hunter), a paper-trading engine
+(PaperPilot), and a YouTube growth engine. Build it for me, step by step,
+asking me questions as you go. Here's how it should work:
+
+1. SHARED SHELL: Build one home dashboard called "Freedom Stack" as a
+   single self-contained HTML page (CSS+HTML+JS, no build tools, no
+   server). It should list my unlocked modules as cards and let me open
+   each one. Store my settings (my name, my theme choice, which modules
+   I've unlocked) in one small config file/document that every module
+   reads from — this is my single source of truth so that if you build
+   me more modules later, they automatically match my look and settings
+   without me redoing anything.
+
+2. THEME: Show me a theme picker (phone-sized and laptop-sized layouts,
+   whichever I'm using) with 6 options as swatch tiles: 5 premium presets
+   below, plus a 6th "Build Your Own" tile where I can either describe a
+   look in my own words or upload an image, and you generate a matching
+   palette from it. Whichever I pick, save it as one small set of reusable
+   style values that every dashboard — the shell and every module — reads
+   and applies, so they all look and feel like one product, not three
+   separate apps. Use these 5 presets (final, locked-in codes):
+
+   1. Crimson & White — accent gradient linear-gradient(135deg,#7a0d1f,#d81e3f 55%,#ff4d6d); background #ffffff; card border #f1dde1; muted text #8a5a63; ink #2a0a10.
+   2. Sapphire & White — accent gradient linear-gradient(135deg,#0b2a6b,#1d5fd6 55%,#5a9dff); background #ffffff; card border #dde6f7; muted text #5a74a3; ink #0a1d42.
+   3. Gold & Black — metallic accent gradient linear-gradient(100deg,#bf953f,#fcf6ba,#b38728,#fbf5b7,#aa771c); background #0a0a0b; card #141414; card border rgba(191,149,63,.3); muted text #a89470; ink #f3ead9.
+   4. Platinum & Graphite — metallic accent gradient linear-gradient(100deg,#8e97a1,#e9edf1,#b7c0ca,#f3f5f7,#7c8793); background #1c1c1e; card #232325; card border #3a3a3d; muted text #9a9a9d; ink #f1f1f1.
+   5. Emerald & Ivory — accent gradient linear-gradient(135deg,#0b3d2e,#146b4f 55%,#1f9e74); background #faf7ef; card border #e4ddc8; muted text #6b7c71; ink #0b3d2e.
+   6. Build Your Own — I describe a look or upload an image and you generate a matching gradient + ink/muted/border set in the same shape as the 5 presets, then treat it exactly like a 6th named preset.
+
+   All five presets use the same "shine" technique: a diagonal white
+   highlight gradient layered on top of the accent gradient on headers,
+   nav pills and buttons. Gold and Platinum use true 5-stop metallic
+   gradients, not a single flat hex.
+
+3. MODULES: For each module I ask you to build, ask me what I need
+   (my own details — job preferences, trading risk settings, channel
+   niche, whichever applies), then build that module's own dashboard
+   using the SAME shared style values from step 2. Each module should
+   be its own self-contained page/artifact, but visually part of the same
+   Freedom Stack family.
+
+4. SAFETY DEFAULTS: Anything that spends money, sends a message on my
+   behalf, or trades real money must default to OFF/paper-mode/draft-only
+   until I explicitly turn it on.
+
+5. Walk me through this one module at a time. Start by asking my name,
+   then my theme choice, then ask which module I want built first —
+   I own all three (Career Hunter, YouTube Builder, Trading Agent) plus
+   every future module you ship.</pre>
+      <button class="copy-btn" data-target="block0">Copy this</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="glass">
+      <span class="step-badge alt">Whenever it asks for Career Hunter</span>
+      <h2>Build Career Hunter</h2>
+      <p class="note">Have your resume ready to share in the same chat when it asks.</p>
+      <details>
+        <summary>Show the paste block</summary>
+        <pre id="block1">Build my "Career Hunter" module now, using the shared Freedom Stack shell
+and theme from before. Follow this spec exactly.
+
+WHAT THIS IS: A job-search automation system. It runs a daily sweep on
+autopilot — finding roles that match my target criteria, drafting
+applications and outreach messages, and keeping a tidy record of
+everything — while leaving every real-world action (actually sending an
+email, actually submitting an application) behind an explicit approval
+step. I interact with it through one dashboard page that shows what's
+pending, what's been sent, and what needs my decision. Nothing applies to
+a job or emails a recruiter without me saying yes first.
+
+BEFORE YOU START, ASK ME:
+- What roles/titles am I targeting?
+- What locations (or remote-only)?
+- What seniority level?
+- Any must-haves or deal-breakers (salary floor, industry to avoid, etc.)?
+This becomes my Target Profile — editable any time from the dashboard later.
+
+THEN ASK ME TO SHARE MY RESUME directly in this chat. Use this (and only
+this — nothing invented) to tailor applications and outreach messages.
+
+THEN HELP ME CONNECT MY OWN ACCOUNTS:
+- Gmail (or whichever email I want applications/outreach sent from)
+- Telegram (for notifications when something needs my review)
+- GitHub (only if I want a portfolio kept in sync)
+Walk me through authorizing each connection yourself — never ask me to
+share a password directly, always use the official connection flow.
+
+DASHBOARD — build as a single self-contained HTML file (Claude artifact,
+or equivalent), pulling its colors from my shared Freedom Stack theme
+(never hardcode a separate palette). Sections: Overview, Pending Review
+(the main working list, with "Approve & Send" and "Edit Before Sending"),
+Sent / History, Target Profile (editable any time), Footprint Status.
+
+THE ONE NON-NEGOTIABLE RULE: nothing that sends a real message or submits
+a real application happens without my explicit approval first. Every
+drafted item is written with status "pending", I approve it, only then
+does the next scheduled run act on it and mark it "sent".
+
+SET UP TWO SCHEDULED TASKS: (1) Daily search & draft run (weekday
+mornings, my local time) — searches for matching roles, drafts a
+tailored application/message per new match, writes it as "pending".
+(2) Footprint sync (weekly) — keeps my public materials in sync with my
+latest approved version. Ask me what time and my time zone.
+
+WHAT THIS WON'T DO: write my resume from scratch, apply without my
+approval, schedule or prep interviews, touch money or log in for me.
+
+Build it step by step, asking me anything you need along the way.</pre>
+        <button class="copy-btn" data-target="block1">Copy this</button>
+      </details>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="glass">
+      <span class="step-badge alt">Whenever it asks for YouTube Builder</span>
+      <h2>Build YouTube Builder (Option 1)</h2>
+      <p class="note">You'll need your own YouTube channel and a vidIQ account ready to connect.</p>
+      <details>
+        <summary>Show the paste block</summary>
+        <pre id="block2">Build my "YouTube Builder" module now, using the shared Freedom Stack
+shell and theme from before. Follow this spec exactly (Option 1: I create
+my own videos, you automate everything after upload).
+
+WHAT THIS IS: A YouTube Shorts/long-form channel growth system. I write,
+shoot and upload my own videos (as private drafts) on my own schedule.
+Everything after that — researching what to make next, writing SEO
+metadata, staging it for review, applying the schedule to YouTube's
+native scheduler, and refreshing analytics — runs on autopilot through
+scheduled Claude tasks that call the vidIQ connector (my own
+authenticated link to my own channel). One dashboard, one button:
+Approve & Schedule.
+
+BEFORE YOU START, ASK ME my channel name/niche (check what's currently
+performing well before recommending if I don't know), and help me pick
+3-5 content pillars. THEN HELP ME CONNECT my own vidIQ account — walk me
+through authorizing it yourself, never ask for my YouTube password.
+
+DASHBOARD — single self-contained HTML file, my shared theme's colors.
+7 tabs: Overview, AI Agents, Video Approvals (the only interactive tab —
+Approve & Schedule / Edit Before Approve), Analytics (daily refresh),
+Next Batch's Content, Competitors, Automation Status.
+
+DATA: one small document at data/pending_batch holding status
+("pending"|"approved"|"scheduled") and the batch's videos. The dashboard
+just displays whatever was last written.
+
+SET UP 5 SCHEDULED TASKS: (1) CEO batch selection (weekly) — vidIQ
+research, picks next batch, no repeats. (2) Batch finalization (upload
+night) — finds new uploads, confirms real subject against thumbnail
+(never assumes upload order = content order), writes SEO metadata,
+proposes schedule, stages as "pending". (3) Batch approval -> scheduling
+(hourly) — if approved, sets the real YouTube schedule. (4) Daily
+analytics refresh. (5) Weekly research sweep. Ask me my upload day, time
+zone, and videos per batch.
+
+THE ONE RULE: content creation and the final check always stay in my
+hands — nothing publishes without my approval in Video Approvals.
+
+WHAT THIS WON'T DO: write/film/voice/edit my videos, design thumbnails,
+touch money or log in for me.
+
+Build it step by step, asking me anything you need along the way.</pre>
+        <button class="copy-btn" data-target="block2">Copy this</button>
+      </details>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="glass">
+      <span class="step-badge alt">Whenever it asks for Trading Agent</span>
+      <h2>Build Trading Agent (PaperPilot)</h2>
+      <p class="note">Not financial advice — paper-trading only until you explicitly approve going live, strategy by strategy.</p>
+      <details>
+        <summary>Show the paste block</summary>
+        <pre id="block3">Build my "Trading Agent" module now (internally called PaperPilot), using
+the shared Freedom Stack shell and theme from before. Follow this spec
+exactly. Say once, plainly, that you are not a licensed financial advisor.
+
+WHAT THIS IS: a team of AI "agents" on a small always-on cloud server,
+watching the Indian stock market (NSE) every trading day, finding trades,
+and paper-trading them under strict, hard-coded risk rules. A Telegram
+bot reports what's happening; a dashboard shows everything live. Nothing
+goes live with real money until I explicitly switch it on, strategy by
+strategy.
+
+ASK ME FIRST: my bot/dashboard name, my starting (paper) capital, and
+whether to use your default strategy library, my own rules, or both.
+
+THE HARD RISK RULES (never change): risk at most 1% of paper capital per
+trade (risk_amount = capital x risk_pct, default 0.01; quantity =
+floor(risk_amount / |entry - stop|)); no stop-loss, no trade; a daily
+loss limit that halts new trades, plus a manual /stop; a trades-per-day
+cap and hard flat-by-time rule; no martingale, no averaging down; all
+real costs (brokerage, taxes, slippage) included in every result.
+
+ARCHITECTURE: I write code in my own sandbox, push to my own private
+GitHub repo; a cron job on a small Ubuntu cloud server (Mumbai region for
+Indian markets) pulls new code every 2 minutes; the server writes a
+status snapshot to a separate "status" branch each cycle.
+
+TEAM OF AGENTS (~15 themed roles, real code behind each): market scout,
+strategist, time machine (stress-tests strategies before trusting them),
+risk officer (enforces the rules above in code), trader, accountant, news
+desk, background research roles.
+
+TRACKS: Lab (every strategy x stock in play), Strict pick (rare, high
+conviction only), Daily pick, Bull vs Bear, Options (optional, strict cap).
+
+DASHBOARD — pulls colors from my shared theme. Tabs: Dashboard (P&L,
+risk status, scorecard, team status), Market, Strategy Lab, Research,
+Agents, Checklist, Settings (locked risk rules, read-only). Status pills:
+Market OPEN/CLOSED, broker login DONE/PENDING, mode (Paper until I flip
+a strategy live).
+
+TELEGRAM BOT: /login, /status, /stop, /resume, /help — answers only my
+own chat ID.
+
+HELP ME GET READY (secrets typed by me directly on the server, never in
+this chat): a broker API app, a Telegram bot via @BotFather, a small
+Ubuntu server (~$10-12/month), a private GitHub repo.
+
+RULES THAT NEVER CHANGE: paper only until a strategy passes backtesting,
+stability testing, and real paper-trading AND I explicitly approve going
+live — you never flip anything live on your own. I do my own daily
+broker login (regulatory 2FA). No profit claims — every number comes
+from the server's real paper-trading records.
+
+Build it step by step, asking me anything you need along the way.</pre>
+        <button class="copy-btn" data-target="block3">Copy this</button>
+      </details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Questions? Reply to your payment receipt email or reach us directly.
+    <br><a class="back-link" href="index.html">← Back to FreedomStack</a>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var target = document.getElementById(btn.getAttribute('data-target'));
+    var text = target.innerText;
+    navigator.clipboard.writeText(text).then(function(){
+      var original = btn.textContent;
+      btn.textContent = 'Copied ✓';
+      btn.classList.add('copied');
+      setTimeout(function(){ btn.textContent = original; btn.classList.remove('copied'); }, 1800);
+    });
+  });
+});
+</script>
+</body>
+</html>
