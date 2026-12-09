@@ -366,6 +366,7 @@
       <a href="#how">How it works</a>
       <a href="#roadmap">What's inside</a>
       <a href="#pricing">Pricing</a>
+      <a href="#about">About</a>
       <a href="#faq">FAQ</a>
     </div>
     <a href="#roadmap" class="cta-btn">Explore Products</a>
@@ -399,6 +400,17 @@
     <h2 style="margin-bottom:22px;">Where everyday challenges meet intelligent solutions.</h2>
     <p class="sub" style="max-width:640px; margin:0 auto 18px;">Whether you're searching for your next job, building an additional income stream, or turning your passion into a profession — we're building the tools to help you move forward.</p>
     <p class="sub" style="max-width:640px; margin:0 auto;">And this is just the beginning. More powerful solutions for creators, side hustlers and aspiring entrepreneurs are on the way.</p>
+  </div>
+</section>
+
+<div class="section-divider" aria-hidden="true"></div>
+<section id="about">
+  <div class="wrap" style="max-width:780px; margin:0 auto; text-align:center;">
+    <p class="eyebrow">About FreedomStack</p>
+    <h2 style="margin-bottom:22px;">Built by one person who needed it himself.</h2>
+    <p class="sub" style="max-width:640px; margin:0 auto 18px;">FreedomStack started as a personal fix. An L&amp;D manager, job-hunting after years in one company, got tired of juggling ten tabs, retyping the same answers, and losing track of what he'd already applied to. So he built an AI dashboard to do it for him — inside his own ChatGPT or Claude account, with no new app to install and no server holding his data.</p>
+    <p class="sub" style="max-width:640px; margin:0 auto 18px;">Career Hunter is that dashboard, now built for you in minutes instead of weeks. YouTube Builder and the Trading Agent came next, solving the same kind of everyday grind — content planning and paper-trading discipline — the same way: one honest, working tool, not a subscription trap.</p>
+    <p class="sub" style="max-width:640px; margin:0 auto;">Every module runs inside your own AI account. Nothing is hosted on our servers, nothing about you is sold, and every future module ships free to everyone who already owns the bundle.</p>
   </div>
 </section>
 
@@ -931,7 +943,7 @@
           <li>Approved batch-apply to company sites</li>
           <li>Runs inside your own ChatGPT/Claude — your data never leaves your chat</li>
         </ul>
-        <a href="#RAZORPAY_LINK_CAREER_HUNTER" class="cta-btn" data-cta="buy">Buy Career Hunter</a>
+        <a href="#" id="buy-career-hunter" class="cta-btn" data-cta="buy">Buy Career Hunter</a>
       </div>
 
       <div class="plan card glass">
@@ -944,7 +956,7 @@
           <li>Approval gate — nothing publishes without you</li>
           <li>Fully-automatic content creation shipping free, soon</li>
         </ul>
-        <a href="#RAZORPAY_LINK_YOUTUBE_BUILDER" class="cta-btn" data-cta="buy">Buy YouTube Builder</a>
+        <a href="#" id="buy-youtube-builder" class="cta-btn" data-cta="buy">Buy YouTube Builder</a>
       </div>
 
       <div class="plan card glass">
@@ -957,7 +969,7 @@
           <li>1% risk rule, hard stop-loss on every trade, built in</li>
           <li>Analysis for your own decision — not financial advice</li>
         </ul>
-        <a href="#RAZORPAY_LINK_TRADING_AGENT" class="cta-btn" data-cta="buy">Buy Trading Agent</a>
+        <a href="#" id="buy-trading-agent" class="cta-btn" data-cta="buy">Buy Trading Agent</a>
       </div>
 
       <div class="plan highlight card glass">
@@ -970,11 +982,36 @@
           <li>Every future module shipped free, forever, no re-purchase</li>
           <li>One payment, one setup prompt for everything</li>
         </ul>
-        <a href="#RAZORPAY_LINK_BUNDLE" class="cta-btn" data-cta="buy">Get the Bundle</a>
+        <a href="#" id="buy-bundle" class="cta-btn" data-cta="buy">Get the Bundle</a>
       </div>
     </div>
   </div>
 </section>
+
+<!--
+  ============================================================
+  RAZORPAY PAYMENT LINKS — EDIT ONLY THIS BLOCK
+  ============================================================
+  Paste your 4 real Razorpay Payment Link URLs below (from your
+  Razorpay Dashboard → Payment Links). Leave the quotes, just
+  replace the text inside them. See RAZORPAY-SETUP.md in this
+  same folder for step-by-step instructions on creating these 4
+  links (amounts + redirect URLs to set on Razorpay's side).
+-->
+<script>
+  window.RAZORPAY_LINKS = {
+    "buy-career-hunter":  "https://rzp.io/l/REPLACE_CAREER_HUNTER",
+    "buy-youtube-builder":"https://rzp.io/l/REPLACE_YOUTUBE_BUILDER",
+    "buy-trading-agent":  "https://rzp.io/l/REPLACE_TRADING_AGENT",
+    "buy-bundle":         "https://rzp.io/l/REPLACE_BUNDLE"
+  };
+  (function(){
+    for (var id in window.RAZORPAY_LINKS) {
+      var el = document.getElementById(id);
+      if (el) el.setAttribute('href', window.RAZORPAY_LINKS[id]);
+    }
+  })();
+</script>
 
 <div class="section-divider" aria-hidden="true"></div>
 <section id="faq">
@@ -986,6 +1023,13 @@
     <div class="faq-item"><h4>Who built this?</h4><p>An L&amp;D manager who was job-hunting himself and got tired of the manual grind — built to solve his own problem first.</p></div>
     <div class="faq-item"><h4>Does my CV or personal data go to you?</h4><p>No. The dashboard is built and runs inside your own ChatGPT or Claude account. Your CV, your target role, your data — it all stays in your own chat.</p></div>
     <div class="faq-item"><h4>How do updates work after I buy?</h4><p>Whenever we ship an improvement or a new module, you get an email with a small file. Paste it into the same chat where your dashboard lives, and it updates itself — no reinstall, no extra payment.</p></div>
+    <div class="faq-item"><h4>How do I pay, and is it secure?</h4><p>Payments are handled by Razorpay, the same checkout used by thousands of Indian businesses — cards, UPI, netbanking and wallets are all supported. We never see or store your card/UPI details.</p></div>
+    <div class="faq-item"><h4>What do I get right after paying?</h4><p>You're redirected straight to a delivery page with your copy-paste build prompts, and the same thing lands in your inbox on the email you paid with — so you can come back to it any time, on any device.</p></div>
+    <div class="faq-item"><h4>Do you offer refunds?</h4><p>Since you get a working, usable build prompt the moment you pay, sales are final. If something genuinely doesn't work as described, reply to your payment receipt email and we'll sort it out directly.</p></div>
+    <div class="faq-item"><h4>Can I use one purchase on more than one AI account or device?</h4><p>Yes — it's a one-time licence for your own personal use, not tied to a single device. Paste the same prompts into a new chat any time you need to rebuild or move to a new account.</p></div>
+    <div class="faq-item"><h4>Do I need a paid ChatGPT or Claude plan?</h4><p>No — a free account works for building and running every module. A paid plan just gives you more messages per day if you're using it heavily.</p></div>
+    <div class="faq-item"><h4>What if I get stuck building or something breaks?</h4><p>Reply to your payment receipt email with what's happening, or use the chat widget on this site — both reach the same support inbox, and we'll help you get unstuck.</p></div>
+    <div class="faq-item"><h4>Can I upgrade from a single module to the Bundle later?</h4><p>Yes — reply to your receipt email and we'll adjust the difference so you're not paying full price twice.</p></div>
   </div>
 </section>
 
