@@ -35,6 +35,9 @@
   .copy-btn{display:inline-flex; align-items:center; gap:8px; margin-top:14px; background:linear-gradient(100deg,var(--gold1),var(--gold2) 60%,var(--gold3)); color:#1a1304; border:none; padding:10px 20px; border-radius:999px; font-weight:800; font-size:14px; cursor:pointer;}
   .copy-btn:hover{opacity:.92;}
   .copy-btn.copied{background:#3ecf8e; color:#06281a;}
+  .download-btn{display:inline-flex; align-items:center; gap:8px; margin-top:14px; margin-left:10px; background:transparent; color:var(--gold1); border:1px solid var(--border); padding:10px 20px; border-radius:999px; font-weight:700; font-size:14px; cursor:pointer;}
+  .download-btn:hover{border-color:var(--gold2);}
+  .download-btn.done{color:#3ecf8e; border-color:#3ecf8e;}
   .divider{height:1px; background:var(--border); margin:36px 0;}
   footer{border-top:1px solid var(--border); padding:28px 0; text-align:center; color:var(--muted); font-size:13px;}
   .back-link{display:inline-block; margin-top:6px;}
@@ -46,8 +49,8 @@
 <section class="hero">
   <div class="wrap">
     <span class="pill">Payment received ✓</span>
-    <h1>Your <span>YouTube Builder</span> is ready to build.</h1>
-    <p class="sub">Two things to paste into your own ChatGPT or Claude, in order. Takes about 10 minutes, and your dashboard is live inside that same chat.</p>
+    <h1>🎉 Congratulations — your <span>YouTube Builder</span> is ready to build.</h1>
+    <p class="sub">Two things to paste into your own ChatGPT or Claude, in order. Copy each one, or download it as a .txt file if that's easier — either way, paste the full contents into your chat. Takes about 10 minutes, and your dashboard is live inside that same chat.</p>
   </div>
 </section>
 
@@ -55,23 +58,29 @@
   <div class="wrap">
     <div class="glass">
       <span class="step-badge">Paste 1 of 2 — first</span>
-      <h2>Build your Freedom Stack home</h2>
-      <p class="note">Open a new chat with Claude or ChatGPT (any plan works, no paid API needed) and paste everything in the box below. It will ask your name, show you a theme picker, then ask which module to build first — say YouTube Builder.</p>
-      <pre id="block1">I'm setting up my "Freedom Stack" — a personal dashboard system with three
-modules: a job-search engine (CareerChoice), a paper-trading engine
-(PaperPilot), and a YouTube growth engine. Build it for me, step by step,
-asking me questions as you go. Here's how it should work:
+      <h2>Build your dashboard home</h2>
+      <p class="note">Open a new chat with Claude or ChatGPT (any plan works, no paid API needed) and paste everything in the box below. It will ask what you want to call your dashboard, your name, show you a theme picker, then build YouTube Builder.</p>
+      <pre id="block1">I'm setting up my own personal dashboard — YouTube Builder is the first
+module going into it, and I may add more of my own later. Build it for
+me, step by step, asking me questions as you go. Here's how it should
+work:
 
-1. SHARED SHELL: Build one home dashboard called "Freedom Stack" as a
+1. NAME IT: First, ask me what I want to call my own dashboard — some
+   people name theirs things like "Vision" or "Command Center," totally
+   up to me. Use whatever name I give you everywhere below instead of a
+   fixed name.
+
+2. SHARED SHELL: Build one home dashboard, under my chosen name, as a
    single self-contained HTML page (CSS+HTML+JS, no build tools, no
    server). It should list my unlocked modules as cards and let me open
-   each one. Store my settings (my name, my theme choice, which modules
+   each one — right now that's just YouTube Builder, with room for more
+   later. Store my settings (my name, my theme choice, which modules
    I've unlocked) in one small config file/document that every module
-   reads from — this is my single source of truth so that if you build
-   me more modules later, they automatically match my look and settings
-   without me redoing anything.
+   reads from — this is my single source of truth so that if I add more
+   modules later, they automatically match my look and settings without
+   me redoing anything.
 
-2. THEME: Show me a theme picker (phone-sized and laptop-sized layouts,
+3. THEME: Show me a theme picker (phone-sized and laptop-sized layouts,
    whichever I'm using) with 6 options as swatch tiles: 5 premium presets
    below, plus a 6th "Build Your Own" tile where I can either describe a
    look in my own words or upload an image, and you generate a matching
@@ -92,21 +101,22 @@ asking me questions as you go. Here's how it should work:
    nav pills and buttons. Gold and Platinum use true 5-stop metallic
    gradients, not a single flat hex.
 
-3. MODULES: For each module I ask you to build, ask me what I need
-   (my own details — job preferences, trading risk settings, channel
-   niche, whichever applies), then build that module's own dashboard
-   using the SAME shared style values from step 2. Each module should
-   be its own self-contained page/artifact, but visually part of the same
-   Freedom Stack family.
+4. MODULES: For YouTube Builder (and anything else I add later), ask me
+   what I need (my channel/niche details, in this case), then build its
+   own dashboard using the SAME shared style values from step 3. It
+   should be its own self-contained page/artifact, but visually part of
+   the same dashboard family as the shell.
 
-4. SAFETY DEFAULTS: Anything that spends money, sends a message on my
+5. SAFETY DEFAULTS: Anything that spends money, sends a message on my
    behalf, or trades real money must default to OFF/paper-mode/draft-only
    until I explicitly turn it on.
 
-5. Walk me through this one module at a time. Start by asking my name,
-   then my theme choice, then tell me you're ready for the YouTube
-   Builder build — I'll paste its setup instructions next.</pre>
+6. Walk me through this one step at a time. Start by asking what I want
+   to call my dashboard, then my name, then my theme choice, then tell
+   me you're ready for the YouTube Builder build — I'll paste its setup
+   instructions next.</pre>
       <button class="copy-btn" data-target="block1">Copy this</button>
+      <button class="download-btn" data-target="block1" data-filename="freedomstack-step1-dashboard-home.txt">⬇ Download .txt</button>
     </div>
 
     <div class="divider"></div>
@@ -115,8 +125,8 @@ asking me questions as you go. Here's how it should work:
       <span class="step-badge">Paste 2 of 2 — once it asks for YouTube Builder</span>
       <h2>Build YouTube Builder (Option 1)</h2>
       <p class="note">When your AI says it's ready for the first module, paste everything below. You'll need your own YouTube channel and a vidIQ account ready to connect.</p>
-      <pre id="block2">Build my "YouTube Builder" module now, using the shared Freedom Stack
-shell and theme from before. Follow this spec exactly (Option 1: I create
+      <pre id="block2">Build my "YouTube Builder" module now, using the shared dashboard shell
+and theme from before (whatever I named it). Follow this spec exactly (Option 1: I create
 my own videos, you automate everything after upload).
 
 WHAT THIS IS: A YouTube Shorts/long-form channel growth system. I write,
@@ -141,7 +151,7 @@ authorizing this connection yourself; never ask me to share my YouTube
 password directly.
 
 DASHBOARD — a single self-contained HTML file (Claude artifact, no
-separate backend), pulling its colors from my shared Freedom Stack theme
+separate backend), pulling its colors from my dashboard's shared theme
 (never hardcode a separate palette). 7 tabs:
 1. Overview — subscribers, views, video count, YouTube Partner Program
    progress, vidIQ credit balance, a pipeline diagram, agent-status
@@ -200,6 +210,7 @@ touch money or log into anything on my behalf.
 
 Build it step by step, asking me anything you need along the way.</pre>
       <button class="copy-btn" data-target="block2">Copy this</button>
+      <button class="download-btn" data-target="block2" data-filename="youtube-builder-step2-module-build.txt">⬇ Download .txt</button>
     </div>
   </div>
 </section>
@@ -222,6 +233,23 @@ document.querySelectorAll('.copy-btn').forEach(function(btn){
       btn.classList.add('copied');
       setTimeout(function(){ btn.textContent = original; btn.classList.remove('copied'); }, 1800);
     });
+  });
+});
+document.querySelectorAll('.download-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var target = document.getElementById(btn.getAttribute('data-target'));
+    var text = target.innerText;
+    var filename = btn.getAttribute('data-filename') || 'freedomstack-prompt.txt';
+    var blob = new Blob([text], {type:'text/plain'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    var original = btn.textContent;
+    btn.textContent = 'Downloaded ✓';
+    btn.classList.add('done');
+    setTimeout(function(){ btn.textContent = original; btn.classList.remove('done'); }, 1800);
   });
 });
 </script>
