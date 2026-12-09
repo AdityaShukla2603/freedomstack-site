@@ -298,7 +298,21 @@
     .fs-banner-glow{animation:none;}
     .fs-reveal{animation:none; opacity:1; transform:none;}
     .rcard-icon-img{animation:none;}
+    .hero-orb,.hero-ember{animation:none; display:none;}
   }
+
+  /* --- hero motion graphics: drifting gold orbs + rising embers --- */
+  .hero{position:relative; overflow:hidden;}
+  .hero-fx{position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden;}
+  .hero-orb{position:absolute; border-radius:50%; filter:blur(70px); opacity:.35; will-change:transform;}
+  .hero-orb.o1{width:360px; height:360px; left:-60px; top:-80px; background:radial-gradient(circle, var(--gold2), transparent 70%); animation:heroOrbDrift1 16s ease-in-out infinite;}
+  .hero-orb.o2{width:420px; height:420px; right:-100px; top:20px; background:radial-gradient(circle, var(--gold1), transparent 70%); animation:heroOrbDrift2 20s ease-in-out infinite;}
+  .hero-orb.o3{width:280px; height:280px; left:40%; bottom:-120px; background:radial-gradient(circle, var(--gold3), transparent 70%); animation:heroOrbDrift3 18s ease-in-out infinite;}
+  @keyframes heroOrbDrift1{0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(40px,30px) scale(1.12);}}
+  @keyframes heroOrbDrift2{0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(-50px,25px) scale(1.08);}}
+  @keyframes heroOrbDrift3{0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(-30px,-35px) scale(1.15);}}
+  .hero-ember{position:absolute; bottom:-10px; width:5px; height:5px; border-radius:50%; background:var(--gold2); box-shadow:0 0 8px 2px rgba(242,181,68,.6); opacity:0; animation:heroEmberRise linear infinite;}
+  @keyframes heroEmberRise{0%{opacity:0; transform:translateY(0) translateX(0);} 10%{opacity:.8;} 90%{opacity:.4;} 100%{opacity:0; transform:translateY(-420px) translateX(var(--drift,20px));}}
 
   /* --- trial pack: cursor, scroll progress, tilt, magnetic, counters, dividers, noise, intro, sparkle --- */
   #scrollProgress{position:fixed; top:0; left:0; height:3px; width:0%; z-index:10000; pointer-events:none;
@@ -374,6 +388,19 @@
 </header>
 
 <section class="hero">
+  <div class="hero-fx" aria-hidden="true">
+    <div class="hero-orb o1"></div>
+    <div class="hero-orb o2"></div>
+    <div class="hero-orb o3"></div>
+    <div class="hero-ember" style="left:8%;  --drift:14px;  animation-duration:7s;  animation-delay:0s;"></div>
+    <div class="hero-ember" style="left:18%; --drift:-18px; animation-duration:9s;  animation-delay:1.2s;"></div>
+    <div class="hero-ember" style="left:30%; --drift:10px;  animation-duration:8s;  animation-delay:2.4s;"></div>
+    <div class="hero-ember" style="left:47%; --drift:-12px; animation-duration:10s; animation-delay:.6s;"></div>
+    <div class="hero-ember" style="left:62%; --drift:16px;  animation-duration:7.5s;animation-delay:3s;"></div>
+    <div class="hero-ember" style="left:74%; --drift:-20px; animation-duration:9.5s;animation-delay:1.8s;"></div>
+    <div class="hero-ember" style="left:86%; --drift:12px;  animation-duration:8.5s;animation-delay:2.9s;"></div>
+    <div class="hero-ember" style="left:94%; --drift:-10px; animation-duration:11s; animation-delay:.3s;"></div>
+  </div>
   <div class="wrap fs-banner-wrap" style="text-align:center; padding-top:0; margin-bottom:32px; position:relative;">
     <div class="fs-banner-glow" aria-hidden="true"></div>
     <img src="freedomstack-logo.png" alt="FreedomStack — Unlock Your Freedom" class="fs-reveal" style="width:100%; max-width:720px; height:auto; position:relative; z-index:2; display:inline-block;">
@@ -1030,164 +1057,23 @@
 
 <!--
   ============================================================
-  PRE-PAYMENT CONSENT CAPTURE
+  POST-PAYMENT CONSENT CAPTURE
   ============================================================
-  Before any Buy button sends a customer to Razorpay, this modal
-  collects Name/Email/Phone + a license/no-resale consent tick,
-  and logs it to a Google Form (linked to a Google Sheet) — see
-  CONSENT-FORM-SETUP.md for the form link and how to view
-  responses. No backend, no API keys, nothing secret: the form's
-  public submit endpoint is the only thing referenced below.
+  Buy buttons go straight to Razorpay. Razorpay's own "redirect
+  after payment" setting (see RAZORPAY-SETUP.md) sends the
+  customer to consent.html?product=... right after a successful
+  payment — that page collects Name/Email/Phone + the license
+  consent tick, logs it to a Google Form (linked to a Google
+  Sheet, see consent.html), then forwards them to their delivery
+  page. No backend, no API keys, nothing secret.
 -->
-<style>
-  .consent-modal-overlay{display:none; position:fixed; inset:0; z-index:9999; background:rgba(4,3,2,.82); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:20px;}
-  .consent-modal-overlay.open{display:flex;}
-  .consent-modal-card{position:relative; width:100%; max-width:440px; max-height:90vh; overflow-y:auto; background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); padding:32px 28px; box-shadow:0 20px 60px rgba(0,0,0,.5);}
-  .consent-modal-close{position:absolute; top:14px; right:16px; background:none; border:none; color:var(--muted); font-size:22px; cursor:pointer; line-height:1;}
-  .consent-modal-close:hover{color:var(--gold2);}
-  .consent-field{display:block; margin-bottom:14px;}
-  .consent-field span{display:block; font-size:13px; color:var(--muted); margin-bottom:6px;}
-  .consent-field input{width:100%; background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:10px; padding:10px 12px; color:var(--text); font-size:14px; font-family:inherit; box-sizing:border-box;}
-  .consent-field input:focus{outline:none; border-color:var(--gold2);}
-  .consent-checkbox{display:flex; gap:10px; align-items:flex-start; margin:18px 0 10px; font-size:12.5px; color:var(--muted); line-height:1.5;}
-  .consent-checkbox input{margin-top:3px; flex-shrink:0;}
-  .consent-legal-note{font-size:11.5px; color:var(--muted); opacity:.8; line-height:1.5; margin-bottom:4px;}
-  .consent-legal-note a{color:var(--gold2);}
-  .consent-error{display:none; color:#ff8a8a; font-size:12.5px; margin:-6px 0 10px;}
-</style>
-
-<div id="consent-modal" class="consent-modal-overlay">
-  <div class="consent-modal-card">
-    <button type="button" class="consent-modal-close" aria-label="Close">&times;</button>
-    <div class="section-title" style="font-size:20px; margin-bottom:6px; text-align:left;">One quick step before payment</div>
-    <div class="section-sub" style="margin:0 0 20px; font-size:13px; text-align:left; max-width:none;">We need these details for order verification &amp; license compliance.</div>
-    <form id="consent-form">
-      <label class="consent-field">
-        <span>Full Name</span>
-        <input type="text" id="consent-name" required placeholder="Your full name">
-      </label>
-      <label class="consent-field">
-        <span>Email Address</span>
-        <input type="email" id="consent-email" required placeholder="you@example.com">
-      </label>
-      <label class="consent-field">
-        <span>Phone Number</span>
-        <input type="tel" id="consent-phone" required placeholder="+91 XXXXX XXXXX">
-      </label>
-      <label class="consent-checkbox">
-        <input type="checkbox" id="consent-agree" required>
-        <span>I understand this is a personal, single-user license. I agree not to resell, redistribute, or share this product, and I consent to FreedomStack storing my name, email, and phone number for order verification and license-compliance purposes.</span>
-      </label>
-      <div class="consent-error" id="consent-error"></div>
-      <div class="consent-legal-note">Protected under the Copyright Act, 1957 (Sections 14, 51 &amp; 63). Unauthorized resale is copyright infringement. See <a href="#license-terms" id="consent-license-link">License Terms</a>.</div>
-      <button type="submit" class="cta-btn" id="consent-submit-btn" style="width:100%; text-align:center; margin-top:14px; border:none; cursor:pointer;">Continue to Payment →</button>
-    </form>
-  </div>
-</div>
-
 <script>
-  window.PRODUCT_NAMES = {
-    "buy-career-hunter":  "CareerChoice",
-    "buy-youtube-builder":"YouTube Builder",
-    "buy-trading-agent":  "Trading Agent",
-    "buy-bundle":         "Bundle (All 3)"
-  };
-
-  var CONSENT_FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLSfa-ni512Edon9QZLWNRuPahQafLeoBbWxLnziz7MQ_re7-cQ/formResponse";
-  var CONSENT_ENTRY = {
-    name:    "entry.1975861982",
-    email:   "entry.65708225",
-    phone:   "entry.1416586961",
-    product: "entry.868726173",
-    agree:   "entry.1984548515"
-  };
-  var CONSENT_AGREE_VALUE = "I understand this is a personal, single-user license. I agree not to resell, redistribute, or share this product, and I consent to FreedomStack storing my name, email, and phone number for order verification and license-compliance purposes.";
-
-  var pendingBuyId = null;
-
-  function openConsentModal(id){
-    pendingBuyId = id;
-    document.getElementById('consent-error').style.display = 'none';
-    document.getElementById('consent-form').reset();
-    var btn = document.getElementById('consent-submit-btn');
-    btn.textContent = 'Continue to Payment →';
-    btn.style.pointerEvents = '';
-    document.getElementById('consent-modal').classList.add('open');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeConsentModal(){
-    document.getElementById('consent-modal').classList.remove('open');
-    document.body.style.overflow = '';
-    pendingBuyId = null;
-  }
-
   (function(){
     for (var id in window.RAZORPAY_LINKS) {
       var el = document.getElementById(id);
       if (!el) continue;
-      el.setAttribute('href', '#');
-      el.addEventListener('click', (function(buyId){
-        return function(e){
-          e.preventDefault();
-          openConsentModal(buyId);
-        };
-      })(id));
+      el.setAttribute('href', window.RAZORPAY_LINKS[id]);
     }
-
-    document.getElementById('consent-modal').addEventListener('click', function(e){
-      if (e.target === this) closeConsentModal();
-    });
-    document.querySelector('.consent-modal-close').addEventListener('click', closeConsentModal);
-    document.getElementById('consent-license-link').addEventListener('click', function(){ closeConsentModal(); });
-
-    document.getElementById('consent-form').addEventListener('submit', function(e){
-      e.preventDefault();
-      if (!pendingBuyId) return;
-
-      var name  = document.getElementById('consent-name').value.trim();
-      var email = document.getElementById('consent-email').value.trim();
-      var phone = document.getElementById('consent-phone').value.trim();
-      var agree = document.getElementById('consent-agree').checked;
-      var errorEl = document.getElementById('consent-error');
-
-      if (!name || !email || !phone || !agree) {
-        errorEl.textContent = 'Please fill every field and accept the license terms.';
-        errorEl.style.display = 'block';
-        return;
-      }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        errorEl.textContent = 'Please enter a valid email address.';
-        errorEl.style.display = 'block';
-        return;
-      }
-      errorEl.style.display = 'none';
-
-      var btn = document.getElementById('consent-submit-btn');
-      btn.textContent = 'Redirecting…';
-      btn.style.pointerEvents = 'none';
-
-      var fd = new FormData();
-      fd.append(CONSENT_ENTRY.name, name);
-      fd.append(CONSENT_ENTRY.email, email);
-      fd.append(CONSENT_ENTRY.phone, phone);
-      fd.append(CONSENT_ENTRY.product, window.PRODUCT_NAMES[pendingBuyId] || pendingBuyId);
-      fd.append(CONSENT_ENTRY.agree, CONSENT_AGREE_VALUE);
-
-      var destination = window.RAZORPAY_LINKS[pendingBuyId];
-      var redirected = false;
-      function goToPayment(){
-        if (redirected) return;
-        redirected = true;
-        window.location.href = destination;
-      }
-
-      fetch(CONSENT_FORM_ACTION, { method: 'POST', mode: 'no-cors', body: fd })
-        .catch(function(){})
-        .then(goToPayment);
-
-      // Safety net in case the fetch hangs or is blocked silently.
-      setTimeout(goToPayment, 2500);
-    });
   })();
 </script>
 
@@ -1202,7 +1088,7 @@
     <div class="faq-item"><h4>Does my CV or personal data go to you?</h4><p>No. The dashboard is built and runs inside your own ChatGPT or Claude account. Your CV, your target role, your data — it all stays in your own chat.</p></div>
     <div class="faq-item"><h4>How do updates work after I buy?</h4><p>Whenever we ship an improvement or a new module, you get an email with a small file. Paste it into the same chat where your dashboard lives, and it updates itself — no reinstall, no extra payment.</p></div>
     <div class="faq-item"><h4>How do I pay, and is it secure?</h4><p>Payments are handled by Razorpay, the same checkout used by thousands of Indian businesses — cards, UPI, netbanking and wallets are all supported. We never see or store your card/UPI details.</p></div>
-    <div class="faq-item"><h4>What do I get right after paying?</h4><p>You're redirected straight to a delivery page with your copy-paste build prompts, and the same thing lands in your inbox on the email you paid with — so you can come back to it any time, on any device.</p></div>
+    <div class="faq-item"><h4>What do I get right after paying?</h4><p>One quick page asks for your name, email and phone (for order verification) with a license checkbox, then you're taken straight to a delivery page with your copy-paste build prompts — the same thing also lands in your inbox on the email you paid with, so you can come back to it any time, on any device.</p></div>
     <div class="faq-item"><h4>Do you offer refunds?</h4><p>Since you get a working, usable build prompt the moment you pay, sales are final. If something genuinely doesn't work as described, reply to your payment receipt email and we'll sort it out directly.</p></div>
     <div class="faq-item"><h4>Can I use one purchase on more than one AI account or device?</h4><p>Yes — it's a one-time licence for your own personal use, not tied to a single device. Paste the same prompts into a new chat any time you need to rebuild or move to a new account.</p></div>
     <div class="faq-item"><h4>Do I need a paid ChatGPT or Claude plan?</h4><p>No — a free account works for building and running every module. A paid plan just gives you more messages per day if you're using it heavily.</p></div>
