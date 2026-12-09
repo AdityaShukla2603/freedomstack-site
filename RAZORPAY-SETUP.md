@@ -30,16 +30,16 @@ Also, for all 4:
 Scroll to **Advanced Options** (or **After Payment** settings, Razorpay's UI names this slightly differently depending on your account version) and set:
 
 - **Redirect after payment**: turn this ON.
-- **Redirect URL** — this now goes to `consent.html` first (not straight to the delivery page). That page collects the customer's Name/Email/Phone + license consent, logs it, and only then forwards them to their delivery page. The `?product=...` part on each URL is what tells `consent.html` which delivery page to send them to next — use the matching URL for each link (replace `freedomstack.in` with your actual live domain if different):
+- **Redirect URL** — this goes straight to the matching delivery page. Each delivery page has its own built-in consent pop-up (Name/Email/Phone + license consent tick, logged to the same Google Form) that blurs the page until the customer submits it — so there's nothing extra to set up here. Use the matching URL for each link (replace `freedomstack.in` with your actual live domain if different):
 
 | Product | Redirect URL |
 |---|---|
-| Career Choice | `https://freedomstack.in/consent.html?product=career-choice` |
-| YouTube Builder | `https://freedomstack.in/consent.html?product=youtube-builder` |
-| Trading Agent | `https://freedomstack.in/consent.html?product=trading-agent` |
-| Bundle | `https://freedomstack.in/consent.html?product=bundle` |
+| Career Choice | `https://freedomstack.in/deliver-career-choice.html` |
+| YouTube Builder | `https://freedomstack.in/deliver-youtube-builder.html` |
+| Trading Agent | `https://freedomstack.in/deliver-trading-agent.html` |
+| Bundle | `https://freedomstack.in/deliver-bundle.html` |
 
-This is what makes the "post-payment delivery" work with no backend: Razorpay sends the customer to `consent.html` right after they pay successfully; once they tick the consent box and submit, `consent.html` sends them on to the matching `deliver-*.html` page with their build prompts.
+This is what makes the "post-payment delivery" work with no backend: Razorpay sends the customer straight to their delivery page right after they pay successfully; that page shows up blurred behind a consent pop-up (Name/Email/Phone + license tick), and once they submit it, the page unlocks and shows their build prompts.
 
 ## Step 4 — Save and copy the link
 
@@ -66,7 +66,7 @@ Save, commit, and push — the 4 "Buy" buttons on the live site will then point 
 
 ## Step 6 — Test before going live
 
-Razorpay Payment Links support a **Test Mode** (toggle in the dashboard, top right). Switch to Test Mode, create one test link with Razorpay's test card numbers (listed in their docs), and click through your own "Buy" button to confirm: checkout opens → test payment succeeds → you land on `consent.html` → after filling the consent form you land on the correct `deliver-*.html` page. Once confirmed, switch back to Live Mode and re-create the 4 links for real (test-mode links and live-mode links are separate — don't ship a test link).
+Razorpay Payment Links support a **Test Mode** (toggle in the dashboard, top right). Switch to Test Mode, create one test link with Razorpay's test card numbers (listed in their docs), and click through your own "Buy" button to confirm: checkout opens → test payment succeeds → you land on the correct `deliver-*.html` page, blurred behind the consent pop-up → after filling it in, the page unlocks. Once confirmed, switch back to Live Mode and re-create the 4 links for real (test-mode links and live-mode links are separate — don't ship a test link).
 
 ---
 

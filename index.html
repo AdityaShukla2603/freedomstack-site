@@ -958,14 +958,12 @@
   <div class="wrap">
     <div class="section-title">Simple pricing</div>
     <div class="section-sub">One-time payment. No subscription. Buy a single module, or get all three cheaper as a bundle.</div>
-    <div style="text-align:center; margin-top:18px;">
+    <div style="text-align:center; margin-top:18px; margin-bottom:40px;">
       <div style="display:inline-flex; align-items:center; gap:12px; padding:14px 26px; border:1px solid var(--border); border-radius:999px; background:rgba(255,233,168,.06); max-width:640px; box-shadow:0 8px 24px rgba(0,0,0,.25);">
         <span style="font-size:22px; flex-shrink:0;">🤝</span>
         <span style="font-size:15px; line-height:1.55; color:var(--text); text-align:left;">We'd rather earn your trust than fool you with a fake "discount" — these prices are honest, straightforward, and exactly what you'll ever pay.</span>
       </div>
     </div>
-    <div class="section-sub" style="margin-top:12px; margin-bottom:40px; font-size:12px;">One license, one person — see our <a href="#license-terms" style="color:var(--gold2);">License Terms</a>.</div>
-
     <div class="grid3 pricing-grid4">
       <div class="plan card glass">
         <div class="icon">💼</div>
@@ -1022,20 +1020,6 @@
   </div>
 </section>
 
-<div class="section-divider" aria-hidden="true"></div>
-<section id="license-terms">
-  <div class="wrap" style="max-width:720px;">
-    <div class="section-title">License terms</div>
-    <div class="section-sub">Short version: this is for you, not for resale.</div>
-    <div class="card glass" style="text-align:left; font-size:14px; color:var(--muted); line-height:1.7;">
-      <p style="margin-bottom:14px;">Every FreedomStack product (CareerChoice, YouTube Builder, Trading Agent and the Bundle) is sold under a <strong style="color:var(--text);">personal, single-user license</strong>. Your payment gives you the right to build and use it for yourself. It does not give you the right to resell, redistribute, sublicense, rebrand, or share the build prompts, dashboards, or any part of the product with anyone else — paid or free.</p>
-      <p style="margin-bottom:14px;">These prompts and dashboards are original work, protected under the <strong style="color:var(--text);">Copyright Act, 1957</strong> — Section 14 (the owner's exclusive rights), Section 51 (what counts as infringement), and Sections 63 &amp; 63B (penalties for infringement, including of a computer programme). Reselling or redistributing this product without authorisation is copyright infringement and can carry both civil liability (damages) and criminal liability (imprisonment and fine) under Indian law.</p>
-      <p style="margin-bottom:14px;">When you buy, we record your name, email, and phone number against your order — for support and as a license-compliance record, under the consent you give at checkout, in line with the Digital Personal Data Protection Act, 2023.</p>
-      <p style="font-size:12.5px; opacity:.75; margin-bottom:0;">This is a plain-language summary for buyers, not formal legal advice. For enforceable terms drafted for your specific situation, consult a lawyer.</p>
-    </div>
-  </div>
-</section>
-
 <!--
   ============================================================
   RAZORPAY PAYMENT LINKS — EDIT ONLY THIS BLOCK
@@ -1061,11 +1045,12 @@
   ============================================================
   Buy buttons go straight to Razorpay. Razorpay's own "redirect
   after payment" setting (see RAZORPAY-SETUP.md) sends the
-  customer to consent.html?product=... right after a successful
-  payment — that page collects Name/Email/Phone + the license
-  consent tick, logs it to a Google Form (linked to a Google
-  Sheet, see consent.html), then forwards them to their delivery
-  page. No backend, no API keys, nothing secret.
+  customer straight to their delivery page right after a
+  successful payment. That page loads blurred behind a consent
+  pop-up (Name/Email/Phone + the license consent tick, built in
+  the site's own look rather than a plain form); submitting it
+  logs the details to a Google Form/Sheet and unlocks the page.
+  No backend, no API keys, nothing secret.
 -->
 <script>
   (function(){
@@ -1088,7 +1073,7 @@
     <div class="faq-item"><h4>Does my CV or personal data go to you?</h4><p>No. The dashboard is built and runs inside your own ChatGPT or Claude account. Your CV, your target role, your data — it all stays in your own chat.</p></div>
     <div class="faq-item"><h4>How do updates work after I buy?</h4><p>Whenever we ship an improvement or a new module, you get an email with a small file. Paste it into the same chat where your dashboard lives, and it updates itself — no reinstall, no extra payment.</p></div>
     <div class="faq-item"><h4>How do I pay, and is it secure?</h4><p>Payments are handled by Razorpay, the same checkout used by thousands of Indian businesses — cards, UPI, netbanking and wallets are all supported. We never see or store your card/UPI details.</p></div>
-    <div class="faq-item"><h4>What do I get right after paying?</h4><p>One quick page asks for your name, email and phone (for order verification) with a license checkbox, then you're taken straight to a delivery page with your copy-paste build prompts — the same thing also lands in your inbox on the email you paid with, so you can come back to it any time, on any device.</p></div>
+    <div class="faq-item"><h4>What do I get right after paying?</h4><p>You land straight on your delivery page, with a quick pop-up over it asking for your name, email and phone (for order verification) and a license checkbox — submit that and the page unlocks to show your copy-paste build prompts. Razorpay also emails you a receipt on the email you paid with, so you can always get back to your purchase.</p></div>
     <div class="faq-item"><h4>Do you offer refunds?</h4><p>Since you get a working, usable build prompt the moment you pay, sales are final. If something genuinely doesn't work as described, reply to your payment receipt email and we'll sort it out directly.</p></div>
     <div class="faq-item"><h4>Can I use one purchase on more than one AI account or device?</h4><p>Yes — it's a one-time licence for your own personal use, not tied to a single device. Paste the same prompts into a new chat any time you need to rebuild or move to a new account.</p></div>
     <div class="faq-item"><h4>Do I need a paid ChatGPT or Claude plan?</h4><p>No — a free account works for building and running every module. A paid plan just gives you more messages per day if you're using it heavily.</p></div>
