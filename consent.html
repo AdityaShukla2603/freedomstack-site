@@ -39,5 +39,27 @@
       "We couldn't tell which product this link was for. Please reply to your Razorpay payment receipt email (or use the chat widget) and we'll point you to the right delivery page — or go back to <a href=\"index.html\">freedomstack.in</a>.";
   }
 </script>
+<script src="vendor/lenis.min.js"></script>
+<script>
+(function(){
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (typeof Lenis === 'undefined') return;
+  document.documentElement.style.scrollBehavior = 'auto';
+  var lenis = new Lenis({ duration: 1.1, smoothWheel: true, syncTouch: false });
+  function raf(time){ lenis.raf(time); requestAnimationFrame(raf); }
+  requestAnimationFrame(raf);
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = a.getAttribute('href');
+    if (!id || id === '#' || id.length < 2) return;
+    var target = document.querySelector(id);
+    if (!target) return;
+    e.preventDefault();
+    lenis.scrollTo(target, { offset: -100 });
+  });
+})();
+</script>
+
 </body>
 </html>
