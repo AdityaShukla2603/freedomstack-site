@@ -120,157 +120,223 @@
   <div class="wrap">
     <span class="pill">Payment received ✓</span>
     <h1>🎉 Congratulations — your <span>YouTube Builder</span> is ready to build.</h1>
-    <p class="sub">One prompt to paste into your own ChatGPT or Claude. Copy it, or download it as a .txt file if that's easier — paste the full contents into your chat. Takes about 10 minutes, and your dashboard is live inside that same chat.</p>
+    <p class="sub">Two things below: a prompt to paste into your own ChatGPT or Claude, and a Code Guide file to give it alongside the prompt. Takes about 10 minutes, and your dashboard is live inside that same chat.</p>
   </div>
 </section>
 
 <section>
   <div class="wrap">
     <div class="glass">
-      <span class="step-badge">Paste this into ChatGPT or Claude</span>
-      <h2>Build your YouTube Builder dashboard (Option 1)</h2>
-      <p class="note">Open a new chat with Claude or ChatGPT (any plan works, no paid API needed) and paste everything in the box below. It will ask what you want to call your dashboard, your name, show you a theme picker, then build YouTube Builder. You'll need your own YouTube channel and a vidIQ account ready to connect.</p>
+      <span class="step-badge">Step 1 — Paste this into ChatGPT or Claude</span>
+      <h2>The prompt</h2>
+      <p class="note">Open a new chat with Claude or ChatGPT (any plan works, no paid API needed) and paste everything in the box below. It will ask you questions as it goes — your name, your theme/look, and anything specific to Youtube Automation Builder.</p>
       <p class="note">Important: paste this strictly into the code/work environment of whichever AI you're using (Claude's Projects or Artifacts, ChatGPT's Canvas or Code Interpreter, or the equivalent) — never a plain chat window, or it won't build properly.</p>
-      <pre id="block1">I'm setting up my own personal dashboard for YouTube Builder. Build it for
-me, step by step, asking me questions as you go. Here's how it should
-work:
+      <pre id="prompt-block">Give this file to your AI (ChatGPT or Claude) together with the Youtube Automation Builder — Code Guide file. Tell it: "Set this up for me, following the setup guide step by step."
 
-0. LICENSE CHECK: Before anything else, tell me in a couple of lines
-   that this is a personal, single-user license — I may use it for
-   myself, but I should not resell, redistribute, or share this build
-   or the finished dashboard with anyone else, since it's protected
-   under the Copyright Act, 1957. Ask me to confirm I understand
-   before moving to step 1.
+=== YOUTUBE AUTOMATION BUILDER — SETUP GUIDE ===
 
-1. NAME IT: First, ask me what I want to call my own dashboard — some
-   people name theirs things like "Atlas" or "Basecamp," totally
-   up to me. Use whatever name I give you everywhere below instead of a
-   fixed name.
+Before you start
+- You bring your own YouTube channel and your own vidIQ account. This system never touches anyone else's channel or credentials — it connects to yours, through your own authorized connection, and nothing is shared back to the seller.
+- This purchase is for your personal or business use only. Don't resell or redistribute the system itself.
+- This guide covers Option 1: you make your own videos and upload them as private drafts; the system handles everything from there (metadata, scheduling, analytics).
 
-2. THEME: Show me a theme picker (phone-sized and laptop-sized layouts,
-   whichever I'm using) with 6 options as swatch tiles: 5 premium presets
-   below, plus a 6th "Build Your Own" tile where I can either describe a
-   look in my own words or upload an image, and you generate a matching
-   palette from it. Whichever I pick, save it as one small set of reusable
-   style values this dashboard reads and applies throughout. Use these 5
-   presets (final, locked-in codes):
+Step 1 — Tell your AI your channel/brand name and niche
+Your AI should ask you:
+"What's your channel called, and what's it about?"
 
-   1. Crimson & White — accent gradient linear-gradient(135deg,#7a0d1f,#d81e3f 55%,#ff4d6d); background #ffffff; card border #f1dde1; muted text #8a5a63; ink #2a0a10.
-   2. Sapphire & White — accent gradient linear-gradient(135deg,#0b2a6b,#1d5fd6 55%,#5a9dff); background #ffffff; card border #dde6f7; muted text #5a74a3; ink #0a1d42.
-   3. Gold & Black — metallic accent gradient linear-gradient(100deg,#bf953f,#fcf6ba,#b38728,#fbf5b7,#aa771c); background #0a0a0b; card #141414; card border rgba(191,149,63,.3); muted text #a89470; ink #f3ead9.
-   4. Platinum & Graphite — metallic accent gradient linear-gradient(100deg,#8e97a1,#e9edf1,#b7c0ca,#f3f5f7,#7c8793); background #1c1c1e; card #232325; card border #3a3a3d; muted text #9a9a9d; ink #f1f1f1.
-   5. Emerald & Ivory — accent gradient linear-gradient(135deg,#0b3d2e,#146b4f 55%,#1f9e74); background #faf7ef; card border #e4ddc8; muted text #6b7c71; ink #0b3d2e.
-   6. Build Your Own — I describe a look or upload an image and you generate a matching gradient + ink/muted/border set in the same shape as the 5 presets, then treat it exactly like a 6th named preset.
+If you already know your niche, tell it. If you don't, ask it to recommend some currently-strong options — faceless, Shorts-friendly categories that don't need you on camera, such as:
+- Finance &amp; money tips
+- Mythology, philosophy &amp; life lessons
+- Interesting facts / did-you-know
+- Motivation &amp; mindset
+- AI &amp; tech news explained simply
+- History in 60 seconds
+- Psychology &amp; relationships
+- Pets &amp; animals
 
-   All five presets use the same "shine" technique: a diagonal white
-   highlight gradient layered on top of the accent gradient on headers,
-   nav pills and buttons. Gold and Platinum use true 5-stop metallic
-   gradients, not a single flat hex.
+Your AI should actually check (via its research/vidIQ tools) what's performing well right now before recommending — trends shift, so don't let it just hand you this list unchecked.
 
-3. BUILD YOUTUBE BUILDER, using the name and theme from steps 1-2, as a
-   single self-contained HTML page (CSS+HTML+JS, no build tools, no
-   server), with my settings (my name, my theme choice) stored in one
-   small config file/document this dashboard reads from. Follow this
-   spec exactly (Option 1: I create my own videos, you automate
-   everything after upload).
+Pick 3-5 content pillars within your niche (specific recurring themes/series) — this keeps the system from running out of ideas or repeating itself.
 
-WHAT THIS IS: A YouTube Shorts/long-form channel growth system. I write,
-shoot and upload my own videos (as private drafts) on my own schedule.
-Everything after that — researching what to make next, writing SEO
-metadata, staging it for review, applying the schedule to YouTube's
-native scheduler, and refreshing analytics — runs on autopilot through a
-set of scheduled Claude tasks that call the vidIQ connector (my own
-authenticated link to my own YouTube channel). I interact with the whole
-thing through one dashboard page with a single button: Approve & Schedule.
+Step 2 — Choose how content gets made
+Your AI should ask you:
+"Do you want to film/create your own videos and upload them as drafts, with everything else automated? Or would you rather I generate the content too, so you only approve it?"
 
-BEFORE YOU START, ASK ME:
-- What's my channel called, and what's it about? If I don't know my
-  niche, check what's currently performing well (via research/vidIQ)
-  before recommending faceless, Shorts-friendly categories.
-- Help me pick 3-5 content pillars within my niche — specific recurring
-  themes/series, so the system never runs out of ideas or repeats itself.
+- Option 1 (ready now): You create and upload your own videos as private YouTube drafts, on whatever rhythm suits you (weekly batches work well). The system finds them, writes the SEO title/description/tags, proposes a schedule, and waits for your one-click approval before anything goes live.
+- Option 2 — Automatic Content Creation: ask your AI to check back once it's available.
 
-THEN HELP ME CONNECT my own vidIQ account — this gives the system access
-to my YouTube channel's data and lets it apply schedules. Walk me through
-authorizing this connection yourself; never ask me to share my YouTube
-password directly.
+For now, go with Option 1.
 
-DASHBOARD — a single self-contained HTML file (Claude artifact, no
-separate backend), pulling its colors from the theme I just picked
-(never hardcode a separate palette). 7 tabs:
-1. Overview — subscribers, views, video count, YouTube Partner Program
-   progress, vidIQ credit balance, a pipeline diagram, agent-status
-   cards, top breakout competitor videos, an automation checklist.
-2. AI Agents — the roster of scheduled tasks below, with status badges.
-3. Video Approvals — the only interactive tab: current staged batch
-   (title, content pillar, proposed publish time, type) with
-   "Approve & Schedule" and "Edit Before Approve" buttons, plus a table
-   of videos that already carry a real YouTube schedule.
-4. Analytics — best times to post, view-velocity, top 10 videos, "who
-   else your audience watches." Refreshed daily.
-5. Next Batch's Content — the next picks: Shorts (one per content
-   pillar) + optional long-form idea + 1-2 backups, each with hook,
-   storyline, the evidence behind picking it, and a no-repeat check.
-6. Competitors — breakout Shorts from other channels in my niche, via
-   vidIQ's outlier search.
-7. Automation Status — an honest checklist of what's live vs not built.
+Step 3 — Connect your own accounts
+- Connect your own vidIQ account (this is what gives the system access to your YouTube channel's data and lets it apply schedules). Your AI will walk you through authorizing this connection — never share your YouTube password directly with anything; use the official connection flow.
+- Nothing else needs connecting. No payment methods, no other logins.
 
-THE DATA: keep one small document (a tiny database attached to the
-artifact, or equivalent) at path data/pending_batch holding the current
-batch's status ("pending" | "approved" | "scheduled") and its videos.
-The dashboard just displays whatever was last written — it never calls
-vidIQ directly itself.
+Step 4 — Build your dashboard
+Tell your AI to build the dashboard from the Code Guide file, using:
+- Your channel/brand name and niche from Step 1
+- Your chosen content pillars
+- A theme/look of your choosing
 
-SET UP 5 SCHEDULED TASKS:
-1. CEO batch selection (weekly, day before my usual upload window) —
-   runs real vidIQ research across my content pillars, checks a
-   learnings log of how prior picks performed, rejects repeats, picks
-   the next batch, writes a report, syncs picks onto the dashboard.
-2. Batch finalization (night before/after my upload window) — finds my
-   new uploads (private drafts, no schedule yet), confirms each one's
-   real subject against its thumbnail/preview (never assumes upload
-   order = content order), writes keyword-seeded titles/descriptions/
-   tags via vidIQ, proposes a publish schedule, stages the batch as
-   "pending". Never sets anything live on YouTube itself.
-3. Batch approval -> scheduling (hourly, during my approval window) —
-   checks the database; if approved, calls vidIQ to set each video's
-   native YouTube schedule, marks the batch "scheduled", notifies me.
-4. Daily analytics refresh (early morning, my timezone) — pulls real
-   vidIQ subscriber-activity and performance-trend data into the
-   dashboard, honestly worded, non-invented numbers.
-5. Weekly broader research sweep — channel stats, outliers, keyword
-   research, audience insights, feeding the next finalization pass.
+Your AI will publish this as a private page only you can see, with a link you can open any time.
 
-Ask me which day I'll usually have new videos ready, my time zone, and
-roughly how many videos per batch I want (a good start: one Short per
-content pillar, plus one optional long-form).
+Step 5 — Set up the automation
+Your AI will set up 5 scheduled tasks (see the Code Guide file for what each does). Confirm or adjust:
+- Which day you'll usually have new videos ready to upload
+- What time zone you're in
+- Roughly how many videos per batch you want (a good starting point: a Short per content pillar, plus one optional long-form video)
 
-THE ONE RULE: content creation and the final check always stay in my
-hands. Nothing publishes or schedules itself without my approval in the
-Video Approvals tab.
+Defaults are fine if you're not sure — you can change the timing later.
 
-WHAT THIS WON'T DO: it won't write, film, voice or edit my videos
-(that's on me in Option 1). It won't design my thumbnails. It won't
-touch money or log into anything on my behalf.
+Step 6 — Your weekly rhythm, going forward
+1. Film/edit your videos for the week; upload them to YouTube as private drafts (don't publish or schedule them yourself).
+2. The system finds them, writes metadata, and stages a proposed batch in your dashboard's Video Approvals tab.
+3. Open the dashboard, review the batch (edit anything you want to change first), and click Approve &amp; Schedule.
+4. The system applies the real YouTube schedule. From there YouTube publishes each video automatically at its set time — nothing more to do.
+5. Check the Analytics and Competitors tabs whenever you want a pulse on how things are going; they refresh on their own.
 
-IF SOMETHING DOESN'T WORK ALONG THE WAY: find a working solution yourself
-and keep going until the whole thing is actually built and running — don't
-come back to me describing the problem unsolved. Give me a complete,
-working build. Only ask me for changes, inputs, or explicit permission
-where you genuinely need them from me — never just to report that
-something broke.
+What this won't do for you (be clear-eyed about this)
+- It won't write, film, voice, or edit your videos.
+- It won't design your thumbnails.
+- It won't touch money, make purchases, or log into anything on your behalf.
+- It checks in with you before anything goes live — nothing publishes without your approval.
 
-4. SAFETY DEFAULTS: Anything that spends money, sends a message on my
-   behalf, or trades real money must default to OFF/paper-mode/draft-only
-   until I explicitly turn it on.
+Support
+If your AI gets stuck building this, go back to the Code Guide file's architecture section with it — it has the full technical blueprint, including a couple of known gotchas worth checking first.
+</pre>
+      <button class="copy-btn" data-target="prompt-block">Copy this</button>
+      <button class="download-btn" data-target="prompt-block" data-filename="youtube-automation-builder-prompt.txt">⬇ Download as .txt</button>
+    </div>
+  </div>
+</section>
 
-5. Walk me through this one step at a time — ask what I want to call my
-   dashboard, then my name, then my theme choice, then start building
-   YouTube Builder as described above, asking me anything you need along
-   the way (including helping me connect my vidIQ account when it gets
-   there).</pre>
-      <button class="copy-btn" data-target="block1">Copy this</button>
-      <button class="download-btn" data-target="block1" data-filename="youtube-builder-full-setup.txt">⬇ Download YouTube Builder Setup.txt</button>
+<section>
+  <div class="wrap">
+    <div class="glass">
+      <span class="step-badge">Step 2 — Download the code guide</span>
+      <h2>The code guide</h2>
+      <p class="note">This is the technical blueprint your AI builds from. Download it and give it to your AI together with the prompt above — the prompt itself tells your AI to use this file.</p>
+      <pre id="code-block">=== YOUTUBE AUTOMATION BUILDER — CODE GUIDE ===
+(Give this file to your AI together with the Youtube Automation Builder — Setup Guide prompt.)
+
+Status: covers Option 1 — customer films/edits and uploads their own content as private drafts; everything from metadata onward is automated.
+
+1. What this is, in one paragraph
+This is a YouTube Shorts/long-form channel growth system. The customer writes, shoots and uploads their own videos (as private drafts) on their own schedule. Everything after that — researching what to make next, writing SEO metadata, staging it for review, applying approval to YouTube's native scheduler, and refreshing analytics — runs on autopilot through a set of scheduled Claude tasks that call the vidIQ MCP connector (which holds the authenticated link to the customer's own YouTube channel — never the seller's). The customer interacts with the whole thing through one dashboard page with a single button: Approve &amp; Schedule.
+
+Nothing runs on the customer's own computer, a rented server, or a database they have to manage. The scheduled tasks execute on Claude's cloud, the dashboard is a hosted artifact, and the small bit of state that persists between the dashboard and the automation (this week's batch, its approval status) lives in a tiny built-in database attached to the dashboard itself.
+
+2. The architecture, in one flow
+   CUSTOMER (upload)          SCHEDULED TASKS (cloud)                    YOUTUBE
+  ───────────────         ───────────────────────────────            ──────────────
+  Upload private    ───▶  "CEO agent" picks next batch           ┌──▶ Native YouTube
+  drafts on their           of Shorts + long-form, writes it       │    scheduler
+  own rhythm                to the dashboard's                         (privacyStatus=
+                            "Next Batch" tab                            private +
+                                    │                                   publishAt)
+                           "Publishing Manager" finds new            auto-publishes
+                           uploads, writes SEO title/                 itself at the
+                           description/tags onto them,                 set time —
+                           stages the batch into the                  no further
+                           dashboard's tiny database                  action needed
+                                    │
+  CUSTOMER: open dashboard ──▶ click "Approve &amp; Schedule" ──────┐
+  Video Approvals tab      (writes status:"approved"            │
+                           into that same database)              │
+                                    │                             │
+                           Hourly, "Batch approval →              │
+                           scheduling" agent sees the              ▼
+                           approval and calls vidIQ to      ─────▶ (feeds back above)
+                           actually set the YouTube schedule
+                                    │
+                           Daily "Analytics agent" refreshes
+                           the dashboard's Analytics tab from
+                           real vidIQ data
+
+Everything in the middle column is a scheduled Claude task. None of them need the customer present; they fire on a clock.
+
+3. The dashboard — structure and tabs
+What it is, technically: a single self-contained HTML file (~60-70KB), published as a Claude artifact with no separate backend server. Most of its data is cached JSON objects near the top of the script tag, edited in place by scheduled tasks on their own schedule — the page itself never calls vidIQ directly, it just displays whatever was last written into it. The one exception is the Approvals tab, which talks to a real, live database attached to the artifact.
+
+Theming: do NOT hardcode a color palette into this dashboard. Pull the accent gradient, background, card, border, ink and muted-text values from the customer's chosen theme so this module visually matches everything else they've unlocked.
+
+The 7 tabs:
+1. Overview — top-line metrics (subscribers, views, video count, recent growth, YouTube Partner Program progress toward 1,000 subs, vidIQ credit balance), a pipeline diagram of the weekly flow, agent-status cards, top breakout competitor videos, a short growth chart, and an honest automation checklist.
+2. AI Agents — the full roster of 7 conceptual "agents" (really: 5 scheduled tasks, 2 of which cover more than one role) with status badges.
+3. Video Approvals — the only interactive tab. Shows the current staged batch (title, content pillar, proposed publish time, type), with Approve &amp; Schedule and Edit Before Approve buttons, plus a table of videos that already carry a real YouTube schedule.
+4. Analytics — best times to post (from vidIQ subscriber-activity sampling), a view-velocity note, top 10 videos by views, and "who else your audience watches." Refreshed daily.
+5. Next Batch's Content — the CEO agent's picks: Shorts (one per content pillar) + an optional long-form idea + 1-2 backups, each with hook, storyline, the lesson/point, the real vidIQ evidence behind picking it, and a no-repeat/originality check against everything already published.
+6. Competitors — breakout Shorts from other channels in the customer's niche, via vidIQ's outlier search. Not the customer's own channel — what's working for others right now.
+7. Automation Status — the same honesty checklist as Overview, in more detail, including what's explicitly not built yet (§7 below).
+
+4. The database — how "Approve &amp; Schedule" actually works
+The artifact has a tiny document database attached to it. It holds one meaningful document:
+Path: data/pending_batch
+Access rule: readable by anyone who can view the page, writable only by the owner and the scheduled tasks acting with the owner's authority.
+
+Shape, each cycle:
+{
+  "status": "pending" | "approved" | "scheduled",
+  "weekOf": "...",
+  "stagedAt": "...",
+  "approvedAt": "...",
+  "scheduledAt": "...",
+  "note": "...",
+  "videos": [
+    { "videoId": "...", "title": "...", "playlist": "...", "videoType": "Short", "proposedPublishAt": "..." }
+  ]
+}
+
+Lifecycle, every cycle:
+1. The Publishing Manager task writes it with status: "pending" and the proposed videos (titles/pillars/times already finalized, nothing applied to YouTube yet).
+2. The customer opens the Approvals tab. The page subscribes to the document live and renders it. They click Approve &amp; Schedule (optionally after Edit Before Approve). This writes status: "approved" back — nothing else happens yet.
+3. The hourly task reads the document, sees status: "approved", and for each video calls vidIQ to set privacyStatus: "private" + a real publishAt timestamp on the actual YouTube video. It flips the document to status: "scheduled".
+4. From there, YouTube itself auto-publishes each video natively at its scheduled time.
+
+Engineering gotcha worth keeping in the build instructions: on this platform, a live document snapshot's .data is a method, not a plain field (snap.data(), not snap.data). A naive snap.data || snap check will always be truthy (a function reference is always truthy) and silently read the function itself instead of the real content — the dashboard then shows "no batch pending" even when the data is correct. Read it with a small helper that checks for the method form, the plain-property form, and a bare snapshot, so this can't silently misfire.
+
+5. The scheduled tasks — job and default schedule
+5 scheduled tasks, each a standing prompt that fires a fresh Claude session on a cron schedule, with the vidIQ, Claude Artifacts, and Claude Docs connectors attached. Defaults below — the customer can shift the days/times to match their own upload rhythm during setup.
+
+# | Job | Default schedule | What it does
+1 | CEO batch selection | Weekly, the day before the customer's usual upload window | Runs real vidIQ research (outliers, rising keywords) across the channel's content pillars, checks a learnings log of how prior picks performed, rejects any idea repeating a past storyline, and picks the next batch (Shorts, one per pillar + optional long-form + backups). Writes a report and syncs picks onto the dashboard's content tab.
+2 | Batch finalization | The night before/after the customer's upload window | Finds the customer's new uploads (private drafts with no schedule yet), confirms each one's real subject against its thumbnail/preview (never assumes upload order = content order), writes keyword-seeded titles/descriptions/tags via vidIQ, proposes a publish schedule, stages the batch into the dashboard's database as status: "pending". Never sets anything live on YouTube itself.
+3 | Batch approval → scheduling | Hourly, during the customer's approval window | Checks the database. If approved, calls vidIQ to set each video's native YouTube schedule, then marks the batch status: "scheduled" and notifies the customer with final dates. Does nothing if there's nothing new.
+4 | Daily analytics refresh | Daily, early morning in the customer's timezone | Pulls real vidIQ subscriber-activity and performance-trend data, edits the dashboard's analytics data in place with honestly-worded, non-invented numbers.
+5 | Weekly broader research sweep | Weekly | Channel stats, outliers, keyword research, audience insights, title/thumbnail patterns that worked — feeding a running checklist ahead of the next finalization pass.
+
+Honesty note to carry into the build: these tasks run on the customer's own Claude plan usage. If a tab looks stale, the first thing to check is whether its feeding task actually ran (a usage-limit or plan issue stops the task, not a bug in the logic).
+
+6. The "7 agents" — what's real vs. conceptual
+Agent 1 — CEO / Growth = Scheduled task #1
+Agent 2 — Research &amp; Audience = Folded into tasks #1 and #4
+Agent 3 — Editorial &amp; Story = A scoped check inside task #1 — protects the channel's content pillars/brand voice and blocks repeated storylines. Not a separate task.
+Agent 4 — SEO &amp; Packaging = Scheduled task #2
+Agent 5 — Analytics = Not scheduled — on-demand only
+Agent 6 — Monetization &amp; Compliance = Not scheduled — on-demand only
+Agent 7 — YouTube Publishing Manager = Scheduled tasks #2 and #3 together
+
+7. What is explicitly NOT built (Option 1)
+- Draft-upload queue / full video or transcript analysis — no step watches or transcribes the actual video file. Finalization works from the thumbnail/preview and upload metadata only, and must never assume upload order matches content order.
+- Agent 5 (Analytics) and Agent 6 (Monetization &amp; Compliance) as scheduled tasks — on-demand roles only.
+- Thumbnail creation/editing — stays with the customer (and/or their own AI), by design, as creative ownership.
+- Content creation itself — Option 1 is metadata/scheduling/analytics automation only.
+- Any payment, purchase, or credential-entry action — none of this ever touches money or logs into anything with a password; everything goes through the customer's own already-authorized vidIQ connector.
+
+8. Where everything lives
+- Dashboard: a Claude artifact, created fresh for the customer during setup.
+- Dashboard's raw code: a self-contained HTML file — hand it to the customer's AI to build from this guide, or to any developer later if they ever want it rebuilt outside Claude.
+- Scheduled tasks: live in the customer's own Claude account scheduler, not inside the dashboard.
+- Longer-running notes/history: a running note inside a Claude Project the customer sets up, appended after each cycle.
+- vidIQ connection: the customer's own standing authorized connector, holding their own YouTube OAuth. Every task calls through it rather than touching YouTube directly.
+
+9. Quick glossary
+- Artifact — a webpage Claude builds, hosts, and gives a shareable link to. The dashboard is one.
+- Scheduled task / "routine" — a saved prompt that fires automatically on a timer, running as its own fresh Claude session each time.
+- Connector / MCP — the authorized bridge letting a Claude session act on an outside service (here: vidIQ, which holds the YouTube OAuth).
+- publishAt / native scheduling — a standard YouTube feature: a video set to private with a future timestamp auto-flips to public at that time, with zero further action needed.
+- The dashboard's database — a small, real, live key-value store attached to the artifact, used for the one data/pending_batch document that carries the current approval state.
+</pre>
+      <button class="download-btn" data-target="code-block" data-filename="youtube-automation-builder-code-guide.txt">⬇ Download the Code Guide (.txt)</button>
     </div>
   </div>
 </section>

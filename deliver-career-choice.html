@@ -120,183 +120,160 @@
   <div class="wrap">
     <span class="pill">Payment received ✓</span>
     <h1>🎉 Congratulations — your <span>Career Choice</span> is ready to build.</h1>
-    <p class="sub">One prompt to paste into your own ChatGPT or Claude. Copy it, or download it as a .txt file if that's easier — paste the full contents into your chat. Takes about 10 minutes, and your dashboard is live inside that same chat.</p>
+    <p class="sub">Two things below: a prompt to paste into your own ChatGPT or Claude, and a Code Guide file to give it alongside the prompt. Takes about 10 minutes, and your dashboard is live inside that same chat.</p>
   </div>
 </section>
 
 <section>
   <div class="wrap">
     <div class="glass">
-      <span class="step-badge">Paste this into ChatGPT or Claude</span>
-      <h2>Build your Career Choice dashboard</h2>
-      <p class="note">Open a new chat with Claude or ChatGPT (any plan works, no paid API needed) and paste everything in the box below. It will ask what you want to call your dashboard, your name, show you a theme picker, then build Career Choice. Have your resume ready to share in the same chat when it asks.</p>
+      <span class="step-badge">Step 1 — Paste this into ChatGPT or Claude</span>
+      <h2>The prompt</h2>
+      <p class="note">Open a new chat with Claude or ChatGPT (any plan works, no paid API needed) and paste everything in the box below. It will ask you questions as it goes — your name, your theme/look, and anything specific to Career Choice.</p>
       <p class="note">Important: paste this strictly into the code/work environment of whichever AI you're using (Claude's Projects or Artifacts, ChatGPT's Canvas or Code Interpreter, or the equivalent) — never a plain chat window, or it won't build properly.</p>
-      <pre id="block1">I'm setting up my own personal dashboard for Career Choice. Build it for
-me, step by step, asking me questions as you go. Here's how it should
-work:
+      <pre id="prompt-block">Give this file to your AI (ChatGPT or Claude) together with the Career Hunter — Code Guide file. Tell it: "Set this up for me, following the setup guide step by step."
 
-0. LICENSE CHECK: Before anything else, tell me in a couple of lines
-   that this is a personal, single-user license — I may use it for
-   myself, but I should not resell, redistribute, or share this build
-   or the finished dashboard with anyone else, since it's protected
-   under the Copyright Act, 1957. Ask me to confirm I understand
-   before moving to step 1.
+=== CAREER HUNTER — SETUP GUIDE ===
 
-1. NAME IT: First, ask me what I want to call my own dashboard — some
-   people name theirs things like "Atlas" or "Basecamp," totally
-   up to me. Use whatever name I give you everywhere below instead of a
-   fixed name.
+Before you start
+- This is your own job-search assistant — it acts only on your behalf, through your own connected accounts. Nothing it does is shared with anyone else.
+- Nothing gets sent on your behalf without you approving it first. Every drafted application or message waits for your yes.
+- This purchase is for your personal use only — don't resell or redistribute the system itself.
+- Have your resume and basic job-search criteria ready before you start.
 
-2. THEME: Show me a theme picker (phone-sized and laptop-sized layouts,
-   whichever I'm using) with 6 options as swatch tiles: 5 premium presets
-   below, plus a 6th "Build Your Own" tile where I can either describe a
-   look in my own words or upload an image, and you generate a matching
-   palette from it. Whichever I pick, save it as one small set of reusable
-   style values this dashboard reads and applies throughout. Use these 5
-   presets (final, locked-in codes):
-
-   1. Crimson & White — accent gradient linear-gradient(135deg,#7a0d1f,#d81e3f 55%,#ff4d6d); background #ffffff; card border #f1dde1; muted text #8a5a63; ink #2a0a10.
-   2. Sapphire & White — accent gradient linear-gradient(135deg,#0b2a6b,#1d5fd6 55%,#5a9dff); background #ffffff; card border #dde6f7; muted text #5a74a3; ink #0a1d42.
-   3. Gold & Black — metallic accent gradient linear-gradient(100deg,#bf953f,#fcf6ba,#b38728,#fbf5b7,#aa771c); background #0a0a0b; card #141414; card border rgba(191,149,63,.3); muted text #a89470; ink #f3ead9.
-   4. Platinum & Graphite — metallic accent gradient linear-gradient(100deg,#8e97a1,#e9edf1,#b7c0ca,#f3f5f7,#7c8793); background #1c1c1e; card #232325; card border #3a3a3d; muted text #9a9a9d; ink #f1f1f1.
-   5. Emerald & Ivory — accent gradient linear-gradient(135deg,#0b3d2e,#146b4f 55%,#1f9e74); background #faf7ef; card border #e4ddc8; muted text #6b7c71; ink #0b3d2e.
-   6. Build Your Own — I describe a look or upload an image and you generate a matching gradient + ink/muted/border set in the same shape as the 5 presets, then treat it exactly like a 6th named preset.
-
-   All five presets use the same "shine" technique: a diagonal white
-   highlight gradient layered on top of the accent gradient on headers,
-   nav pills and buttons. Gold and Platinum use true 5-stop metallic
-   gradients, not a single flat hex.
-
-3. BUILD CAREER CHOICE, using the name and theme from steps 1-2, as a
-   single self-contained HTML page (CSS+HTML+JS, no build tools, no
-   server), with my settings (my name, my theme choice) stored in one
-   small config file/document this dashboard reads from. Follow this
-   spec exactly:
-
-WHAT THIS IS: A job-search automation system. It runs a daily sweep on
-autopilot — finding roles that match my target criteria, drafting
-applications and outreach messages, and keeping a tidy record of
-everything — while leaving every real-world action (actually sending an
-email, actually submitting an application) behind an explicit approval
-step. I interact with it through one dashboard page that shows what's
-pending, what's been sent, and what needs my decision. Nothing applies to
-a job or emails a recruiter without me saying yes first.
-
-BEFORE YOU START, ASK ME:
-- What roles/titles am I targeting?
+Step 1 — Tell your AI your target profile
+Your AI should ask you:
+- What roles/titles are you targeting?
 - What locations (or remote-only)?
 - What seniority level?
 - Any must-haves or deal-breakers (salary floor, industry to avoid, etc.)?
-- Am I currently serving a notice period / garden leave? If so, my last
-  working day, so you can show me a countdown and the right exit paperwork.
-- Do I want to explore adjacent/alternate roles alongside my main target
-  (for the Switch tab), and am I open to open-source/portfolio work as
-  proof of skill (for the Open Source tab)?
-This becomes my Target Profile — editable any time from the dashboard later.
 
-THEN ASK ME TO SHARE MY RESUME directly in this chat. Use this (and only
-this — nothing invented) to tailor applications and outreach messages.
+This becomes your Target Profile — editable any time from the dashboard later.
 
-THEN HELP ME CONNECT MY OWN ACCOUNTS:
-- Gmail (or whichever email I want applications/outreach sent from)
-- Telegram (for notifications when something needs my review)
-- GitHub (only if I want a portfolio kept in sync)
-Walk me through authorizing each connection yourself — never ask me to
-share a password directly, always use the official connection flow.
+Step 2 — Give it your resume
+Share your current resume directly with your AI in this conversation. It uses this (and only this — nothing invented) to tailor applications and outreach messages. Never give it someone else's resume as a "template" to copy from.
 
-DASHBOARD — build as a single self-contained HTML file (Claude artifact,
-or equivalent), pulling its colors from the theme I just picked (never
-hardcode a separate palette). Give it a left-hand nav (or bottom tab bar on
-phone) with these sections — build every one of them, not a subset:
+Step 3 — Connect your own accounts
+You'll need to connect your own:
+- Gmail (or whichever email you want applications/outreach sent from)
+- Telegram (for notifications when something needs your review)
+- GitHub (only if you want a portfolio kept in sync)
 
-- Home — the daily snapshot: "your one thing today" (the single highest-
-  priority action), a countdown if I gave a notice-period/last-working-day
-  date, today's activity counts, and a quick status strip (profiles active,
-  jobs in the pipeline, people to follow up with).
-- Profiles — my different tailored resume/profile versions (one per role
-  type or seniority I'm targeting), each editable, with a version count
-  badge and a "which version got the best response" indicator once data
-  exists.
-- Proof Wall — a running wall of my proof points: projects, achievements,
-  certificates, testimonials, work samples — things I can point to while
-  applying or in interviews, organized so I can quickly copy the right one
-  into an application.
-- Jobs — the main matched-roles feed (with a live count badge), each with
-  status (new / pending my approval / applied / rejected / ignored) and a
-  one-click "Approve & Send" / "Edit Before Sending" action. This is where
-  the approval gate from THE ONE NON-NEGOTIABLE RULE below lives.
-- People — a lightweight CRM of everyone relevant to my search: recruiters,
-  referrals, hiring managers, past colleagues — with notes and follow-up
-  reminders so nobody falls through the cracks.
-- Interviews — every upcoming and past interview, with prep notes, the
-  questions I was asked, and the outcome, so I build a record over time.
-- Notice Kit — only shown if I said I'm serving notice/garden leave: a
-  countdown to my last working day, a resignation-letter template, a
-  relieving-letter/handover checklist, so my exit paperwork is one place.
-- Insights — my application funnel (sent vs responses vs interviews vs
-  offers), response rate, and which resume version or role type is
-  actually working, refreshed from real data, never invented numbers.
-- Grow — a feed of skills and trends relevant to my target roles, so I
-  know what's rising in demand before I need it.
-- Upskill — courses/certifications I'm working on or that you recommend
-  for my target roles, with simple progress tracking.
-- Switch — only if I said I'm open to it: a lightweight planner for
-  adjacent/alternate roles I could pivot into, so I'm not boxed into one
-  track.
-- Earn — salary/comp benchmarking for my target roles and seniority, plus
-  talking points for negotiation when an offer comes in.
-- Open Source — only if I said I'm open to it: suggested open-source or
-  portfolio contributions that build credibility for my target roles.
-- Checklist — one master running checklist pulling together every open
-  step across the dashboard, so I always know what's next.
-- Look — my public footprint check: confirms my resume/LinkedIn/portfolio
-  are in sync with what's actually public, and flags anything stale or
-  inconsistent before a recruiter sees it.
+Your AI will walk you through authorizing each connection. Never share a password directly — always use the official connection flow.
 
-THE ONE NON-NEGOTIABLE RULE: nothing that sends a real message or submits
-a real application happens without my explicit approval first. Every
-drafted item is written with status "pending". I review it (editing if I
-want) and flip it to "approved". Only then does the next scheduled run
-act on it, and mark it "sent".
+Step 4 — Build your dashboard
+Tell your AI to build the dashboard from the Code Guide file, using your target profile and a theme/look of your choosing.
 
-SET UP THREE SCHEDULED TASKS:
-1. Daily search & draft run (weekday mornings, my local time) — searches
-   for roles matching my target profile, checks for duplicates against
-   everything already seen, drafts a tailored application/message per new
-   match using my resume and target profile, writes it to Jobs as
-   "pending". Never sends anything itself.
-2. Look sync (weekly, or whenever my resume/profile changes) — keeps my
-   public-facing materials in sync with my latest approved version, and
-   refreshes the Look tab.
-3. Insights refresh (weekly) — recomputes my real funnel numbers (sent vs
-   responses vs interviews vs offers) from what's actually logged, never
-   invented.
+Step 5 — Set up the automation
+Your AI will set up the two scheduled tasks (daily search &amp; draft, weekly footprint sync). Confirm or adjust:
+- What time of day you want the daily run (mornings work well, before you start your day)
+- Your time zone
 
-Ask me what time of day I want the daily run, and my time zone.
+Step 6 — Your ongoing rhythm
+1. Each weekday, new matched roles and drafted applications/messages land in your Pending Review tab.
+2. You review each one — edit if you want to personalize further — and click Approve &amp; Send.
+3. Only approved items actually go out. Everything else just sits there until you decide.
+4. Check Sent / History any time to see your full trail.
+5. Update your resume with your AI whenever it changes; the footprint sync keeps everything else in step.
 
-WHAT THIS WON'T DO: it won't write my resume from scratch — I bring the
-content, it tailors the fit. It won't apply to anything without my
-explicit approval. It won't schedule interviews on my behalf or invent
-prep content I didn't give it — Interviews is a tracker I fill in, not an
-auto-scheduler. It won't touch money or log into anything on my behalf.
+What this won't do for you
+- It won't write your resume from scratch — you bring the content, it tailors the fit.
+- It won't apply to anything without your explicit approval.
+- It won't schedule or prep you for interviews.
+- It won't touch money or log into anything on your behalf.
 
-IF SOMETHING DOESN'T WORK ALONG THE WAY: find a working solution yourself
-and keep going until the whole thing is actually built and running — don't
-come back to me describing the problem unsolved. Give me a complete,
-working build. Only ask me for changes, inputs, or explicit permission
-where you genuinely need them from me — never just to report that
-something broke.
+Support
+If your AI gets stuck, point it back to the Code Guide file's architecture section — it has the full technical blueprint.
+</pre>
+      <button class="copy-btn" data-target="prompt-block">Copy this</button>
+      <button class="download-btn" data-target="prompt-block" data-filename="career-choice-prompt.txt">⬇ Download as .txt</button>
+    </div>
+  </div>
+</section>
 
-4. SAFETY DEFAULTS: Anything that spends money, sends a message on my
-   behalf, or trades real money must default to OFF/paper-mode/draft-only
-   until I explicitly turn it on.
+<section>
+  <div class="wrap">
+    <div class="glass">
+      <span class="step-badge">Step 2 — Download the code guide</span>
+      <h2>The code guide</h2>
+      <p class="note">This is the technical blueprint your AI builds from. Download it and give it to your AI together with the prompt above — the prompt itself tells your AI to use this file.</p>
+      <pre id="code-block">=== CAREER HUNTER — CODE GUIDE ===
+(Give this file to your AI together with the Career Hunter — Setup Guide prompt.)
 
-5. Walk me through this one step at a time — ask what I want to call my
-   dashboard, then my name, then my theme choice, then start building
-   Career Choice as described above, asking me anything you need along
-   the way (including asking me to share my resume when it gets there).</pre>
-      <button class="copy-btn" data-target="block1">Copy this</button>
-      <button class="download-btn" data-target="block1" data-filename="career-choice-full-setup.txt">⬇ Download Career Choice Setup.txt</button>
+1. What this is, in one paragraph
+This is a job-search automation system. It runs a daily sweep on autopilot — finding roles that match the candidate's target criteria, drafting applications and outreach messages, and keeping a tidy record of everything — while leaving every real-world action (actually sending an email, actually submitting an application) behind an explicit approval step. The candidate interacts with it through one dashboard page that shows what's pending, what's been sent, and what needs their decision. Nothing applies for a job or emails a recruiter without the candidate saying yes first.
+
+2. The architecture, in one flow
+  SCHEDULED TASK (cloud, daily)              DASHBOARD                      CANDIDATE
+ ───────────────────────────────         ──────────────────            ──────────────────
+ Searches for roles matching       ──▶    New matches + drafted    ──▶  Reviews each item,
+ target criteria (title, location,        applications/messages         edits if needed,
+ seniority, etc.) via connected            appear as "pending"           clicks Approve
+ job sources                               cards
+        │                                                                      │
+ Drafts a tailored application/                                               ▼
+ outreach message per match,                                          Approved items get
+ using the candidate's resume                                        sent for real (email/
+ and target-role profile —                                            application submit)
+ never sends anything itself                                          by the next scheduled
+        │                                                              run, via Gmail/
+ Writes everything to the                                             Telegram/GitHub
+ dashboard's data as "pending"                                        connectors
+        │
+ A second scheduled task keeps
+ the candidate's public footprint
+ (resume file, portfolio repo,
+ etc.) in sync with the latest
+ approved version
+
+Both scheduled tasks run on their own clock. The candidate only has to show up to review and approve — everything else, including the actual sending, happens automatically once approved.
+
+3. The dashboard — structure
+What it is, technically: a single self-contained HTML file published as a Claude artifact, no separate backend. Its data is cached JSON, written in place by the scheduled tasks; the dashboard itself just displays whatever was last written.
+
+Theming: pull the accent/background/card/border/text colors from the customer's chosen theme rather than hardcoding a palette. Keep the structural layout (cards, nav, spacing) — only the color tokens change per theme.
+
+Core sections:
+- Overview — how many roles found this week, how many applications drafted vs. sent vs. awaiting approval, response/interview rate if tracked.
+- Pending Review — the main working list: each matched role or outreach message with a one-click Approve &amp; Send and an Edit Before Sending option.
+- Sent / History — a log of everything that actually went out, with status.
+- Target Profile — the candidate's own search criteria (target role(s), locations, seniority, must-haves/deal-breakers) — editable at any time.
+- Footprint Status — confirms the candidate's resume/portfolio is in sync with what's publicly listed.
+
+4. The approval mechanism — the one non-negotiable rule
+Nothing that sends a real message or submits a real application happens without explicit approval first. Every drafted item is written to the dashboard's data with status: "pending". The candidate reviews it (editing if they want) and flips it to status: "approved". Only then does the next scheduled run act on it — send the email, submit the application, send the outreach message — and mark it status: "sent".
+
+This mirrors the same default-to-draft rule used across every module: anything that touches money, sends a message, or takes an irreversible outward action defaults OFF/draft until the customer says yes.
+
+5. The scheduled tasks
+# | Job | Default schedule | What it does
+1 | Daily search &amp; draft run | Weekday mornings, candidate's local time | Searches for roles matching the target profile, checks for duplicates against everything already seen, drafts a tailored application/message per new match using the candidate's resume and target profile, and writes it to the dashboard as pending. Never sends anything itself.
+2 | Footprint sync | Weekly, or whenever the candidate's resume/profile changes | Keeps the candidate's public-facing materials (resume file, portfolio, any linked profile) in sync with their latest approved version, so outbound applications always reference the current one.
+
+Defaults above — the customer can shift days/times to their own rhythm during setup.
+
+6. The scrub mechanism (build this in, don't skip it)
+Before anything in this system goes near a real candidate, every template file (resume template, outreach message templates, any sample data) needs a pass through a scrub step that strips out placeholder-breaking specifics and replaces them with the candidate's real details at setup time — never the other way around. Treat template files and the real filled-in versions as two different things that never get mixed up: the template stays generic forever; a working copy gets the candidate's real name/email/phone/resume content only after they provide it directly to their own AI.
+
+7. What is explicitly NOT built
+- Full auto-apply with no review — by design, this never exists. Every send requires a human approval click.
+- Resume writing from scratch — the candidate brings their own resume; the system tailors/customizes per application, it doesn't invent work history.
+- Interview scheduling or prep — out of scope; this covers the search-to-application pipeline only.
+- Any payment or credential entry — none of this touches money or logs into anything with a password; it acts through the candidate's own already-authorized connectors (Gmail, Telegram, GitHub, or equivalents).
+
+8. Where everything lives
+- Dashboard: a Claude artifact, created fresh per customer during setup.
+- Scheduled tasks: live in the candidate's own Claude account scheduler.
+- Connectors: the candidate's own authorized Gmail/Telegram/GitHub (or equivalent) connections — every send goes through these, never through anything belonging to the seller.
+- Resume/template files: provided fresh by the candidate at setup; never reused from any other customer's data.
+
+9. Quick glossary
+- Artifact — a webpage Claude builds, hosts, and gives a shareable link to. The dashboard is one.
+- Scheduled task — a saved prompt that fires automatically on a timer, running as its own fresh Claude session each time.
+- Connector — the authorized bridge letting a Claude session act on an outside service (Gmail to send an email, Telegram to notify, GitHub to sync a portfolio).
+- Pending / approved / sent — the three states every drafted action moves through; nothing skips "pending" without the candidate's own approval.
+</pre>
+      <button class="download-btn" data-target="code-block" data-filename="career-choice-code-guide.txt">⬇ Download the Code Guide (.txt)</button>
     </div>
   </div>
 </section>

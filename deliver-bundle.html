@@ -213,93 +213,127 @@ something broke.
       <span class="step-badge alt">Whenever it asks for Career Choice</span>
       <h2>Build Career Choice</h2>
       <p class="note">Have your resume ready to share in the same chat when it asks.</p>
-      <p class="note">Important: paste this strictly into the same code/work environment where you built your dashboard home — never a plain chat window, or it won't build properly.</p>
+      <p class="note">Important: paste the prompt strictly into the same code/work environment where you built your dashboard home — never a plain chat window, or it won't build properly.</p>
       <details>
-        <summary>Show the paste block</summary>
-        <pre id="block1">Build my "Career Choice" module now, using the shared dashboard shell
-and theme from before (whatever I named it). Follow this spec exactly.
+        <summary>Show the prompt</summary>
+        <pre id="block1">Give this file to your AI (ChatGPT or Claude) together with the Career Choice — Code Guide file. Tell it: "Build my Career Choice module now, using the shared dashboard shell and theme I already built, following this setup guide step by step."
 
-WHAT THIS IS: A job-search automation system. It runs a daily sweep on
-autopilot — finding roles that match my target criteria, drafting
-applications and outreach messages, and keeping a tidy record of
-everything — while leaving every real-world action (actually sending an
-email, actually submitting an application) behind an explicit approval
-step. I interact with it through one dashboard page that shows what's
-pending, what's been sent, and what needs my decision. Nothing applies to
-a job or emails a recruiter without me saying yes first.
+=== CAREER CHOICE — SETUP GUIDE ===
 
-BEFORE YOU START, ASK ME:
-- What roles/titles am I targeting?
+Before you start
+- This is your own job-search assistant — it acts only on your behalf, through your own connected accounts. Nothing it does is shared with anyone else.
+- Nothing gets sent on your behalf without you approving it first. Every drafted application or message waits for your yes.
+- Have your resume and basic job-search criteria ready to share in this same chat.
+
+Step 1 — Tell your AI your target profile
+Your AI should ask you:
+- What roles/titles are you targeting?
 - What locations (or remote-only)?
 - What seniority level?
 - Any must-haves or deal-breakers (salary floor, industry to avoid, etc.)?
-- Am I currently serving a notice period / garden leave? If so, my last
-  working day, for a countdown and the right exit paperwork.
-- Do I want adjacent/alternate roles explored too (Switch tab), and am I
-  open to open-source/portfolio work as proof of skill (Open Source tab)?
-This becomes my Target Profile — editable any time from the dashboard later.
 
-THEN ASK ME TO SHARE MY RESUME directly in this chat. Use this (and only
-this — nothing invented) to tailor applications and outreach messages.
+Step 2 — Give it your resume
+Share your current resume directly with your AI in this conversation. It uses this (and only this — nothing invented) to tailor applications and outreach messages.
 
-THEN HELP ME CONNECT MY OWN ACCOUNTS:
-- Gmail (or whichever email I want applications/outreach sent from)
-- Telegram (for notifications when something needs my review)
-- GitHub (only if I want a portfolio kept in sync)
-Walk me through authorizing each connection yourself — never ask me to
-share a password directly, always use the official connection flow.
+Step 3 — Connect your own accounts
+You'll need to connect your own Gmail (for sending), Telegram (for notifications) and, optionally, GitHub (to keep a portfolio in sync). Your AI will walk you through authorizing each connection.
 
-DASHBOARD — build as a single self-contained HTML file (Claude artifact,
-or equivalent), pulling its colors from my dashboard's shared theme
-(never hardcode a separate palette). Give it a left-hand nav (or bottom
-tab bar on phone) with every one of these tabs — build all of them, not a
-subset: Home (daily snapshot, "your one thing today", notice-period
-countdown if I gave one), Profiles (my tailored resume versions, with a
-best-performing indicator once data exists), Proof Wall (my projects,
-achievements, certificates, testimonials to reference while applying),
-Jobs (the main matched-roles feed with status + "Approve & Send"/"Edit
-Before Sending" — this is where the approval gate below lives), People (a
-lightweight CRM of recruiters/referrals/hiring managers with follow-up
-reminders), Interviews (every interview with prep notes, questions asked,
-outcome — a tracker, not an auto-scheduler), Notice Kit (only if I said
-I'm serving notice: countdown, resignation-letter template, relieving-
-letter/handover checklist), Insights (real funnel numbers, response rate,
-which resume version works, never invented), Grow (skills/trends feed for
-my target roles), Upskill (courses/certifications I'm working on, simple
-progress tracking), Switch (only if I'm open to it: adjacent-role
-planner), Earn (salary/comp benchmarking + negotiation talking points),
-Open Source (only if I'm open to it: portfolio/open-source suggestions),
-Checklist (one master running checklist across everything), Look (my
-public footprint check — resume/LinkedIn/portfolio in sync, flags stale
-or inconsistent info).
+Step 4 — Build the module
+Tell your AI to build this module from the Code Guide file, using the shared theme you already picked when you built your dashboard home, plus your target profile from Step 1.
 
-THE ONE NON-NEGOTIABLE RULE: nothing that sends a real message or submits
-a real application happens without my explicit approval first. Every
-drafted item is written with status "pending", I approve it, only then
-does the next scheduled run act on it and mark it "sent".
+Step 5 — Set up the automation
+Your AI will set up two scheduled tasks (daily search &amp; draft, weekly footprint sync). Confirm your preferred time of day and time zone.
 
-SET UP THREE SCHEDULED TASKS: (1) Daily search & draft run (weekday
-mornings, my local time) — searches for matching roles, drafts a
-tailored application/message per new match, writes it to Jobs as
-"pending". (2) Look sync (weekly) — keeps my public materials in sync
-with my latest approved version. (3) Insights refresh (weekly) —
-recomputes my real funnel numbers from what's actually logged. Ask me
-what time and my time zone.
+Step 6 — Your ongoing rhythm
+Each weekday, new matched roles and drafted applications/messages land in your Pending Review tab. You review, edit if you want, and click Approve &amp; Send. Only approved items go out.
 
-WHAT THIS WON'T DO: write my resume from scratch, apply without my
-approval, schedule interviews or invent prep content I didn't give it
-(Interviews is a tracker I fill in), touch money or log in for me.
-
-IF SOMETHING DOESN'T WORK ALONG THE WAY: find a working solution yourself
-and keep going until the whole thing is actually built and running — don't
-come back to me describing the problem unsolved. Give me a complete,
-working build. Only ask me for changes, inputs, or explicit permission
-where you genuinely need them from me — never just to report that
-something broke.
-
-Build it step by step, asking me anything you need along the way.</pre>
+What this won't do for you
+- It won't write your resume from scratch.
+- It won't apply to anything without your explicit approval.
+- It won't touch money or log into anything on your behalf.
+</pre>
         <button class="copy-btn" data-target="block1">Copy this</button>
-        <button class="download-btn" data-target="block1" data-filename="career-choice-module-build.txt">⬇ Download Career Choice.txt</button>
+        <button class="download-btn" data-target="block1" data-filename="career-choice-prompt.txt">⬇ Download the prompt (.txt)</button>
+      </details>
+      <details>
+        <summary>Show the code guide</summary>
+        <pre id="block1-code">=== CAREER HUNTER — CODE GUIDE ===
+(Give this file to your AI together with the Career Hunter — Setup Guide prompt.)
+
+1. What this is, in one paragraph
+This is a job-search automation system. It runs a daily sweep on autopilot — finding roles that match the candidate's target criteria, drafting applications and outreach messages, and keeping a tidy record of everything — while leaving every real-world action (actually sending an email, actually submitting an application) behind an explicit approval step. The candidate interacts with it through one dashboard page that shows what's pending, what's been sent, and what needs their decision. Nothing applies for a job or emails a recruiter without the candidate saying yes first.
+
+2. The architecture, in one flow
+  SCHEDULED TASK (cloud, daily)              DASHBOARD                      CANDIDATE
+ ───────────────────────────────         ──────────────────            ──────────────────
+ Searches for roles matching       ──▶    New matches + drafted    ──▶  Reviews each item,
+ target criteria (title, location,        applications/messages         edits if needed,
+ seniority, etc.) via connected            appear as "pending"           clicks Approve
+ job sources                               cards
+        │                                                                      │
+ Drafts a tailored application/                                               ▼
+ outreach message per match,                                          Approved items get
+ using the candidate's resume                                        sent for real (email/
+ and target-role profile —                                            application submit)
+ never sends anything itself                                          by the next scheduled
+        │                                                              run, via Gmail/
+ Writes everything to the                                             Telegram/GitHub
+ dashboard's data as "pending"                                        connectors
+        │
+ A second scheduled task keeps
+ the candidate's public footprint
+ (resume file, portfolio repo,
+ etc.) in sync with the latest
+ approved version
+
+Both scheduled tasks run on their own clock. The candidate only has to show up to review and approve — everything else, including the actual sending, happens automatically once approved.
+
+3. The dashboard — structure
+What it is, technically: a single self-contained HTML file published as a Claude artifact, no separate backend. Its data is cached JSON, written in place by the scheduled tasks; the dashboard itself just displays whatever was last written.
+
+Theming: pull the accent/background/card/border/text colors from the customer's chosen theme rather than hardcoding a palette. Keep the structural layout (cards, nav, spacing) — only the color tokens change per theme.
+
+Core sections:
+- Overview — how many roles found this week, how many applications drafted vs. sent vs. awaiting approval, response/interview rate if tracked.
+- Pending Review — the main working list: each matched role or outreach message with a one-click Approve &amp; Send and an Edit Before Sending option.
+- Sent / History — a log of everything that actually went out, with status.
+- Target Profile — the candidate's own search criteria (target role(s), locations, seniority, must-haves/deal-breakers) — editable at any time.
+- Footprint Status — confirms the candidate's resume/portfolio is in sync with what's publicly listed.
+
+4. The approval mechanism — the one non-negotiable rule
+Nothing that sends a real message or submits a real application happens without explicit approval first. Every drafted item is written to the dashboard's data with status: "pending". The candidate reviews it (editing if they want) and flips it to status: "approved". Only then does the next scheduled run act on it — send the email, submit the application, send the outreach message — and mark it status: "sent".
+
+This mirrors the same default-to-draft rule used across every module: anything that touches money, sends a message, or takes an irreversible outward action defaults OFF/draft until the customer says yes.
+
+5. The scheduled tasks
+# | Job | Default schedule | What it does
+1 | Daily search &amp; draft run | Weekday mornings, candidate's local time | Searches for roles matching the target profile, checks for duplicates against everything already seen, drafts a tailored application/message per new match using the candidate's resume and target profile, and writes it to the dashboard as pending. Never sends anything itself.
+2 | Footprint sync | Weekly, or whenever the candidate's resume/profile changes | Keeps the candidate's public-facing materials (resume file, portfolio, any linked profile) in sync with their latest approved version, so outbound applications always reference the current one.
+
+Defaults above — the customer can shift days/times to their own rhythm during setup.
+
+6. The scrub mechanism (build this in, don't skip it)
+Before anything in this system goes near a real candidate, every template file (resume template, outreach message templates, any sample data) needs a pass through a scrub step that strips out placeholder-breaking specifics and replaces them with the candidate's real details at setup time — never the other way around. Treat template files and the real filled-in versions as two different things that never get mixed up: the template stays generic forever; a working copy gets the candidate's real name/email/phone/resume content only after they provide it directly to their own AI.
+
+7. What is explicitly NOT built
+- Full auto-apply with no review — by design, this never exists. Every send requires a human approval click.
+- Resume writing from scratch — the candidate brings their own resume; the system tailors/customizes per application, it doesn't invent work history.
+- Interview scheduling or prep — out of scope; this covers the search-to-application pipeline only.
+- Any payment or credential entry — none of this touches money or logs into anything with a password; it acts through the candidate's own already-authorized connectors (Gmail, Telegram, GitHub, or equivalents).
+
+8. Where everything lives
+- Dashboard: a Claude artifact, created fresh per customer during setup.
+- Scheduled tasks: live in the candidate's own Claude account scheduler.
+- Connectors: the candidate's own authorized Gmail/Telegram/GitHub (or equivalent) connections — every send goes through these, never through anything belonging to the seller.
+- Resume/template files: provided fresh by the candidate at setup; never reused from any other customer's data.
+
+9. Quick glossary
+- Artifact — a webpage Claude builds, hosts, and gives a shareable link to. The dashboard is one.
+- Scheduled task — a saved prompt that fires automatically on a timer, running as its own fresh Claude session each time.
+- Connector — the authorized bridge letting a Claude session act on an outside service (Gmail to send an email, Telegram to notify, GitHub to sync a portfolio).
+- Pending / approved / sent — the three states every drafted action moves through; nothing skips "pending" without the candidate's own approval.
+</pre>
+        <button class="download-btn" data-target="block1-code" data-filename="career-choice-code-guide.txt">⬇ Download the Code Guide (.txt)</button>
       </details>
     </div>
 
@@ -307,63 +341,169 @@ Build it step by step, asking me anything you need along the way.</pre>
 
     <div class="glass">
       <span class="step-badge alt">Whenever it asks for YouTube Builder</span>
-      <h2>Build YouTube Builder (Option 1)</h2>
+      <h2>Build Youtube Automation Builder (Option 1)</h2>
       <p class="note">You'll need your own YouTube channel and a vidIQ account ready to connect.</p>
-      <p class="note">Important: paste this strictly into the same code/work environment where you built your dashboard home — never a plain chat window, or it won't build properly.</p>
+      <p class="note">Important: paste the prompt strictly into the same code/work environment where you built your dashboard home — never a plain chat window, or it won't build properly.</p>
       <details>
-        <summary>Show the paste block</summary>
-        <pre id="block2">Build my "YouTube Builder" module now, using the shared dashboard shell
-and theme from before (whatever I named it). Follow this spec exactly (Option 1: I create
-my own videos, you automate everything after upload).
+        <summary>Show the prompt</summary>
+        <pre id="block2">Give this file to your AI (ChatGPT or Claude) together with the Youtube Automation Builder — Code Guide file. Tell it: "Build my Youtube Automation Builder module now, using the shared dashboard shell and theme I already built, following this setup guide step by step (Option 1: I create my own videos, automate everything after upload)."
 
-WHAT THIS IS: A YouTube Shorts/long-form channel growth system. I write,
-shoot and upload my own videos (as private drafts) on my own schedule.
-Everything after that — researching what to make next, writing SEO
-metadata, staging it for review, applying the schedule to YouTube's
-native scheduler, and refreshing analytics — runs on autopilot through
-scheduled Claude tasks that call the vidIQ connector (my own
-authenticated link to my own channel). One dashboard, one button:
-Approve & Schedule.
+=== YOUTUBE AUTOMATION BUILDER — SETUP GUIDE ===
 
-BEFORE YOU START, ASK ME my channel name/niche (check what's currently
-performing well before recommending if I don't know), and help me pick
-3-5 content pillars. THEN HELP ME CONNECT my own vidIQ account — walk me
-through authorizing it yourself, never ask for my YouTube password.
+Before you start
+- You bring your own YouTube channel and your own vidIQ account.
+- This guide covers Option 1: you upload your own videos as private drafts; the system handles metadata, scheduling and analytics from there.
 
-DASHBOARD — single self-contained HTML file, my shared theme's colors.
-7 tabs: Overview, AI Agents, Video Approvals (the only interactive tab —
-Approve & Schedule / Edit Before Approve), Analytics (daily refresh),
-Next Batch's Content, Competitors, Automation Status.
+Step 1 — Tell your AI your channel/brand name and niche
+Your AI should ask what your channel is called and what it's about, then help you pick 3-5 content pillars (recurring themes/series) within your niche.
 
-DATA: one small document at data/pending_batch holding status
-("pending"|"approved"|"scheduled") and the batch's videos. The dashboard
-just displays whatever was last written.
+Step 2 — Confirm Option 1
+Confirm you'll be creating and uploading your own videos as private drafts — the system finds them, writes SEO metadata, proposes a schedule, and waits for your approval before anything goes live.
 
-SET UP 5 SCHEDULED TASKS: (1) CEO batch selection (weekly) — vidIQ
-research, picks next batch, no repeats. (2) Batch finalization (upload
-night) — finds new uploads, confirms real subject against thumbnail
-(never assumes upload order = content order), writes SEO metadata,
-proposes schedule, stages as "pending". (3) Batch approval -> scheduling
-(hourly) — if approved, sets the real YouTube schedule. (4) Daily
-analytics refresh. (5) Weekly research sweep. Ask me my upload day, time
-zone, and videos per batch.
+Step 3 — Connect your own vidIQ account
+This is what gives the system access to your YouTube channel's data and lets it apply schedules. Your AI will walk you through authorizing this connection.
 
-THE ONE RULE: content creation and the final check always stay in my
-hands — nothing publishes without my approval in Video Approvals.
+Step 4 — Build the module
+Tell your AI to build this module from the Code Guide file, using the shared theme you already picked when you built your dashboard home, plus your channel name and content pillars from Step 1.
 
-WHAT THIS WON'T DO: write/film/voice/edit my videos, design thumbnails,
-touch money or log in for me.
+Step 5 — Set up the automation
+Your AI will set up 5 scheduled tasks (see the Code Guide for what each does). Confirm your usual upload day, time zone, and roughly how many videos per batch.
 
-IF SOMETHING DOESN'T WORK ALONG THE WAY: find a working solution yourself
-and keep going until the whole thing is actually built and running — don't
-come back to me describing the problem unsolved. Give me a complete,
-working build. Only ask me for changes, inputs, or explicit permission
-where you genuinely need them from me — never just to report that
-something broke.
+Step 6 — Your weekly rhythm
+Upload your videos as private drafts. The system stages a proposed batch in your Video Approvals tab. Review and click Approve &amp; Schedule. YouTube publishes each video automatically at its set time.
 
-Build it step by step, asking me anything you need along the way.</pre>
+What this won't do for you
+- It won't write, film, voice, or edit your videos.
+- It won't design your thumbnails.
+- It checks in with you before anything goes live.
+</pre>
         <button class="copy-btn" data-target="block2">Copy this</button>
-        <button class="download-btn" data-target="block2" data-filename="youtube-builder-module-build.txt">⬇ Download YouTube Builder.txt</button>
+        <button class="download-btn" data-target="block2" data-filename="youtube-automation-builder-prompt.txt">⬇ Download the prompt (.txt)</button>
+      </details>
+      <details>
+        <summary>Show the code guide</summary>
+        <pre id="block2-code">=== YOUTUBE AUTOMATION BUILDER — CODE GUIDE ===
+(Give this file to your AI together with the Youtube Automation Builder — Setup Guide prompt.)
+
+Status: covers Option 1 — customer films/edits and uploads their own content as private drafts; everything from metadata onward is automated.
+
+1. What this is, in one paragraph
+This is a YouTube Shorts/long-form channel growth system. The customer writes, shoots and uploads their own videos (as private drafts) on their own schedule. Everything after that — researching what to make next, writing SEO metadata, staging it for review, applying approval to YouTube's native scheduler, and refreshing analytics — runs on autopilot through a set of scheduled Claude tasks that call the vidIQ MCP connector (which holds the authenticated link to the customer's own YouTube channel — never the seller's). The customer interacts with the whole thing through one dashboard page with a single button: Approve &amp; Schedule.
+
+Nothing runs on the customer's own computer, a rented server, or a database they have to manage. The scheduled tasks execute on Claude's cloud, the dashboard is a hosted artifact, and the small bit of state that persists between the dashboard and the automation (this week's batch, its approval status) lives in a tiny built-in database attached to the dashboard itself.
+
+2. The architecture, in one flow
+   CUSTOMER (upload)          SCHEDULED TASKS (cloud)                    YOUTUBE
+  ───────────────         ───────────────────────────────            ──────────────
+  Upload private    ───▶  "CEO agent" picks next batch           ┌──▶ Native YouTube
+  drafts on their           of Shorts + long-form, writes it       │    scheduler
+  own rhythm                to the dashboard's                         (privacyStatus=
+                            "Next Batch" tab                            private +
+                                    │                                   publishAt)
+                           "Publishing Manager" finds new            auto-publishes
+                           uploads, writes SEO title/                 itself at the
+                           description/tags onto them,                 set time —
+                           stages the batch into the                  no further
+                           dashboard's tiny database                  action needed
+                                    │
+  CUSTOMER: open dashboard ──▶ click "Approve &amp; Schedule" ──────┐
+  Video Approvals tab      (writes status:"approved"            │
+                           into that same database)              │
+                                    │                             │
+                           Hourly, "Batch approval →              │
+                           scheduling" agent sees the              ▼
+                           approval and calls vidIQ to      ─────▶ (feeds back above)
+                           actually set the YouTube schedule
+                                    │
+                           Daily "Analytics agent" refreshes
+                           the dashboard's Analytics tab from
+                           real vidIQ data
+
+Everything in the middle column is a scheduled Claude task. None of them need the customer present; they fire on a clock.
+
+3. The dashboard — structure and tabs
+What it is, technically: a single self-contained HTML file (~60-70KB), published as a Claude artifact with no separate backend server. Most of its data is cached JSON objects near the top of the script tag, edited in place by scheduled tasks on their own schedule — the page itself never calls vidIQ directly, it just displays whatever was last written into it. The one exception is the Approvals tab, which talks to a real, live database attached to the artifact.
+
+Theming: do NOT hardcode a color palette into this dashboard. Pull the accent gradient, background, card, border, ink and muted-text values from the customer's chosen theme so this module visually matches everything else they've unlocked.
+
+The 7 tabs:
+1. Overview — top-line metrics (subscribers, views, video count, recent growth, YouTube Partner Program progress toward 1,000 subs, vidIQ credit balance), a pipeline diagram of the weekly flow, agent-status cards, top breakout competitor videos, a short growth chart, and an honest automation checklist.
+2. AI Agents — the full roster of 7 conceptual "agents" (really: 5 scheduled tasks, 2 of which cover more than one role) with status badges.
+3. Video Approvals — the only interactive tab. Shows the current staged batch (title, content pillar, proposed publish time, type), with Approve &amp; Schedule and Edit Before Approve buttons, plus a table of videos that already carry a real YouTube schedule.
+4. Analytics — best times to post (from vidIQ subscriber-activity sampling), a view-velocity note, top 10 videos by views, and "who else your audience watches." Refreshed daily.
+5. Next Batch's Content — the CEO agent's picks: Shorts (one per content pillar) + an optional long-form idea + 1-2 backups, each with hook, storyline, the lesson/point, the real vidIQ evidence behind picking it, and a no-repeat/originality check against everything already published.
+6. Competitors — breakout Shorts from other channels in the customer's niche, via vidIQ's outlier search. Not the customer's own channel — what's working for others right now.
+7. Automation Status — the same honesty checklist as Overview, in more detail, including what's explicitly not built yet (§7 below).
+
+4. The database — how "Approve &amp; Schedule" actually works
+The artifact has a tiny document database attached to it. It holds one meaningful document:
+Path: data/pending_batch
+Access rule: readable by anyone who can view the page, writable only by the owner and the scheduled tasks acting with the owner's authority.
+
+Shape, each cycle:
+{
+  "status": "pending" | "approved" | "scheduled",
+  "weekOf": "...",
+  "stagedAt": "...",
+  "approvedAt": "...",
+  "scheduledAt": "...",
+  "note": "...",
+  "videos": [
+    { "videoId": "...", "title": "...", "playlist": "...", "videoType": "Short", "proposedPublishAt": "..." }
+  ]
+}
+
+Lifecycle, every cycle:
+1. The Publishing Manager task writes it with status: "pending" and the proposed videos (titles/pillars/times already finalized, nothing applied to YouTube yet).
+2. The customer opens the Approvals tab. The page subscribes to the document live and renders it. They click Approve &amp; Schedule (optionally after Edit Before Approve). This writes status: "approved" back — nothing else happens yet.
+3. The hourly task reads the document, sees status: "approved", and for each video calls vidIQ to set privacyStatus: "private" + a real publishAt timestamp on the actual YouTube video. It flips the document to status: "scheduled".
+4. From there, YouTube itself auto-publishes each video natively at its scheduled time.
+
+Engineering gotcha worth keeping in the build instructions: on this platform, a live document snapshot's .data is a method, not a plain field (snap.data(), not snap.data). A naive snap.data || snap check will always be truthy (a function reference is always truthy) and silently read the function itself instead of the real content — the dashboard then shows "no batch pending" even when the data is correct. Read it with a small helper that checks for the method form, the plain-property form, and a bare snapshot, so this can't silently misfire.
+
+5. The scheduled tasks — job and default schedule
+5 scheduled tasks, each a standing prompt that fires a fresh Claude session on a cron schedule, with the vidIQ, Claude Artifacts, and Claude Docs connectors attached. Defaults below — the customer can shift the days/times to match their own upload rhythm during setup.
+
+# | Job | Default schedule | What it does
+1 | CEO batch selection | Weekly, the day before the customer's usual upload window | Runs real vidIQ research (outliers, rising keywords) across the channel's content pillars, checks a learnings log of how prior picks performed, rejects any idea repeating a past storyline, and picks the next batch (Shorts, one per pillar + optional long-form + backups). Writes a report and syncs picks onto the dashboard's content tab.
+2 | Batch finalization | The night before/after the customer's upload window | Finds the customer's new uploads (private drafts with no schedule yet), confirms each one's real subject against its thumbnail/preview (never assumes upload order = content order), writes keyword-seeded titles/descriptions/tags via vidIQ, proposes a publish schedule, stages the batch into the dashboard's database as status: "pending". Never sets anything live on YouTube itself.
+3 | Batch approval → scheduling | Hourly, during the customer's approval window | Checks the database. If approved, calls vidIQ to set each video's native YouTube schedule, then marks the batch status: "scheduled" and notifies the customer with final dates. Does nothing if there's nothing new.
+4 | Daily analytics refresh | Daily, early morning in the customer's timezone | Pulls real vidIQ subscriber-activity and performance-trend data, edits the dashboard's analytics data in place with honestly-worded, non-invented numbers.
+5 | Weekly broader research sweep | Weekly | Channel stats, outliers, keyword research, audience insights, title/thumbnail patterns that worked — feeding a running checklist ahead of the next finalization pass.
+
+Honesty note to carry into the build: these tasks run on the customer's own Claude plan usage. If a tab looks stale, the first thing to check is whether its feeding task actually ran (a usage-limit or plan issue stops the task, not a bug in the logic).
+
+6. The "7 agents" — what's real vs. conceptual
+Agent 1 — CEO / Growth = Scheduled task #1
+Agent 2 — Research &amp; Audience = Folded into tasks #1 and #4
+Agent 3 — Editorial &amp; Story = A scoped check inside task #1 — protects the channel's content pillars/brand voice and blocks repeated storylines. Not a separate task.
+Agent 4 — SEO &amp; Packaging = Scheduled task #2
+Agent 5 — Analytics = Not scheduled — on-demand only
+Agent 6 — Monetization &amp; Compliance = Not scheduled — on-demand only
+Agent 7 — YouTube Publishing Manager = Scheduled tasks #2 and #3 together
+
+7. What is explicitly NOT built (Option 1)
+- Draft-upload queue / full video or transcript analysis — no step watches or transcribes the actual video file. Finalization works from the thumbnail/preview and upload metadata only, and must never assume upload order matches content order.
+- Agent 5 (Analytics) and Agent 6 (Monetization &amp; Compliance) as scheduled tasks — on-demand roles only.
+- Thumbnail creation/editing — stays with the customer (and/or their own AI), by design, as creative ownership.
+- Content creation itself — Option 1 is metadata/scheduling/analytics automation only.
+- Any payment, purchase, or credential-entry action — none of this ever touches money or logs into anything with a password; everything goes through the customer's own already-authorized vidIQ connector.
+
+8. Where everything lives
+- Dashboard: a Claude artifact, created fresh for the customer during setup.
+- Dashboard's raw code: a self-contained HTML file — hand it to the customer's AI to build from this guide, or to any developer later if they ever want it rebuilt outside Claude.
+- Scheduled tasks: live in the customer's own Claude account scheduler, not inside the dashboard.
+- Longer-running notes/history: a running note inside a Claude Project the customer sets up, appended after each cycle.
+- vidIQ connection: the customer's own standing authorized connector, holding their own YouTube OAuth. Every task calls through it rather than touching YouTube directly.
+
+9. Quick glossary
+- Artifact — a webpage Claude builds, hosts, and gives a shareable link to. The dashboard is one.
+- Scheduled task / "routine" — a saved prompt that fires automatically on a timer, running as its own fresh Claude session each time.
+- Connector / MCP — the authorized bridge letting a Claude session act on an outside service (here: vidIQ, which holds the YouTube OAuth).
+- publishAt / native scheduling — a standard YouTube feature: a video set to private with a future timestamp auto-flips to public at that time, with zero further action needed.
+- The dashboard's database — a small, real, live key-value store attached to the artifact, used for the one data/pending_batch document that carries the current approval state.
+</pre>
+        <button class="download-btn" data-target="block2-code" data-filename="youtube-automation-builder-code-guide.txt">⬇ Download the Code Guide (.txt)</button>
       </details>
     </div>
 
@@ -373,78 +513,201 @@ Build it step by step, asking me anything you need along the way.</pre>
       <span class="step-badge alt">Whenever it asks for Trading Agent</span>
       <h2>Build Trading Agent (PaperPilot)</h2>
       <p class="note">Not financial advice — paper-trading only until you explicitly approve going live, strategy by strategy.</p>
-      <p class="note">Important: paste this strictly into the same code/work environment where you built your dashboard home — never a plain chat window, or it won't build properly.</p>
+      <p class="note">Important: paste the prompt strictly into the same code/work environment where you built your dashboard home — never a plain chat window, or it won't build properly.</p>
       <details>
-        <summary>Show the paste block</summary>
-        <pre id="block3">Build my "Trading Agent" module now (internally called PaperPilot), using
-the shared dashboard shell and theme from before (whatever I named it).
-Follow this spec exactly. Say once, plainly, that you are not a licensed
-financial advisor.
+        <summary>Show the prompt</summary>
+        <pre id="block3">Give this file to your AI (ChatGPT or Claude) together with the Trading Agent — Code Guide file. Tell it: "Build my Trading Agent module now (internally called PaperPilot), using the shared dashboard shell and theme I already built, following this setup guide step by step."
 
-WHAT THIS IS: a team of AI "agents" on a small always-on cloud server,
-watching the Indian stock market (NSE) every trading day, finding trades,
-and paper-trading them under strict, hard-coded risk rules. A Telegram
-bot reports what's happening; a dashboard shows everything live. Nothing
-goes live with real money until I explicitly switch it on, strategy by
-strategy.
+This is not financial advice. Trading Agent trades on paper (no real money) until a strategy has proven itself and you explicitly switch it to live. Your AI is not a licensed financial advisor and won't tell you to buy or sell anything.
 
-ASK ME FIRST: my bot/dashboard name, my starting (paper) capital, and
-whether to use your default strategy library, my own rules, or both.
+=== TRADING AGENT — SETUP GUIDE ===
 
-THE HARD RISK RULES (never change): risk at most 1% of paper capital per
-trade (risk_amount = capital x risk_pct, default 0.01; quantity =
-floor(risk_amount / |entry - stop|)); no stop-loss, no trade; a daily
-loss limit that halts new trades, plus a manual /stop; a trades-per-day
-cap and hard flat-by-time rule; no martingale, no averaging down; all
-real costs (brokerage, taxes, slippage) included in every result.
+Before you start
+- You'll need: a trading account with API access at a broker that offers one, a cloud server account, Telegram, a GitHub account.
+- Running cost can be $0 using a free-tier cloud instance (AWS Free Tier / Oracle Cloud Always Free), or roughly $10-12/month on a paid one if you outgrow it.
+- Nothing here ever goes live with real money without you explicitly approving it, strategy by strategy.
 
-ARCHITECTURE: I write code in my own sandbox, push to my own private
-GitHub repo; a cron job on a small Ubuntu cloud server (Mumbai region for
-Indian markets) pulls new code every 2 minutes; the server writes a
-status snapshot to a separate "status" branch each cycle.
+Step 1 — Name your bot
+What do you want your Telegram bot (and dashboard) called?
 
-DASHBOARD_THEME_NOTE: pull its colors from my dashboard's shared theme
-(whatever I named it), never hardcode a separate palette.
+Step 2 — Decide your starting setup
+Tell your AI your starting (paper) capital, and whether to use the included default strategy library, your own trading rules, or both.
 
-TEAM OF AGENTS (~15 themed roles, real code behind each): market scout,
-strategist, time machine (stress-tests strategies before trusting them),
-risk officer (enforces the rules above in code), trader, accountant, news
-desk, background research roles.
+Step 3 — The risk rules (these never change)
+- Risk at most 1% of paper capital on any single trade.
+- No trade without a stop-loss — ever.
+- A daily loss limit that halts new trades, plus a manual stop command.
+- No martingale, no averaging down.
+- All real costs (brokerage, taxes, slippage) included in every result.
 
-TRACKS: Lab (every strategy x stock in play), Strict pick (rare, high
-conviction only), Daily pick, Bull vs Bear, Options (optional, strict cap).
+Step 4 — Get your accounts ready
+A broker API app (App ID + Secret, typed directly into the server's config file, never in chat), a Telegram bot via @BotFather, a small cloud server, and a private GitHub repo.
 
-DASHBOARD — pulls colors from my shared theme. Tabs: Dashboard (P&L,
-risk status, scorecard, team status), Market, Strategy Lab, Research,
-Agents, Checklist, Settings (locked risk rules, read-only). Status pills:
-Market OPEN/CLOSED, broker login DONE/PENDING, mode (Paper until I flip
-a strategy live).
+Step 5 — Build the module
+Tell your AI to build this module from the Code Guide file, using the shared theme you already picked when you built your dashboard home, plus your bot name and capital from Steps 1-2.
 
-TELEGRAM BOT: /login, /status, /stop, /resume, /help — answers only my
-own chat ID.
+Step 6 — First login and data
+Complete your first broker login through the bot yourself (a daily regulatory step). Then let the one-time historical-data job run.
 
-HELP ME GET READY (secrets typed by me directly on the server, never in
-this chat): a broker API app, a Telegram bot via @BotFather, a small
-Ubuntu server — AWS Free Tier or Oracle Cloud's Always Free tier both
-cover this at $0; a paid server (~$10-12/month) is only needed if you
-outgrow the free tier — a private GitHub repo.
+Step 7 — Your daily rhythm
+Log in via the Telegram link each trading morning. The system scans, picks, and paper-trades through the day on its own. Nothing ever goes live with real money until you explicitly approve a specific strategy.
 
-RULES THAT NEVER CHANGE: paper only until a strategy passes backtesting,
-stability testing, and real paper-trading AND I explicitly approve going
-live — you never flip anything live on your own. I do my own daily
-broker login (regulatory 2FA). No profit claims — every number comes
-from the server's real paper-trading records.
-
-IF SOMETHING DOESN'T WORK ALONG THE WAY: find a working solution yourself
-and keep going until the whole thing is actually built and running — don't
-come back to me describing the problem unsolved. Give me a complete,
-working build. Only ask me for changes, inputs, or explicit permission
-where you genuinely need them from me — never just to report that
-something broke.
-
-Build it step by step, asking me anything you need along the way.</pre>
+What this won't do for you
+- It won't tell you to buy or sell anything.
+- It won't guarantee a profit.
+- It won't go live on its own. Ever.
+</pre>
         <button class="copy-btn" data-target="block3">Copy this</button>
-        <button class="download-btn" data-target="block3" data-filename="trading-agent-module-build.txt">⬇ Download Trading Agent.txt</button>
+        <button class="download-btn" data-target="block3" data-filename="trading-agent-prompt.txt">⬇ Download the prompt (.txt)</button>
+      </details>
+      <details>
+        <summary>Show the code guide</summary>
+        <pre id="block3-code">=== TRADING AGENT — CODE GUIDE ===
+(Give this file to your AI together with the Trading Agent — Setup Guide prompt.)
+
+This is not financial advice, and nothing here is a guarantee of profit. Trading Agent is a research and paper-trading tool. It trades on paper (no real money) until a strategy has proven itself and the customer explicitly turns on live trading for it. The AI building this for a customer is not a licensed financial advisor and should say so once, plainly, during setup.
+
+1. What this is, in one paragraph
+This is a team of AI "agents" running on a small always-on cloud server, watching the Indian stock market (NSE) every trading day, finding trades, and paper-trading them under strict, hard-coded risk rules. A Telegram bot reports what's happening; a dashboard shows everything live on phone or laptop. Nothing goes live with real money until a strategy has survived enough real trading days to earn that, and the customer has explicitly switched it on.
+
+2. The architecture, in one picture
+ ┌─────────────────────┐      push code      ┌──────────────────────────┐
+ │ 1. AI'S SANDBOX      │ ──────────────────▶ │ 2. GITHUB (private repo)  │
+ │  (temporary cloud    │ ◀────────────────── │  {{CUSTOMER_GH_ACCOUNT}}/ │
+ │   workspace where    │   read "status"     │  {{REPO_NAME}}            │
+ │   the AI writes &amp;    │      branch         │  • main  = the code       │
+ │   tests code)        │                     │  • status = server report │
+ └─────────────────────┘                     └────────────┬─────────────┘
+                                                          │ every 2 min: pull main,
+                                                          │ push status
+                                                          ▼
+ ┌─────────────────────┐   Telegram msgs    ┌──────────────────────────┐
+ │ 4. CUSTOMER'S PHONE  │ ◀───────────────── │ 3. CLOUD SERVER (small VM)│
+ │  • Telegram bot      │ ──── /login ─────▶ │  Mumbai region · Ubuntu   │
+ │    ({{BOT_NAME}})    │ ◀── dashboard ──── │  runs all agents 24×7     │
+ │  • Dashboard link    │                    └────────────┬─────────────┘
+ └─────────────────────┘                                 │ market data,
+                                                           │ login tokens
+                                                           ▼
+                                            ┌──────────────────────────┐
+                                            │ 5. BROKER API + NSE DATA  │
+                                            │  (prices, history, news)  │
+                                            └──────────────────────────┘
+
+How the customer's AI changes the server without ever logging into it: the AI writes code in its own sandbox, pushes it to the customer's private GitHub repo. A cron job on the server pulls new code every 2 minutes and restarts only what changed. For anything that needs a one-off command on the server, the AI adds a small job script that the server runs exactly once and reports back on. The server writes a status snapshot to a separate status branch every cycle, which is how the AI "sees" the server without ever holding a password to it.
+
+3. A trading day, minute by minute (defaults — adjustable)
+~06:30 — Previous day's broker login token expires (a regulatory rule — the customer logs in fresh each morning themselves)
+Morning — Login reminder sent on Telegram; customer taps the link, logs in with broker + 2FA, confirms back to the bot
+Through the day — News scan on a short interval; each stock gets a bullish/bearish bias score
+Market open +~15 min — Finds the stocks "in play" (highest relative volume) from the tradeable universe
+Every few minutes — Replays the day's real price bars for those stocks through every strategy in the library, as full bracket trades (entry + stop + target, square-off before close)
+Mid-morning — The strict live-sim book: only trades that pass every risk-and-conviction rule
+Mid-morning — A "Bull vs Bear" duel: two agents each pick their strongest candidate from live quotes; higher-conviction one is paper-traded
+First strong signal — One high-conviction pick of the day (often none — rare by design)
+Mid-late morning — The best fresh trade found so far today, skipped if nothing meets the bar
+Afternoon — Options track (if enabled): a simple opening-range rule on the index's at-the-money options, strict lot cap
+Market close — End-of-day report on Telegram; ledgers saved
+Just after close — Live paper scorecard: per-track and per-strategy results, today and running total
+Evening — Data top-up for tomorrow's analysis
+Every 2 min, 24×7 — Code sync, health watchdog, status snapshot, dashboard refresh
+
+4. The team of agents
+A themed roster of ~15 specialized roles, each backed by real code — a market scout, a strategist, a risk officer, a trader, an accountant, a news desk, and a few research/ML roles that run in the background. The naming theme ships as a fun default; it can be renamed to whatever the customer prefers without changing how anything works underneath.
+
+Role | Job
+The boss (Telegram bot) | Login, /status, /stop, /resume, /help — answers only the customer's own chat ID
+News desk | Scores each stock's news sentiment
+Market scout | Finds which stocks are unusually active today
+Strategist | Holds the strategy library (opening-range breakout, opening-bar, gap-and-go, gap-fade, and others)
+Time machine | Stress-tests each strategy's history thousands of times before it's trusted; rejects anything not statistically robust
+Risk officer | Enforces the hard risk rules (below) — this role's limits are enforced in code, not just suggested in a prompt
+Trader | Executes every approved strategy on paper with a real entry, stop-loss and target
+Accountant | Tracks exact costs, ledgers, reports, the scorecard
+Research roles | Backtest variants, learn which setups to skip, invent and test new ideas on historical data
+
+5. The paper-trading tracks
+1. Lab (every strategy) — every stock in play × every strategy × long/short, as full bracket trades with real costs. Shows which strategies actually make money in today's real market.
+2. Strict pick — one stock, only when conviction is very high. Rare by design.
+3. Daily pick — the best fresh trade of the day, decided mid-morning, skipped if nothing meets the bar.
+4. Bull vs Bear — two agents each pick their best candidate from live quotes only; the stronger one is paper-traded.
+5. Options (optional) — a simple index opening-range rule on at-the-money options, strict position cap.
+
+6. The risk rules — hard-coded, never soft
+These are enforced in code, not just described in a prompt, and they do not change without the customer explicitly changing them:
+- Risk at most 1% of trading capital on any single trade (customer may set lower; never higher without an explicit, deliberate change).
+    risk_amount    = capital × risk_pct        (default risk_pct = 0.01)
+    risk_per_share = |entry_price − stop_loss_price|
+    quantity       = floor(risk_amount / risk_per_share)
+- No stop-loss, no trade. Any signal without one is rejected outright.
+- A daily loss limit that halts all new trades for the day once hit — a real kill switch, plus a manual /stop.
+- A cap on trades per day and a hard flat-by-time rule (no new positions late in the day; everything closed before close).
+- No martingale, no averaging down, ever.
+- All costs (brokerage, taxes, slippage) included in every backtest and every paper result — a strategy that only looks good before costs is not a strategy.
+
+7. The dashboard — structure
+What it is, technically: one page served by a small server-side script, refreshing every ~30 seconds from the server's live data. Phone layout: bottom-tab app feel. Laptop layout: sidebar + 2-column cards.
+
+Theming: pull the accent/background/card/border/text colors from the customer's chosen theme instead of hardcoding a palette.
+
+Tabs:
+1. Dashboard — today's P&amp;L, risk status (safe/limit/stopped), trades used, the live scorecard, today's picks across tracks, a live "who's doing what" team status, today's trades, build progress.
+2. Market — stocks in play, volume, news sentiment.
+3. Strategy Lab — backtest board, learning status, today's scoreboard by strategy.
+4. Research — the background inventor's runs: ideas tried, discoveries, near misses, history.
+5. Agents — the full team roster with live status and current task.
+6. Checklist — a running master checklist: goal, status, done, in progress, pending, rules.
+7. Settings — the locked risk rules (read-only, by design) and system health (mode, today's login status, server resources).
+
+Top status pills (every tab): Market OPEN/CLOSED · broker login DONE/PENDING · mode (Paper until the customer explicitly flips a strategy live).
+
+8. Telegram bot
+Commands: /login, /status, /stop (halts all trading), /resume, /help.
+Automatic messages: login reminders, pick alerts, entries/exits, the end-of-day report, the scorecard, health alerts if a service goes down.
+Answers only the customer's own chat ID — nobody else's messages are acted on.
+
+9. Rules that never change (non-negotiable, carry these into every build)
+- Paper only, for any strategy, until it has passed: an out-of-sample backtest, stability across different periods, and a real paper-trading period — and the customer has explicitly approved going live for that specific strategy. The AI building this never flips anything to live trading on its own initiative.
+- No martingale, no averaging down, never a trade without a stop-loss.
+- Secrets (broker keys, tokens) live only in the server's own protected config file — never in git, never pasted into chat with the AI.
+- The customer does their own daily broker login themselves — this is a regulatory 2FA requirement, not something to automate around.
+- No profit claims, ever. Every number shown comes from the server's own real paper-trading records, not projections.
+
+10. How to build this from zero
+What the customer needs: a trading account with API access at a broker that offers one, a cloud server account (AWS or similar), Telegram on their phone, a GitHub account, a laptop browser.
+Running cost: roughly $10-12/month for the server (or $0 on a free-tier instance); broker API access and public market data are typically free.
+
+1. Get the code — create a private GitHub repo under the customer's own account; upload the provided source.
+2. Broker API app — the customer registers an API app with their own broker, gets an App ID + Secret. These never get pasted into chat — only typed directly into the server's secrets file.
+3. Telegram bot — the customer creates their own bot via @BotFather, naming it whatever they like ({{BOT_NAME}}), and notes the token + their own chat ID.
+4. The server — a small Ubuntu cloud instance in a region close to the exchange, with a static IP and firewall rules for HTTP/HTTPS.
+5. Install — clone the repo onto the server and run the installer; it creates a secrets file and stops, waiting for the customer to fill it in directly on the server (never through chat).
+6. Secrets — the customer fills in their own broker App ID/Secret, Telegram token/chat ID, and generates a random dashboard access key — directly on the server.
+7. First login &amp; data — customer completes the first broker login via the bot, then a one-time data backfill job runs to pull a year or so of history.
+8. Dashboard — a private HTTPS link with the customer's own secret key, saved to their phone's home screen.
+9. Optional — let the AI keep running it hands-off — a deploy key lets the server push its status branch back to GitHub; from there the AI only ever pushes code and reads status, never logs into the server directly.
+
+11. What's explicitly NOT built / NOT included
+- Live trading by default — never on. Lives behind an explicit, strategy-by-strategy approval step.
+- Investment advice — this system (and the AI building it) never tells the customer to buy or sell anything; it only reports what its own rules-based paper trades did.
+- Guaranteed profit of any kind. Most of what gets tested will not survive contact with real costs — that is the honest, expected outcome of the paper-trading phase, not a flaw.
+
+12. Customer choice — what's theirs to decide
+- Bot name — the Telegram bot and dashboard can be named anything the customer wants.
+- Starting capital — the default used during design was a small amount (illustrative only); the customer sets their own.
+- Strategy — the customer can start with the included default strategy library as-is, or bring their own strategy rules/conditions for the AI to build alongside or instead of the defaults.
+
+13. Quick glossary
+- Paper trade — a simulated trade on real prices; no real money moves.
+- R — the amount risked on one trade. +2R = won twice the risk amount; −1R = lost the full risk amount.
+- Bracket order — entry + stop-loss + target placed together; whichever is hit first closes the trade.
+- Relative volume — how unusually busy a stock is today versus its own normal.
+- Opening-range breakout — trading the break of the first 15-30 minutes' high or low.
+- Backtest / out-of-sample — testing a rule on past data / on data the rule never saw while being built.
+- Walk-forward — judging each day only by what was knowable before that day, so there's no peeking at the future.
+- Bootstrap — reshuffling past results thousands of times to see how often a strategy would still come out profitable, to check it isn't just lucky.
+</pre>
+        <button class="download-btn" data-target="block3-code" data-filename="trading-agent-code-guide.txt">⬇ Download the Code Guide (.txt)</button>
       </details>
     </div>
   </div>

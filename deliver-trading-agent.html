@@ -121,7 +121,7 @@
   <div class="wrap">
     <span class="pill">Payment received ✓</span>
     <h1>🎉 Congratulations — your <span>Trading Agent</span> is ready to build.</h1>
-    <p class="sub">One prompt to paste into your own ChatGPT or Claude. Copy it, or download it as a .txt file if that's easier — paste the full contents into your chat. Takes about 15-20 minutes including account setup, and your dashboard is live inside that same chat.</p>
+    <p class="sub">Two things below: a prompt to paste into your own ChatGPT or Claude, and a Code Guide file to give it alongside the prompt. Takes about 15-20 minutes including account setup, and your dashboard is live inside that same chat.</p>
     <p class="warn">Not financial advice. This builds a research and paper-trading tool — it trades on paper (no real money) until a strategy has proven itself and you explicitly switch it live. Running cost can be $0 — AWS Free Tier or Oracle Cloud's Always Free tier both work for the small server this needs; broker API access and market data are typically free too.</p>
   </div>
 </section>
@@ -129,155 +129,231 @@
 <section>
   <div class="wrap">
     <div class="glass">
-      <span class="step-badge">Paste this into ChatGPT or Claude</span>
-      <h2>Build your Trading Agent dashboard</h2>
-      <p class="note">Open a new chat with Claude or ChatGPT (any plan works, no paid API needed) and paste everything in the box below. It will ask what you want to call your dashboard, your name, show you a theme picker, then build Trading Agent — all in this one paste.</p>
+      <span class="step-badge">Step 1 — Paste this into ChatGPT or Claude</span>
+      <h2>The prompt</h2>
+      <p class="note">Open a new chat with Claude or ChatGPT (any plan works, no paid API needed) and paste everything in the box below. It will ask you questions as it goes — your name, your theme/look, and anything specific to Trading Agent.</p>
       <p class="note">Important: paste this strictly into the code/work environment of whichever AI you're using (Claude's Projects or Artifacts, ChatGPT's Canvas or Code Interpreter, or the equivalent) — never a plain chat window, or it won't build properly.</p>
-      <pre id="block1">I'm setting up my own personal dashboard for Trading Agent. Build it for
-me, step by step, asking me questions as you go. Here's how it should
-work:
+      <pre id="prompt-block">Give this file to your AI (ChatGPT or Claude) together with the Trading Agent — Code Guide file. Tell it: "Set this up for me, following the setup guide step by step."
 
-0. LICENSE CHECK: Before anything else, tell me in a couple of lines
-   that this is a personal, single-user license — I may use it for
-   myself, but I should not resell, redistribute, or share this build
-   or the finished dashboard with anyone else, since it's protected
-   under the Copyright Act, 1957. Ask me to confirm I understand
-   before moving to step 1.
+This is not financial advice. Trading Agent is a research and paper-trading tool — it trades on paper (no real money) until a strategy has proven itself over time and you explicitly switch it to live. Your AI is not a licensed financial advisor and won't tell you to buy or sell anything.
 
-1. NAME IT: First, ask me what I want to call my own dashboard — some
-   people name theirs things like "Atlas" or "Basecamp," totally
-   up to me. Use whatever name I give you everywhere below instead of a
-   fixed name.
+=== TRADING AGENT — SETUP GUIDE ===
 
-2. THEME: Show me a theme picker (phone-sized and laptop-sized layouts,
-   whichever I'm using) with 6 options as swatch tiles: 5 premium presets
-   below, plus a 6th "Build Your Own" tile where I can either describe a
-   look in my own words or upload an image, and you generate a matching
-   palette from it. Whichever I pick, save it as one small set of reusable
-   style values this dashboard reads and applies throughout. Use these 5
-   presets (final, locked-in codes):
+Before you start
+- This purchase is for your personal use only — don't resell or redistribute the system itself.
+- You'll need: a trading account with API access at a broker that offers one, a cloud server account, Telegram, a GitHub account, and a laptop browser.
+- Running cost is roughly $10-12/month for the server (or $0 using a free-tier cloud instance). The broker API and market data are typically free.
+- Nothing here ever goes live with real money without you explicitly approving it, strategy by strategy. That rule never changes, no matter what you ask your AI to do differently.
 
-   1. Crimson & White — accent gradient linear-gradient(135deg,#7a0d1f,#d81e3f 55%,#ff4d6d); background #ffffff; card border #f1dde1; muted text #8a5a63; ink #2a0a10.
-   2. Sapphire & White — accent gradient linear-gradient(135deg,#0b2a6b,#1d5fd6 55%,#5a9dff); background #ffffff; card border #dde6f7; muted text #5a74a3; ink #0a1d42.
-   3. Gold & Black — metallic accent gradient linear-gradient(100deg,#bf953f,#fcf6ba,#b38728,#fbf5b7,#aa771c); background #0a0a0b; card #141414; card border rgba(191,149,63,.3); muted text #a89470; ink #f3ead9.
-   4. Platinum & Graphite — metallic accent gradient linear-gradient(100deg,#8e97a1,#e9edf1,#b7c0ca,#f3f5f7,#7c8793); background #1c1c1e; card #232325; card border #3a3a3d; muted text #9a9a9d; ink #f1f1f1.
-   5. Emerald & Ivory — accent gradient linear-gradient(135deg,#0b3d2e,#146b4f 55%,#1f9e74); background #faf7ef; card border #e4ddc8; muted text #6b7c71; ink #0b3d2e.
-   6. Build Your Own — I describe a look or upload an image and you generate a matching gradient + ink/muted/border set in the same shape as the 5 presets, then treat it exactly like a 6th named preset.
+Step 1 — Name your bot
+What do you want your Telegram bot (and dashboard) called? This is entirely yours to pick.
 
-   All five presets use the same "shine" technique: a diagonal white
-   highlight gradient layered on top of the accent gradient on headers,
-   nav pills and buttons. Gold and Platinum use true 5-stop metallic
-   gradients, not a single flat hex.
+Step 2 — Decide your starting setup
+Tell your AI:
+- Starting capital — how much (on paper) you want to start simulating with.
+- Strategy — do you want to start with the included default strategy library (a set of pre-built, already-tested intraday strategies), or do you have your own trading rules/conditions you'd rather build instead? You can also do both — run your own alongside the defaults and compare.
 
-3. BUILD TRADING AGENT, using the name and theme from steps 1-2, as a
-   single self-contained HTML page (CSS+HTML+JS, no build tools, no
-   server), with my settings (my name, my theme choice) stored in one
-   small config file/document this dashboard reads from. Say once,
-   plainly, that you are not a licensed financial advisor. Follow this
-   spec exactly:
+Either way, the hard risk rules below apply with no exceptions.
 
-WHAT THIS IS: a team of AI "agents" running on a small always-on cloud
-server, watching the Indian stock market (NSE) every trading day, finding
-trades, and paper-trading them (no real money) under strict, hard-coded
-risk rules. A Telegram bot reports what's happening; a dashboard shows
-everything live on phone or laptop. Nothing goes live with real money
-until a strategy has survived enough real trading days to earn that, and
-I've explicitly switched it on.
+Step 3 — The risk rules (read before building — these never change)
+- Risk at most 1% of your paper capital on any single trade (you can set it lower, never higher without a deliberate, explicit change).
+- No trade without a stop-loss — ever.
+- A daily loss limit that halts all new trades for the day once hit, plus a manual stop command.
+- No martingale, no averaging down.
+- All real-world costs (brokerage, taxes, slippage) included in every result shown — no cost-free fantasy numbers.
 
-ASK ME FIRST:
-- What do I want my Telegram bot (and dashboard) called? Entirely my pick.
-- Starting capital — how much (on paper) I want to start simulating with.
-- Strategy — start with your included default strategy library (a set of
-  pre-built, already-tested intraday strategies), or do I have my own
-  trading rules/conditions I'd rather build instead? I can also do both.
+Step 4 — Get your accounts ready
+- Broker API app — register one with your own broker; note the App ID and Secret. Never paste these into chat with your AI — they go directly into the server's own protected config file, typed by you, on the server itself.
+- Telegram bot — create it yourself via @BotFather in Telegram; note the token and your own chat ID.
+- Cloud server — a small Ubuntu instance in a region close to your exchange, with a static IP.
+- GitHub — a private repo under your own account.
 
-THE HARD RISK RULES (never change, apply no matter what I ask later):
-- Risk at most 1% of my paper capital on any single trade (I can set it
-  lower, never higher without a deliberate, explicit change).
-  risk_amount = capital x risk_pct (default 0.01)
-  risk_per_share = |entry_price - stop_loss_price|
-  quantity = floor(risk_amount / risk_per_share)
+Step 5 — Build it
+Tell your AI to build the system from the Code Guide file, using:
+- Your bot name and starting capital from Steps 1-2
+- Your chosen strategy approach from Step 2
+- A theme/look of your choosing for the dashboard
+
+Your AI pushes code to your GitHub repo; your server pulls and runs it. Fill in secrets directly on the server when the installer asks — never through the chat.
+
+Step 6 — First login and data
+Complete your first broker login through the bot (a daily step you do yourself — this is a regulatory 2FA requirement, not something to automate around). Then let the one-time historical-data job run.
+
+Step 7 — Your dashboard
+Save your private dashboard link to your phone's home screen — it behaves like an app from there.
+
+Step 8 — Your daily rhythm, going forward
+1. Each trading morning, log in via the Telegram link (the one manual step).
+2. The system scans, picks, and paper-trades through the day on its own.
+3. Check the dashboard any time for live status; Telegram pings you for key events and the end-of-day report/scorecard.
+4. Nothing ever goes live with real money. When (and only when) a strategy has proven itself to you over enough real trading days, you can explicitly tell your AI to enable live trading for that specific strategy — and even then, the same risk rules and kill switch still apply.
+
+What this won't do for you
+- It won't tell you to buy or sell anything — it reports what its own rules-based paper trades did, nothing more.
+- It won't guarantee a profit. Most tested ideas won't survive real costs — that's the normal, expected outcome of the paper-trading phase, not a failure.
+- It won't go live on its own. Ever.
+
+Support
+If your AI gets stuck, point it back to the Code Guide file's architecture section — it has the full technical blueprint, including the exact risk-rule formulas.
+</pre>
+      <button class="copy-btn" data-target="prompt-block">Copy this</button>
+      <button class="download-btn" data-target="prompt-block" data-filename="trading-agent-prompt.txt">⬇ Download as .txt</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="glass">
+      <span class="step-badge">Step 2 — Download the code guide</span>
+      <h2>The code guide</h2>
+      <p class="note">This is the technical blueprint your AI builds from. Download it and give it to your AI together with the prompt above — the prompt itself tells your AI to use this file.</p>
+      <pre id="code-block">=== TRADING AGENT — CODE GUIDE ===
+(Give this file to your AI together with the Trading Agent — Setup Guide prompt.)
+
+This is not financial advice, and nothing here is a guarantee of profit. Trading Agent is a research and paper-trading tool. It trades on paper (no real money) until a strategy has proven itself and the customer explicitly turns on live trading for it. The AI building this for a customer is not a licensed financial advisor and should say so once, plainly, during setup.
+
+1. What this is, in one paragraph
+This is a team of AI "agents" running on a small always-on cloud server, watching the Indian stock market (NSE) every trading day, finding trades, and paper-trading them under strict, hard-coded risk rules. A Telegram bot reports what's happening; a dashboard shows everything live on phone or laptop. Nothing goes live with real money until a strategy has survived enough real trading days to earn that, and the customer has explicitly switched it on.
+
+2. The architecture, in one picture
+ ┌─────────────────────┐      push code      ┌──────────────────────────┐
+ │ 1. AI'S SANDBOX      │ ──────────────────▶ │ 2. GITHUB (private repo)  │
+ │  (temporary cloud    │ ◀────────────────── │  {{CUSTOMER_GH_ACCOUNT}}/ │
+ │   workspace where    │   read "status"     │  {{REPO_NAME}}            │
+ │   the AI writes &amp;    │      branch         │  • main  = the code       │
+ │   tests code)        │                     │  • status = server report │
+ └─────────────────────┘                     └────────────┬─────────────┘
+                                                          │ every 2 min: pull main,
+                                                          │ push status
+                                                          ▼
+ ┌─────────────────────┐   Telegram msgs    ┌──────────────────────────┐
+ │ 4. CUSTOMER'S PHONE  │ ◀───────────────── │ 3. CLOUD SERVER (small VM)│
+ │  • Telegram bot      │ ──── /login ─────▶ │  Mumbai region · Ubuntu   │
+ │    ({{BOT_NAME}})    │ ◀── dashboard ──── │  runs all agents 24×7     │
+ │  • Dashboard link    │                    └────────────┬─────────────┘
+ └─────────────────────┘                                 │ market data,
+                                                           │ login tokens
+                                                           ▼
+                                            ┌──────────────────────────┐
+                                            │ 5. BROKER API + NSE DATA  │
+                                            │  (prices, history, news)  │
+                                            └──────────────────────────┘
+
+How the customer's AI changes the server without ever logging into it: the AI writes code in its own sandbox, pushes it to the customer's private GitHub repo. A cron job on the server pulls new code every 2 minutes and restarts only what changed. For anything that needs a one-off command on the server, the AI adds a small job script that the server runs exactly once and reports back on. The server writes a status snapshot to a separate status branch every cycle, which is how the AI "sees" the server without ever holding a password to it.
+
+3. A trading day, minute by minute (defaults — adjustable)
+~06:30 — Previous day's broker login token expires (a regulatory rule — the customer logs in fresh each morning themselves)
+Morning — Login reminder sent on Telegram; customer taps the link, logs in with broker + 2FA, confirms back to the bot
+Through the day — News scan on a short interval; each stock gets a bullish/bearish bias score
+Market open +~15 min — Finds the stocks "in play" (highest relative volume) from the tradeable universe
+Every few minutes — Replays the day's real price bars for those stocks through every strategy in the library, as full bracket trades (entry + stop + target, square-off before close)
+Mid-morning — The strict live-sim book: only trades that pass every risk-and-conviction rule
+Mid-morning — A "Bull vs Bear" duel: two agents each pick their strongest candidate from live quotes; higher-conviction one is paper-traded
+First strong signal — One high-conviction pick of the day (often none — rare by design)
+Mid-late morning — The best fresh trade found so far today, skipped if nothing meets the bar
+Afternoon — Options track (if enabled): a simple opening-range rule on the index's at-the-money options, strict lot cap
+Market close — End-of-day report on Telegram; ledgers saved
+Just after close — Live paper scorecard: per-track and per-strategy results, today and running total
+Evening — Data top-up for tomorrow's analysis
+Every 2 min, 24×7 — Code sync, health watchdog, status snapshot, dashboard refresh
+
+4. The team of agents
+A themed roster of ~15 specialized roles, each backed by real code — a market scout, a strategist, a risk officer, a trader, an accountant, a news desk, and a few research/ML roles that run in the background. The naming theme ships as a fun default; it can be renamed to whatever the customer prefers without changing how anything works underneath.
+
+Role | Job
+The boss (Telegram bot) | Login, /status, /stop, /resume, /help — answers only the customer's own chat ID
+News desk | Scores each stock's news sentiment
+Market scout | Finds which stocks are unusually active today
+Strategist | Holds the strategy library (opening-range breakout, opening-bar, gap-and-go, gap-fade, and others)
+Time machine | Stress-tests each strategy's history thousands of times before it's trusted; rejects anything not statistically robust
+Risk officer | Enforces the hard risk rules (below) — this role's limits are enforced in code, not just suggested in a prompt
+Trader | Executes every approved strategy on paper with a real entry, stop-loss and target
+Accountant | Tracks exact costs, ledgers, reports, the scorecard
+Research roles | Backtest variants, learn which setups to skip, invent and test new ideas on historical data
+
+5. The paper-trading tracks
+1. Lab (every strategy) — every stock in play × every strategy × long/short, as full bracket trades with real costs. Shows which strategies actually make money in today's real market.
+2. Strict pick — one stock, only when conviction is very high. Rare by design.
+3. Daily pick — the best fresh trade of the day, decided mid-morning, skipped if nothing meets the bar.
+4. Bull vs Bear — two agents each pick their best candidate from live quotes only; the stronger one is paper-traded.
+5. Options (optional) — a simple index opening-range rule on at-the-money options, strict position cap.
+
+6. The risk rules — hard-coded, never soft
+These are enforced in code, not just described in a prompt, and they do not change without the customer explicitly changing them:
+- Risk at most 1% of trading capital on any single trade (customer may set lower; never higher without an explicit, deliberate change).
+    risk_amount    = capital × risk_pct        (default risk_pct = 0.01)
+    risk_per_share = |entry_price − stop_loss_price|
+    quantity       = floor(risk_amount / risk_per_share)
 - No stop-loss, no trade. Any signal without one is rejected outright.
-- A daily loss limit that halts all new trades for the day once hit, plus
-  a manual /stop command.
-- A cap on trades per day and a hard flat-by-time rule (no new positions
-  late in the day; everything closed before close).
+- A daily loss limit that halts all new trades for the day once hit — a real kill switch, plus a manual /stop.
+- A cap on trades per day and a hard flat-by-time rule (no new positions late in the day; everything closed before close).
 - No martingale, no averaging down, ever.
-- All costs (brokerage, taxes, slippage) included in every backtest and
-  every paper result.
+- All costs (brokerage, taxes, slippage) included in every backtest and every paper result — a strategy that only looks good before costs is not a strategy.
 
-THE ARCHITECTURE: I write code in my own sandbox, push it to my own
-private GitHub repo. A cron job on a small cloud server (Ubuntu, Mumbai
-region works well for Indian markets) pulls new code every 2 minutes and
-restarts only what changed. The server writes a status snapshot to a
-separate "status" branch every cycle, so you can "see" the server
-without ever holding a password to it.
+7. The dashboard — structure
+What it is, technically: one page served by a small server-side script, refreshing every ~30 seconds from the server's live data. Phone layout: bottom-tab app feel. Laptop layout: sidebar + 2-column cards.
 
-THE TEAM OF AGENTS (~15 themed roles, real code behind each): a market
-scout, a strategist (holds the strategy library), a time machine
-(stress-tests each strategy's history before it's trusted), a risk
-officer (enforces the hard rules above in code, not just a prompt), a
-trader (executes approved strategies on paper with entry/stop/target), an
-accountant (ledgers, reports, scorecard), a news desk (sentiment scoring),
-and background research roles. Naming theme is fun and renameable.
+Theming: pull the accent/background/card/border/text colors from the customer's chosen theme instead of hardcoding a palette.
 
-PAPER-TRADING TRACKS: Lab (every strategy x every stock in play, full
-bracket trades with real costs), Strict pick (one stock, only when
-conviction is very high — rare by design), Daily pick (best fresh trade
-of the day, decided mid-morning), Bull vs Bear (two agents each pick
-their best candidate from live quotes, stronger one is paper-traded),
-Options (optional, simple index opening-range rule, strict lot cap).
+Tabs:
+1. Dashboard — today's P&amp;L, risk status (safe/limit/stopped), trades used, the live scorecard, today's picks across tracks, a live "who's doing what" team status, today's trades, build progress.
+2. Market — stocks in play, volume, news sentiment.
+3. Strategy Lab — backtest board, learning status, today's scoreboard by strategy.
+4. Research — the background inventor's runs: ideas tried, discoveries, near misses, history.
+5. Agents — the full team roster with live status and current task.
+6. Checklist — a running master checklist: goal, status, done, in progress, pending, rules.
+7. Settings — the locked risk rules (read-only, by design) and system health (mode, today's login status, server resources).
 
-DASHBOARD — one page served by a small server-side script, refreshing
-every ~30 seconds from the server's live data, pulling its colors from the
-theme I just picked. Tabs: Dashboard (today's P&L, risk status,
-live scorecard, team status), Market (stocks in play, news sentiment),
-Strategy Lab (backtest board, learning status), Research (background
-inventor's runs), Agents (full roster with live status), Checklist
-(running master checklist), Settings (locked risk rules, read-only, +
-system health). Top status pills on every tab: Market OPEN/CLOSED,
-broker login DONE/PENDING, mode (Paper until I explicitly flip a
-strategy live).
+Top status pills (every tab): Market OPEN/CLOSED · broker login DONE/PENDING · mode (Paper until the customer explicitly flips a strategy live).
 
-TELEGRAM BOT commands: /login, /status, /stop (halts all trading),
-/resume, /help. Automatic messages: login reminders, pick alerts,
-entries/exits, end-of-day report, health alerts. Answers only my own
-chat ID.
+8. Telegram bot
+Commands: /login, /status, /stop (halts all trading), /resume, /help.
+Automatic messages: login reminders, pick alerts, entries/exits, the end-of-day report, the scorecard, health alerts if a service goes down.
+Answers only the customer's own chat ID — nobody else's messages are acted on.
 
-HELP ME GET ACCOUNTS READY (secrets typed by me directly on the server,
-never pasted into this chat):
-- A broker API app (App ID + Secret) with a broker offering API access.
-- A Telegram bot via @BotFather — note the token and my own chat ID.
-- A small Ubuntu cloud server with a static IP — AWS Free Tier or Oracle
-  Cloud's Always Free tier both cover this at $0; a paid server
-  (~$10-12/month) is only needed if you outgrow the free tier.
-- A private GitHub repo under my own account.
+9. Rules that never change (non-negotiable, carry these into every build)
+- Paper only, for any strategy, until it has passed: an out-of-sample backtest, stability across different periods, and a real paper-trading period — and the customer has explicitly approved going live for that specific strategy. The AI building this never flips anything to live trading on its own initiative.
+- No martingale, no averaging down, never a trade without a stop-loss.
+- Secrets (broker keys, tokens) live only in the server's own protected config file — never in git, never pasted into chat with the AI.
+- The customer does their own daily broker login themselves — this is a regulatory 2FA requirement, not something to automate around.
+- No profit claims, ever. Every number shown comes from the server's own real paper-trading records, not projections.
 
-RULES THAT NEVER CHANGE: paper only for any strategy until it has passed
-an out-of-sample backtest, stability across periods, and a real
-paper-trading period — AND I've explicitly approved going live for that
-specific strategy. You never flip anything to live trading on your own
-initiative. I do my own daily broker login myself (a regulatory 2FA
-requirement). No profit claims, ever — every number comes from the
-server's own real paper-trading records.
+10. How to build this from zero
+What the customer needs: a trading account with API access at a broker that offers one, a cloud server account (AWS or similar), Telegram on their phone, a GitHub account, a laptop browser.
+Running cost: roughly $10-12/month for the server (or $0 on a free-tier instance); broker API access and public market data are typically free.
 
-IF SOMETHING DOESN'T WORK ALONG THE WAY: find a working solution yourself
-and keep going until the whole thing is actually built and running — don't
-come back to me describing the problem unsolved. Give me a complete,
-working build. Only ask me for changes, inputs, or explicit permission
-where you genuinely need them from me — never just to report that
-something broke.
+1. Get the code — create a private GitHub repo under the customer's own account; upload the provided source.
+2. Broker API app — the customer registers an API app with their own broker, gets an App ID + Secret. These never get pasted into chat — only typed directly into the server's secrets file.
+3. Telegram bot — the customer creates their own bot via @BotFather, naming it whatever they like ({{BOT_NAME}}), and notes the token + their own chat ID.
+4. The server — a small Ubuntu cloud instance in a region close to the exchange, with a static IP and firewall rules for HTTP/HTTPS.
+5. Install — clone the repo onto the server and run the installer; it creates a secrets file and stops, waiting for the customer to fill it in directly on the server (never through chat).
+6. Secrets — the customer fills in their own broker App ID/Secret, Telegram token/chat ID, and generates a random dashboard access key — directly on the server.
+7. First login &amp; data — customer completes the first broker login via the bot, then a one-time data backfill job runs to pull a year or so of history.
+8. Dashboard — a private HTTPS link with the customer's own secret key, saved to their phone's home screen.
+9. Optional — let the AI keep running it hands-off — a deploy key lets the server push its status branch back to GitHub; from there the AI only ever pushes code and reads status, never logs into the server directly.
 
-4. SAFETY DEFAULTS: Anything that spends money, sends a message on my
-   behalf, or trades real money must default to OFF/paper-mode/draft-only
-   until I explicitly turn it on.
+11. What's explicitly NOT built / NOT included
+- Live trading by default — never on. Lives behind an explicit, strategy-by-strategy approval step.
+- Investment advice — this system (and the AI building it) never tells the customer to buy or sell anything; it only reports what its own rules-based paper trades did.
+- Guaranteed profit of any kind. Most of what gets tested will not survive contact with real costs — that is the honest, expected outcome of the paper-trading phase, not a flaw.
 
-5. Walk me through this one step at a time. Start by asking what I want
-   to call my dashboard, then my name, then my theme choice, then start
-   building Trading Agent as described above, asking me anything you need
-   along the way.</pre>
-      <button class="copy-btn" data-target="block1">Copy this</button>
-      <button class="download-btn" data-target="block1" data-filename="trading-agent-full-setup.txt">⬇ Download Trading Agent Setup.txt</button>
+12. Customer choice — what's theirs to decide
+- Bot name — the Telegram bot and dashboard can be named anything the customer wants.
+- Starting capital — the default used during design was a small amount (illustrative only); the customer sets their own.
+- Strategy — the customer can start with the included default strategy library as-is, or bring their own strategy rules/conditions for the AI to build alongside or instead of the defaults.
+
+13. Quick glossary
+- Paper trade — a simulated trade on real prices; no real money moves.
+- R — the amount risked on one trade. +2R = won twice the risk amount; −1R = lost the full risk amount.
+- Bracket order — entry + stop-loss + target placed together; whichever is hit first closes the trade.
+- Relative volume — how unusually busy a stock is today versus its own normal.
+- Opening-range breakout — trading the break of the first 15-30 minutes' high or low.
+- Backtest / out-of-sample — testing a rule on past data / on data the rule never saw while being built.
+- Walk-forward — judging each day only by what was knowable before that day, so there's no peeking at the future.
+- Bootstrap — reshuffling past results thousands of times to see how often a strategy would still come out profitable, to check it isn't just lucky.
+</pre>
+      <button class="download-btn" data-target="code-block" data-filename="trading-agent-code-guide.txt">⬇ Download the Code Guide (.txt)</button>
     </div>
   </div>
 </section>
