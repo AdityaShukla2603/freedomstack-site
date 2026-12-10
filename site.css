@@ -310,7 +310,7 @@
   .plan ul{list-style:none; margin:20px 0; font-size:14px; color:var(--muted);}
   .plan ul li{padding:7px 0; border-top:1px solid var(--border);}
   .plan ul li:first-child{border-top:none;}
-  .plan .cta-btn{display:block; text-align:center; width:100%; padding:12px;}
+  .plan .cta-btn{display:block; text-align:center; width:100%; padding:12px; white-space:normal; line-height:1.3;}
 
   #faq .wrap{display:flex; flex-direction:column; gap:14px;}
 
