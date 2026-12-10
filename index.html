@@ -659,20 +659,25 @@
 
 <!--
   ============================================================
-  RAZORPAY PAYMENT LINKS — EDIT ONLY THIS BLOCK
+  RAZORPAY PAYMENT PAGES — EDIT ONLY THIS BLOCK
   ============================================================
-  Paste your 4 real Razorpay Payment Link URLs below (from your
-  Razorpay Dashboard → Payment Links). Leave the quotes, just
-  replace the text inside them. See RAZORPAY-SETUP.md in this
-  same folder for step-by-step instructions on creating these 4
-  links (amounts + redirect URLs to set on Razorpay's side).
+  These point to Razorpay PAYMENT PAGES (Dashboard → Payment Pages),
+  NOT Payment Links. Payment Links are single-use — they lock to
+  "PAID" forever after the first sale and cannot serve a second
+  customer. Payment Pages are reusable by unlimited customers and
+  support an automatic "Redirect to your website" setting after
+  payment, configured per-page under Page Settings (gear icon) →
+  "Action after successful payment?" → Redirect to your website.
+  Each of the 4 pages below is already configured to redirect to
+  its matching deliver-<product>.html page. See RAZORPAY-SETUP.md
+  in this same folder for step-by-step instructions.
 -->
 <script>
   window.RAZORPAY_LINKS = {
-    "buy-career-choice":  "https://rzp.io/rzp/NrUuBpv",
-    "buy-youtube-builder":"https://rzp.io/rzp/HePVDiA",
-    "buy-trading-agent":  "https://rzp.io/rzp/UYe2rrh1",
-    "buy-bundle":         "https://rzp.io/rzp/1kNbflsN"
+    "buy-career-choice":  "https://rzp.io/rzp/freedomstack-career-choice",
+    "buy-youtube-builder":"https://rzp.io/rzp/freedomstack-youtube-builder",
+    "buy-trading-agent":  "https://rzp.io/rzp/freedomstack-trading-agent",
+    "buy-bundle":         "https://rzp.io/rzp/freedomstack-bundle"
   };
 </script>
 
