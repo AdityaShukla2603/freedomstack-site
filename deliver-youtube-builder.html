@@ -434,13 +434,17 @@ document.querySelectorAll('.download-btn').forEach(function(btn){
     btn.disabled = true;
     btn.textContent = 'Unlocking…';
 
-    submitToGoogleForm({
+    try {
+      submitToGoogleForm({
       'entry.1975861982': name,
       'entry.65708225': email,
       'entry.1416586961': phone,
       'entry.868726173': PRODUCT_NAME,
       'entry.1984548515': CONSENT_TEXT
     });
+    } catch (err) {
+      console.warn('FreedomStack: lead-capture form failed, continuing to unlock anyway', err);
+    }
 
     localStorage.setItem(CONSENT_KEY, '1');
     setTimeout(function(){
