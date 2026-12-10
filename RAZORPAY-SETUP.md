@@ -17,7 +17,7 @@ For **each** of the 4 products, fill in:
 | Field | Career Choice | YouTube Builder | Trading Agent | Bundle |
 |---|---|---|---|---|
 | **Title** | FreedomStack — Career Choice | FreedomStack — YouTube Builder | FreedomStack — Trading Agent | FreedomStack — Full Bundle |
-| **Amount** | ₹299 | ₹199 | ₹99 | ₹399 |
+| **Amount** | ₹349 | ₹249 | ₹149 | ₹549 |
 | **Description** | Career Choice module — one-time purchase | YouTube Builder module — one-time purchase | Trading Agent module — one-time purchase | All 3 modules — one-time purchase |
 | **Accept partial payments** | No | No | No | No |
 
