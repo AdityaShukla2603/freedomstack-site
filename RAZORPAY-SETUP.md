@@ -16,7 +16,7 @@ Razorpay Dashboard → **Payment Pages** (left sidebar) → **+ New Payment Page
 
 For **each** of the 4 products, fill in:
 
-| Field | Career Choice | YouTube Builder | Trading Agent | Bundle |
+| Field | Career Choice | Youtube Automation Builder | Trading Agent | Bundle |
 |---|---|---|---|---|
 | **Title** | Career Choice | Youtube Automation Builder | Trading Agent | Freedomstack Bundle |
 | **Description** | Congratulations! Your future self just thanked you for the choice you made today - Career Choice | Congratulations! Your future self just thanked you for the choice you made today - Youtube Automation Builder | Congratulations! Your future self just thanked you for the choice you made today - Trading Agent | Congratulations! Your future self just thanked you for the choice you made today - All 3 Modules |
@@ -35,7 +35,7 @@ Click the gear/settings icon at the top of the page builder. Set:
 | Product | Slug |
 |---|---|
 | Career Choice | `freedomstack-career-choice` |
-| YouTube Builder | `freedomstack-youtube-builder` |
+| Youtube Automation Builder | `freedomstack-youtube-builder` |
 | Trading Agent | `freedomstack-trading-agent` |
 | Bundle | `freedomstack-bundle` |
 
@@ -44,7 +44,7 @@ Click the gear/settings icon at the top of the page builder. Set:
 | Product | Redirect URL |
 |---|---|
 | Career Choice | `https://freedomstack.in/deliver-career-choice.html` |
-| YouTube Builder | `https://freedomstack.in/deliver-youtube-builder.html` |
+| Youtube Automation Builder | `https://freedomstack.in/deliver-youtube-builder.html` |
 | Trading Agent | `https://freedomstack.in/deliver-trading-agent.html` |
 | Bundle | `https://freedomstack.in/deliver-bundle.html` |
 
