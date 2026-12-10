@@ -21,10 +21,12 @@
 
 <header>
   <div class="wrap nav">
-    <span class="liquid-sheen" aria-hidden="true"></span>
-    <span class="liquid-sparkle" style="width:5px;height:5px; top:22%; left:18%; animation-delay:.3s;" aria-hidden="true"></span>
-    <span class="liquid-sparkle" style="width:3px;height:3px; top:60%; left:46%; animation-delay:1.8s;" aria-hidden="true"></span>
-    <span class="liquid-sparkle" style="width:4px;height:4px; top:35%; left:78%; animation-delay:2.6s;" aria-hidden="true"></span>
+    <div class="nav-fx" aria-hidden="true">
+      <span class="liquid-sheen" aria-hidden="true"></span>
+      <span class="liquid-sparkle" style="width:5px;height:5px; top:22%; left:18%; animation-delay:.3s;" aria-hidden="true"></span>
+      <span class="liquid-sparkle" style="width:3px;height:3px; top:60%; left:46%; animation-delay:1.8s;" aria-hidden="true"></span>
+      <span class="liquid-sparkle" style="width:4px;height:4px; top:35%; left:78%; animation-delay:2.6s;" aria-hidden="true"></span>
+    </div>
     <div class="brand"><span class="dot"></span>FreedomStack</div>
     <div class="links">
       <a href="#how">How it works</a>
@@ -34,6 +36,9 @@
       <a href="about.html">About</a>
     </div>
     <a href="#roadmap" class="cta-btn">Explore Products</a>
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
   </div>
 </header>
 
@@ -77,16 +82,6 @@
     <h2 style="margin-bottom:22px;">Where everyday challenges meet intelligent solutions.</h2>
     <p class="sub" style="max-width:640px; margin:0 auto 18px;">Whether you're searching for your next job, building an additional income stream, or turning your passion into a profession — we're building the tools to help you move forward.</p>
     <p class="sub" style="max-width:640px; margin:0 auto;">And this is just the beginning. More powerful solutions for creators, side hustlers and aspiring entrepreneurs are on the way.</p>
-  </div>
-</section>
-
-<div class="section-divider" aria-hidden="true"></div>
-<section id="about-teaser">
-  <div class="wrap" style="max-width:780px; margin:0 auto; text-align:center;">
-    <p class="eyebrow">About FreedomStack</p>
-    <h2 style="margin-bottom:22px;">Built by one person who needed it himself.</h2>
-    <p class="sub" style="max-width:640px; margin:0 auto 18px;">FreedomStack started as a personal fix — one L&amp;D manager, job-hunting after years in one company, who got tired of the manual grind and built an AI dashboard to do it for him instead.</p>
-    <a href="about.html" class="cta-btn secondary">Read the full story &amp; contact us →</a>
   </div>
 </section>
 
@@ -1343,6 +1338,23 @@ function backFromYoutubeAutomation(){ backFromDetailOverlay('youtube-automation-
     });
   }
 })();
+</script>
+
+<script>
+  // mobile nav: hamburger toggle -> slide-down dropdown
+  document.querySelectorAll('.nav-toggle').forEach(function(btn){
+    var nav = btn.closest('.nav');
+    var links = nav ? nav.querySelector('.links') : null;
+    if(!links) return;
+    function setOpen(open){
+      btn.classList.toggle('open', open);
+      links.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    btn.addEventListener('click', function(e){ e.stopPropagation(); setOpen(!btn.classList.contains('open')); });
+    links.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ setOpen(false); }); });
+    document.addEventListener('click', function(e){ if(!nav.contains(e.target)) setOpen(false); });
+  });
 </script>
 
 </body>

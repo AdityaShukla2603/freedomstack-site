@@ -48,4 +48,19 @@
     }, {threshold:0.15});
     document.querySelectorAll('.card.glass').forEach(function(el){ io.observe(el); });
   }
+
+  // mobile nav: hamburger toggle -> slide-down dropdown
+  document.querySelectorAll('.nav-toggle').forEach(function(btn){
+    var nav = btn.closest('.nav');
+    var links = nav ? nav.querySelector('.links') : null;
+    if(!links) return;
+    function setOpen(open){
+      btn.classList.toggle('open', open);
+      links.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    btn.addEventListener('click', function(e){ e.stopPropagation(); setOpen(!btn.classList.contains('open')); });
+    links.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ setOpen(false); }); });
+    document.addEventListener('click', function(e){ if(!nav.contains(e.target)) setOpen(false); });
+  });
 })();

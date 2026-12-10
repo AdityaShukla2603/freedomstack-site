@@ -10,6 +10,7 @@
 </head>
 <body>
 
+<canvas id="fx-canvas"></canvas>
 <div class="glow-field" aria-hidden="true"></div>
 <div class="noise-overlay" aria-hidden="true"></div>
 <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
@@ -18,10 +19,12 @@
 
 <header>
   <div class="wrap nav">
-    <span class="liquid-sheen" aria-hidden="true"></span>
-    <span class="liquid-sparkle" style="width:5px;height:5px; top:22%; left:18%; animation-delay:.3s;" aria-hidden="true"></span>
-    <span class="liquid-sparkle" style="width:3px;height:3px; top:60%; left:46%; animation-delay:1.8s;" aria-hidden="true"></span>
-    <span class="liquid-sparkle" style="width:4px;height:4px; top:35%; left:78%; animation-delay:2.6s;" aria-hidden="true"></span>
+    <div class="nav-fx" aria-hidden="true">
+      <span class="liquid-sheen" aria-hidden="true"></span>
+      <span class="liquid-sparkle" style="width:5px;height:5px; top:22%; left:18%; animation-delay:.3s;" aria-hidden="true"></span>
+      <span class="liquid-sparkle" style="width:3px;height:3px; top:60%; left:46%; animation-delay:1.8s;" aria-hidden="true"></span>
+      <span class="liquid-sparkle" style="width:4px;height:4px; top:35%; left:78%; animation-delay:2.6s;" aria-hidden="true"></span>
+    </div>
     <a href="index.html" class="brand" style="text-decoration:none;"><span class="dot"></span>FreedomStack</a>
     <div class="links">
       <a href="index.html#how">How it works</a>
@@ -31,6 +34,9 @@
       <a href="about.html">About</a>
     </div>
     <a href="index.html#roadmap" class="cta-btn">Explore Products</a>
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
   </div>
 </header>
 
@@ -101,6 +107,7 @@
   </div>
 </footer>
 
+<script src="particles.js" defer></script>
 <script src="fx.js" defer></script>
 <script src="chat-widget.js" defer></script>
 </body>
