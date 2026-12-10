@@ -229,6 +229,10 @@ BEFORE YOU START, ASK ME:
 - What locations (or remote-only)?
 - What seniority level?
 - Any must-haves or deal-breakers (salary floor, industry to avoid, etc.)?
+- Am I currently serving a notice period / garden leave? If so, my last
+  working day, for a countdown and the right exit paperwork.
+- Do I want adjacent/alternate roles explored too (Switch tab), and am I
+  open to open-source/portfolio work as proof of skill (Open Source tab)?
 This becomes my Target Profile — editable any time from the dashboard later.
 
 THEN ASK ME TO SHARE MY RESUME directly in this chat. Use this (and only
@@ -243,23 +247,44 @@ share a password directly, always use the official connection flow.
 
 DASHBOARD — build as a single self-contained HTML file (Claude artifact,
 or equivalent), pulling its colors from my dashboard's shared theme
-(never hardcode a separate palette). Sections: Overview, Pending Review
-(the main working list, with "Approve & Send" and "Edit Before Sending"),
-Sent / History, Target Profile (editable any time), Footprint Status.
+(never hardcode a separate palette). Give it a left-hand nav (or bottom
+tab bar on phone) with every one of these tabs — build all of them, not a
+subset: Home (daily snapshot, "your one thing today", notice-period
+countdown if I gave one), Profiles (my tailored resume versions, with a
+best-performing indicator once data exists), Proof Wall (my projects,
+achievements, certificates, testimonials to reference while applying),
+Jobs (the main matched-roles feed with status + "Approve & Send"/"Edit
+Before Sending" — this is where the approval gate below lives), People (a
+lightweight CRM of recruiters/referrals/hiring managers with follow-up
+reminders), Interviews (every interview with prep notes, questions asked,
+outcome — a tracker, not an auto-scheduler), Notice Kit (only if I said
+I'm serving notice: countdown, resignation-letter template, relieving-
+letter/handover checklist), Insights (real funnel numbers, response rate,
+which resume version works, never invented), Grow (skills/trends feed for
+my target roles), Upskill (courses/certifications I'm working on, simple
+progress tracking), Switch (only if I'm open to it: adjacent-role
+planner), Earn (salary/comp benchmarking + negotiation talking points),
+Open Source (only if I'm open to it: portfolio/open-source suggestions),
+Checklist (one master running checklist across everything), Look (my
+public footprint check — resume/LinkedIn/portfolio in sync, flags stale
+or inconsistent info).
 
 THE ONE NON-NEGOTIABLE RULE: nothing that sends a real message or submits
 a real application happens without my explicit approval first. Every
 drafted item is written with status "pending", I approve it, only then
 does the next scheduled run act on it and mark it "sent".
 
-SET UP TWO SCHEDULED TASKS: (1) Daily search & draft run (weekday
+SET UP THREE SCHEDULED TASKS: (1) Daily search & draft run (weekday
 mornings, my local time) — searches for matching roles, drafts a
-tailored application/message per new match, writes it as "pending".
-(2) Footprint sync (weekly) — keeps my public materials in sync with my
-latest approved version. Ask me what time and my time zone.
+tailored application/message per new match, writes it to Jobs as
+"pending". (2) Look sync (weekly) — keeps my public materials in sync
+with my latest approved version. (3) Insights refresh (weekly) —
+recomputes my real funnel numbers from what's actually logged. Ask me
+what time and my time zone.
 
 WHAT THIS WON'T DO: write my resume from scratch, apply without my
-approval, schedule or prep interviews, touch money or log in for me.
+approval, schedule interviews or invent prep content I didn't give it
+(Interviews is a tracker I fill in), touch money or log in for me.
 
 IF SOMETHING DOESN'T WORK ALONG THE WAY: find a working solution yourself
 and keep going until the whole thing is actually built and running — don't

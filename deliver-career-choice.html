@@ -183,6 +183,11 @@ BEFORE YOU START, ASK ME:
 - What locations (or remote-only)?
 - What seniority level?
 - Any must-haves or deal-breakers (salary floor, industry to avoid, etc.)?
+- Am I currently serving a notice period / garden leave? If so, my last
+  working day, so you can show me a countdown and the right exit paperwork.
+- Do I want to explore adjacent/alternate roles alongside my main target
+  (for the Switch tab), and am I open to open-source/portfolio work as
+  proof of skill (for the Open Source tab)?
 This becomes my Target Profile — editable any time from the dashboard later.
 
 THEN ASK ME TO SHARE MY RESUME directly in this chat. Use this (and only
@@ -197,16 +202,52 @@ share a password directly, always use the official connection flow.
 
 DASHBOARD — build as a single self-contained HTML file (Claude artifact,
 or equivalent), pulling its colors from the theme I just picked (never
-hardcode a separate palette). Sections:
-- Overview — roles found this week, applications drafted vs sent vs
-  awaiting approval, response/interview rate if tracked.
-- Pending Review — the main working list: each matched role or outreach
-  message with a one-click "Approve & Send" and an "Edit Before Sending"
-  option.
-- Sent / History — a log of everything that actually went out, with status.
-- Target Profile — my own search criteria, editable any time.
-- Footprint Status — confirms my resume/portfolio is in sync with what's
-  publicly listed.
+hardcode a separate palette). Give it a left-hand nav (or bottom tab bar on
+phone) with these sections — build every one of them, not a subset:
+
+- Home — the daily snapshot: "your one thing today" (the single highest-
+  priority action), a countdown if I gave a notice-period/last-working-day
+  date, today's activity counts, and a quick status strip (profiles active,
+  jobs in the pipeline, people to follow up with).
+- Profiles — my different tailored resume/profile versions (one per role
+  type or seniority I'm targeting), each editable, with a version count
+  badge and a "which version got the best response" indicator once data
+  exists.
+- Proof Wall — a running wall of my proof points: projects, achievements,
+  certificates, testimonials, work samples — things I can point to while
+  applying or in interviews, organized so I can quickly copy the right one
+  into an application.
+- Jobs — the main matched-roles feed (with a live count badge), each with
+  status (new / pending my approval / applied / rejected / ignored) and a
+  one-click "Approve & Send" / "Edit Before Sending" action. This is where
+  the approval gate from THE ONE NON-NEGOTIABLE RULE below lives.
+- People — a lightweight CRM of everyone relevant to my search: recruiters,
+  referrals, hiring managers, past colleagues — with notes and follow-up
+  reminders so nobody falls through the cracks.
+- Interviews — every upcoming and past interview, with prep notes, the
+  questions I was asked, and the outcome, so I build a record over time.
+- Notice Kit — only shown if I said I'm serving notice/garden leave: a
+  countdown to my last working day, a resignation-letter template, a
+  relieving-letter/handover checklist, so my exit paperwork is one place.
+- Insights — my application funnel (sent vs responses vs interviews vs
+  offers), response rate, and which resume version or role type is
+  actually working, refreshed from real data, never invented numbers.
+- Grow — a feed of skills and trends relevant to my target roles, so I
+  know what's rising in demand before I need it.
+- Upskill — courses/certifications I'm working on or that you recommend
+  for my target roles, with simple progress tracking.
+- Switch — only if I said I'm open to it: a lightweight planner for
+  adjacent/alternate roles I could pivot into, so I'm not boxed into one
+  track.
+- Earn — salary/comp benchmarking for my target roles and seniority, plus
+  talking points for negotiation when an offer comes in.
+- Open Source — only if I said I'm open to it: suggested open-source or
+  portfolio contributions that build credibility for my target roles.
+- Checklist — one master running checklist pulling together every open
+  step across the dashboard, so I always know what's next.
+- Look — my public footprint check: confirms my resume/LinkedIn/portfolio
+  are in sync with what's actually public, and flags anything stale or
+  inconsistent before a recruiter sees it.
 
 THE ONE NON-NEGOTIABLE RULE: nothing that sends a real message or submits
 a real application happens without my explicit approval first. Every
@@ -214,21 +255,26 @@ drafted item is written with status "pending". I review it (editing if I
 want) and flip it to "approved". Only then does the next scheduled run
 act on it, and mark it "sent".
 
-SET UP TWO SCHEDULED TASKS:
+SET UP THREE SCHEDULED TASKS:
 1. Daily search & draft run (weekday mornings, my local time) — searches
    for roles matching my target profile, checks for duplicates against
    everything already seen, drafts a tailored application/message per new
-   match using my resume and target profile, writes it to the dashboard
-   as "pending". Never sends anything itself.
-2. Footprint sync (weekly, or whenever my resume/profile changes) — keeps
-   my public-facing materials in sync with my latest approved version.
+   match using my resume and target profile, writes it to Jobs as
+   "pending". Never sends anything itself.
+2. Look sync (weekly, or whenever my resume/profile changes) — keeps my
+   public-facing materials in sync with my latest approved version, and
+   refreshes the Look tab.
+3. Insights refresh (weekly) — recomputes my real funnel numbers (sent vs
+   responses vs interviews vs offers) from what's actually logged, never
+   invented.
 
 Ask me what time of day I want the daily run, and my time zone.
 
 WHAT THIS WON'T DO: it won't write my resume from scratch — I bring the
 content, it tailors the fit. It won't apply to anything without my
-explicit approval. It won't schedule or prep me for interviews. It won't
-touch money or log into anything on my behalf.
+explicit approval. It won't schedule interviews on my behalf or invent
+prep content I didn't give it — Interviews is a tracker I fill in, not an
+auto-scheduler. It won't touch money or log into anything on my behalf.
 
 IF SOMETHING DOESN'T WORK ALONG THE WAY: find a working solution yourself
 and keep going until the whole thing is actually built and running — don't
