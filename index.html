@@ -606,7 +606,7 @@
         <h3>Career Choice</h3>
         <div class="price">₹299<span> one-time</span></div>
         <ul>
-          <li>AI-built job dashboard — CV scoring, tailoring, a tracker</li>
+          <li>Get your individual Career Choice dashboard — CV scoring, tailoring, a tracker</li>
           <li>Approved batch-apply to company sites</li>
           <li>Runs inside your own ChatGPT/Claude — your data never leaves your chat</li>
         </ul>
@@ -619,6 +619,7 @@
         <h3>YouTube Builder</h3>
         <div class="price">₹199<span> one-time</span></div>
         <ul>
+          <li>Get your individual YouTube Builder dashboard</li>
           <li>Metadata, scheduling, analytics — all automatic</li>
           <li>Approval gate — nothing publishes without you</li>
           <li>Fully-automatic content creation shipping free, soon</li>
@@ -632,6 +633,7 @@
         <h3>Trading Agent</h3>
         <div class="price">₹99<span> one-time</span></div>
         <ul>
+          <li>Get your individual Trading Agent dashboard</li>
           <li>Paper-trades live market data — no backtested history</li>
           <li>1% risk rule, hard stop-loss on every trade, built in</li>
           <li>Analysis for your own decision — not financial advice</li>
@@ -645,7 +647,7 @@
         <h3>Freedom Stack Bundle</h3>
         <div class="price">₹399<span> one-time</span></div>
         <ul>
-          <li>All 3 modules — Career Choice + YouTube Builder + Trading Agent</li>
+          <li>Get a master dashboard integrated with all 3 product dashboards — Career Choice + YouTube Builder + Trading Agent</li>
           <li>Every future module shipped free, forever, no re-purchase</li>
           <li>One payment, one setup prompt for everything</li>
         </ul>
@@ -779,7 +781,7 @@ window.addEventListener('popstate', closeAllDetailOverlays);
 (function(){
   var detailIds = ['career-choice-detail','trading-automation-detail','youtube-automation-detail'];
   var h = location.hash ? location.hash.slice(1) : '';
-  if(h && detailIds.indexOf(h) === -1){
+  if(h && detailIds.indexOf(h) === -1 && !document.getElementById(h)){
     history.replaceState(null, '', location.pathname + location.search);
     window.scrollTo(0, 0);
   } else if(!h){

@@ -117,7 +117,7 @@
   <div class="wrap">
     <span class="pill">Payment received ✓</span>
     <h1>🎉 Congratulations — your <span>Trading Agent</span> is ready to build.</h1>
-    <p class="sub">Two things to paste into your own ChatGPT or Claude, in order. Copy each one, or download it as a .txt file if that's easier — either way, paste the full contents into your chat. Takes about 15-20 minutes including account setup.</p>
+    <p class="sub">One prompt to paste into your own ChatGPT or Claude. Copy it, or download it as a .txt file if that's easier — paste the full contents into your chat. Takes about 15-20 minutes including account setup, and your dashboard is live inside that same chat.</p>
     <p class="warn">Not financial advice. This builds a research and paper-trading tool — it trades on paper (no real money) until a strategy has proven itself and you explicitly switch it live. Running cost can be $0 — AWS Free Tier or Oracle Cloud's Always Free tier both work for the small server this needs; broker API access and market data are typically free too.</p>
   </div>
 </section>
@@ -125,11 +125,11 @@
 <section>
   <div class="wrap">
     <div class="glass">
-      <span class="step-badge">Paste 1 of 2 — first</span>
-      <h2>Build your dashboard home</h2>
-      <p class="note">Open a new chat with Claude or ChatGPT (any plan works, no paid API needed) and paste everything in the box below. It will ask what you want to call your dashboard, your name, show you a theme picker, then build Trading Agent.</p>
-      <pre id="block1">I'm setting up my own personal dashboard — Trading Agent is the first
-module going into it, and I may add more of my own later. Build it for
+      <span class="step-badge">Paste this into ChatGPT or Claude</span>
+      <h2>Build your Trading Agent dashboard</h2>
+      <p class="note">Open a new chat with Claude or ChatGPT (any plan works, no paid API needed) and paste everything in the box below. It will ask what you want to call your dashboard, your name, show you a theme picker, then build Trading Agent — all in this one paste.</p>
+      <p class="note">Important: paste this strictly into the code/work environment of whichever AI you're using (Claude's Projects or Artifacts, ChatGPT's Canvas or Code Interpreter, or the equivalent) — never a plain chat window, or it won't build properly.</p>
+      <pre id="block1">I'm setting up my own personal dashboard for Trading Agent. Build it for
 me, step by step, asking me questions as you go. Here's how it should
 work:
 
@@ -145,24 +145,13 @@ work:
    up to me. Use whatever name I give you everywhere below instead of a
    fixed name.
 
-2. SHARED SHELL: Build one home dashboard, under my chosen name, as a
-   single self-contained HTML page (CSS+HTML+JS, no build tools, no
-   server). It should list my unlocked modules as cards and let me open
-   each one — right now that's just Trading Agent, with room for more
-   later. Store my settings (my name, my theme choice, which modules
-   I've unlocked) in one small config file/document that every module
-   reads from — this is my single source of truth so that if I add more
-   modules later, they automatically match my look and settings without
-   me redoing anything.
-
-3. THEME: Show me a theme picker (phone-sized and laptop-sized layouts,
+2. THEME: Show me a theme picker (phone-sized and laptop-sized layouts,
    whichever I'm using) with 6 options as swatch tiles: 5 premium presets
    below, plus a 6th "Build Your Own" tile where I can either describe a
    look in my own words or upload an image, and you generate a matching
    palette from it. Whichever I pick, save it as one small set of reusable
-   style values that every dashboard — the shell and every module — reads
-   and applies, so they all look and feel like one product, not three
-   separate apps. Use these 5 presets (final, locked-in codes):
+   style values this dashboard reads and applies throughout. Use these 5
+   presets (final, locked-in codes):
 
    1. Crimson & White — accent gradient linear-gradient(135deg,#7a0d1f,#d81e3f 55%,#ff4d6d); background #ffffff; card border #f1dde1; muted text #8a5a63; ink #2a0a10.
    2. Sapphire & White — accent gradient linear-gradient(135deg,#0b2a6b,#1d5fd6 55%,#5a9dff); background #ffffff; card border #dde6f7; muted text #5a74a3; ink #0a1d42.
@@ -176,34 +165,12 @@ work:
    nav pills and buttons. Gold and Platinum use true 5-stop metallic
    gradients, not a single flat hex.
 
-4. MODULES: For Trading Agent (and anything else I add later), ask me
-   what I need (my risk settings, in this case), then build its own
-   dashboard using the SAME shared style values from step 3. It should
-   be its own self-contained page/artifact, but visually part of the
-   same dashboard family as the shell.
-
-5. SAFETY DEFAULTS: Anything that spends money, sends a message on my
-   behalf, or trades real money must default to OFF/paper-mode/draft-only
-   until I explicitly turn it on.
-
-6. Walk me through this one step at a time. Start by asking what I want
-   to call my dashboard, then my name, then my theme choice, then tell
-   me you're ready for the Trading Agent build — I'll paste its setup
-   instructions next.</pre>
-      <button class="copy-btn" data-target="block1">Copy this</button>
-      <button class="download-btn" data-target="block1" data-filename="freedomstack-step1-dashboard-home.txt">⬇ Download Dashboard Setup.txt</button>
-    </div>
-
-    <div class="divider"></div>
-
-    <div class="glass">
-      <span class="step-badge">Paste 2 of 2 — once it asks for Trading Agent</span>
-      <h2>Build Trading Agent (PaperPilot)</h2>
-      <p class="note">When your AI says it's ready for the first module, paste everything below. This is not financial advice — your AI is not a licensed advisor and won't tell you to buy or sell anything.</p>
-      <pre id="block2">Build my "Trading Agent" module now (internally called PaperPilot), using
-the shared dashboard shell and theme from before (whatever I named it).
-Follow this spec exactly. Say once, plainly, that you are not a licensed
-financial advisor.
+3. BUILD TRADING AGENT, using the name and theme from steps 1-2, as a
+   single self-contained HTML page (CSS+HTML+JS, no build tools, no
+   server), with my settings (my name, my theme choice) stored in one
+   small config file/document this dashboard reads from. Say once,
+   plainly, that you are not a licensed financial advisor. Follow this
+   spec exactly:
 
 WHAT THIS IS: a team of AI "agents" running on a small always-on cloud
 server, watching the Indian stock market (NSE) every trading day, finding
@@ -258,8 +225,8 @@ their best candidate from live quotes, stronger one is paper-traded),
 Options (optional, simple index opening-range rule, strict lot cap).
 
 DASHBOARD — one page served by a small server-side script, refreshing
-every ~30 seconds from the server's live data, pulling its colors from my
-dashboard's shared theme. Tabs: Dashboard (today's P&L, risk status,
+every ~30 seconds from the server's live data, pulling its colors from the
+theme I just picked. Tabs: Dashboard (today's P&L, risk status,
 live scorecard, team status), Market (stocks in play, news sentiment),
 Strategy Lab (backtest board, learning status), Research (background
 inventor's runs), Agents (full roster with live status), Checklist
@@ -290,9 +257,23 @@ initiative. I do my own daily broker login myself (a regulatory 2FA
 requirement). No profit claims, ever — every number comes from the
 server's own real paper-trading records.
 
-Build it step by step, asking me anything you need along the way.</pre>
-      <button class="copy-btn" data-target="block2">Copy this</button>
-      <button class="download-btn" data-target="block2" data-filename="trading-agent-step2-module-build.txt">⬇ Download Trading Agent.txt</button>
+IF SOMETHING DOESN'T WORK ALONG THE WAY: find a working solution yourself
+and keep going until the whole thing is actually built and running — don't
+come back to me describing the problem unsolved. Give me a complete,
+working build. Only ask me for changes, inputs, or explicit permission
+where you genuinely need them from me — never just to report that
+something broke.
+
+4. SAFETY DEFAULTS: Anything that spends money, sends a message on my
+   behalf, or trades real money must default to OFF/paper-mode/draft-only
+   until I explicitly turn it on.
+
+5. Walk me through this one step at a time. Start by asking what I want
+   to call my dashboard, then my name, then my theme choice, then start
+   building Trading Agent as described above, asking me anything you need
+   along the way.</pre>
+      <button class="copy-btn" data-target="block1">Copy this</button>
+      <button class="download-btn" data-target="block1" data-filename="trading-agent-full-setup.txt">⬇ Download Trading Agent Setup.txt</button>
     </div>
   </div>
 </section>
