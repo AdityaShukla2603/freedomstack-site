@@ -197,81 +197,1482 @@ If your AI gets stuck, point it back to the Code Guide file's architecture secti
       <span class="step-badge">Step 2 — Download the code guide</span>
       <h2>The code guide</h2>
       <p class="note">This is the technical blueprint your AI builds from. Download it and give it to your AI together with the prompt above — the prompt itself tells your AI to use this file.</p>
-      <pre id="code-block">=== CAREER HUNTER — CODE GUIDE ===
-(Give this file to your AI together with the Career Hunter — Setup Guide prompt.)
+      <pre id="code-block">==============================================================================
+ CAREER CHOICE - COMPLETE CODE BUNDLE (everything in one text file)
+==============================================================================
 
-1. What this is, in one paragraph
-This is a job-search automation system. It runs a daily sweep on autopilot — finding roles that match the candidate's target criteria, drafting applications and outreach messages, and keeping a tidy record of everything — while leaving every real-world action (actually sending an email, actually submitting an application) behind an explicit approval step. The candidate interacts with it through one dashboard page that shows what's pending, what's been sent, and what needs their decision. Nothing applies for a job or emails a recruiter without the candidate saying yes first.
+HOW TO READ / USE THIS FILE
+ - Each file starts with a line  &gt;&gt;&gt;&gt;&gt; FILE: &lt;path&gt;  and ends with  &lt;&lt;&lt;&lt;&lt; END FILE: &lt;path&gt;
+ - To rebuild the files: save this text as bundle.txt and run:  python3 unpack.py bundle.txt ./career-choice
+ - To build this with your AI: give it this file + the Setup Guide prompt and say 'build this now, following the setup guide step by step, filling in every {{PLACEHOLDER}} from what I tell you'.
 
-2. The architecture, in one flow
-  SCHEDULED TASK (cloud, daily)              DASHBOARD                      CANDIDATE
- ───────────────────────────────         ──────────────────            ──────────────────
- Searches for roles matching       ──▶    New matches + drafted    ──▶  Reviews each item,
- target criteria (title, location,        applications/messages         edits if needed,
- seniority, etc.) via connected            appear as "pending"           clicks Approve
- job sources                               cards
-        │                                                                      │
- Drafts a tailored application/                                               ▼
- outreach message per match,                                          Approved items get
- using the candidate's resume                                        sent for real (email/
- and target-role profile —                                            application submit)
- never sends anything itself                                          by the next scheduled
-        │                                                              run, via Gmail/
- Writes everything to the                                             Telegram/GitHub
- dashboard's data as "pending"                                        connectors
-        │
- A second scheduled task keeps
- the candidate's public footprint
- (resume file, portfolio repo,
- etc.) in sync with the latest
- approved version
+PLACEHOLDERS — your AI fills these in from your answers during setup. Nothing here is pre-filled with anyone else's data.
 
-Both scheduled tasks run on their own clock. The candidate only has to show up to review and approve — everything else, including the actual sending, happens automatically once approved.
+CONTENTS
+  - app/index.html
+  - app/checklist.html
+  - app/oppty.json
+  - app/careers.json
+  - app/earn.json
+  - app/upskill-budget.json
+  - config/policies.json
+  - config/notify.json
+  - scheduled-tasks/daily-run-prompt-TEMPLATE.md
+  - templates/master-cv-template.md
+  - templates/rules-template.md
+  - templates/title-keywords-template.md
+  - db/db_schema_examples.json
+  - product-kit/README.md
+  - product-kit/SETUP-FOR-AI.md
+  - product-kit/docs/ARCHITECTURE.md
+  - product-kit/docs/USER-GUIDE.md
+  - product-kit/docs/USER-ACTIONS.md
+  - product-kit/docs/FOOTPRINT-SYNC.md
+  - unpack.py (script to split this bundle back into files)
 
-3. The dashboard — structure
-What it is, technically: a single self-contained HTML file published as a Claude artifact, no separate backend. Its data is cached JSON, written in place by the scheduled tasks; the dashboard itself just displays whatever was last written.
 
-Theming: pull the accent/background/card/border/text colors from the customer's chosen theme rather than hardcoding a palette. Keep the structural layout (cards, nav, spacing) — only the color tokens change per theme.
+##############################################################################
+# app/index.html
+##############################################################################
+&gt;&gt;&gt;&gt;&gt; FILE: app/index.html
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"&gt;
+&lt;title&gt;Career Hunter dashboard&lt;/title&gt;
+&lt;style&gt;
+:root{--bg:#f4f3ef;--card:#fff;--line:#e3e1da;--txt:#1d1d1b;--mut:#6c6b65;--acc:#0f6e56;--accb:#e1f5ee;--amb:#8a520c;--ambb:#fbefdc;--blu:#185fa5;--blub:#e6f1fb;--red:#a32d2d;--redb:#fcebeb;--nav:64px}
+@media (prefers-color-scheme:dark){:root{--bg:#171715;--card:#22221f;--line:#36362f;--txt:#ecebe6;--mut:#a3a29b;--acc:#8fdcc2;--accb:#0f6e5633;--amb:#f6c56f;--ambb:#8a520c33;--blu:#a9cdf2;--blub:#185fa533;--red:#f09595;--redb:#a32d2d33}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{overflow-x:hidden;font:14px/1.5 var(--font,system-ui),system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 18px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;font-weight:650}
+.mut{color:var(--mut);font-size:12.5px}
+main{max-width:1180px;margin:0 auto;padding:16px 16px calc(var(--nav) + 28px + env(safe-area-inset-bottom))}
+section{display:none}section.on{display:block}
+.rules{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:10px 12px;margin-bottom:12px;background:var(--card)}.rules b{color:var(--red)}.rules ul{margin:6px 0 0 18px;padding:0;font-size:13px}
+.er .hd{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.er .alert{background:var(--redb);color:var(--red);border-radius:9px;padding:7px 9px;font-size:12.5px;margin:6px 0}
+.steps{display:flex;gap:0;margin:10px 0 6px;overflow-x:auto;padding-bottom:4px}.stp{flex:1;min-width:104px;text-align:center;position:relative;padding:0 4px}
+.stp .ic{width:44px;height:44px;border-radius:50%;background:var(--accb);display:flex;align-items:center;justify-content:center;font-size:21px;margin:0 auto 5px;position:relative;z-index:1;border:2px solid var(--acc)}
+.stp .n{position:absolute;top:-4px;right:calc(50% - 28px);background:var(--acc);color:var(--card);font-size:10px;border-radius:9px;min-width:16px;line-height:16px;z-index:2}
+.stp:not(:last-child)::after{content:"";position:absolute;top:22px;left:calc(50% + 24px);right:calc(-50% + 24px);border-top:2px dashed var(--acc)}
+.stp b{display:block;font-size:12.5px}.stp span{display:block;font-size:11.5px;color:var(--mut);line-height:1.35;margin-top:2px}
+.tl{display:flex;align-items:center;gap:8px;font-size:12px;margin:4px 0}.tl i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--acc),var(--accb))}
+@media (max-width:760px){.steps{flex-direction:column;gap:10px}.stp{display:grid;grid-template-columns:44px 1fr;gap:4px 10px;text-align:left;min-width:0}.stp .ic{grid-row:span 2;margin:0}.stp .n{right:auto;left:30px}.stp:not(:last-child)::after{top:46px;left:21px;right:auto;bottom:-12px;border-top:none;border-left:2px dashed var(--acc)}nav .in{overflow-x:auto}nav button{min-width:54px}}
+.up h4{margin:0 0 2px;font-size:15px}.up .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:12.5px;margin:8px 0}.up .kv b{color:var(--mut);font-weight:500}.up p{margin:6px 0;font-size:13px}.stars{color:var(--amb);letter-spacing:1px}
 
-Core sections:
-- Overview — how many roles found this week, how many applications drafted vs. sent vs. awaiting approval, response/interview rate if tracked.
-- Pending Review — the main working list: each matched role or outreach message with a one-click Approve &amp; Send and an Edit Before Sending option.
-- Sent / History — a log of everything that actually went out, with status.
-- Target Profile — the candidate's own search criteria (target role(s), locations, seniority, must-haves/deal-breakers) — editable at any time.
-- Footprint Status — confirms the candidate's resume/portfolio is in sync with what's publicly listed.
+h2{font-family:var(--hfont,inherit);font-size:var(--h2s,15px);margin:22px 0 8px;font-weight:650;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2:first-child{margin-top:4px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{background:var(--card);border:var(--bw,1px) solid var(--line);border-radius:var(--r,14px);box-shadow:var(--sh,none);padding:12px 14px;cursor:default}
+.stat.link{cursor:pointer}.stat.link:hover{border-color:var(--acc)}
+.stat b{display:block;font-size:26px;font-weight:650;line-height:1.2}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
+.grid&gt;*,.cards&gt;*{min-width:0}.card,.stat{overflow-wrap:anywhere}
+.card{background:var(--card);border:var(--bw,1px) solid var(--line);border-radius:var(--r,14px);box-shadow:var(--sh,none);padding:13px 14px}
+.card .t{font-weight:650}.card .s{margin-top:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.pill{font-size:11.5px;padding:2px 9px;border-radius:999px;white-space:nowrap;display:inline-block}
+.g{background:var(--accb);color:var(--acc)}.a{background:var(--ambb);color:var(--amb)}.b{background:var(--blub);color:var(--blu)}.r{background:var(--redb);color:var(--red)}
+.sc{display:flex;gap:14px;margin-top:8px;font-size:12.5px}.sc b{font-size:16px}.sc .hi{color:var(--acc)}
+.btn{font:inherit;font-size:12.5px;padding:6px 11px;border:var(--bw,1px) solid var(--line);background:transparent;color:var(--txt);border-radius:var(--rb,9px);cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{background:var(--bg)}.btn.p{background:var(--acc);color:var(--card);border-color:var(--acc)}
+.btn.ok{background:var(--accb);color:var(--acc);border-color:transparent}.btn.no{background:var(--redb);color:var(--red);border-color:transparent}
+.bar{height:9px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--acc)}
+.check{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}.check:first-child{border-top:none}.check&gt;span:first-child{flex:0 0 34%;min-width:0}.check&gt;span:last-child{flex:1;min-width:0;text-align:right}.check .pill{white-space:normal;display:inline-block;text-align:left;line-height:1.35}
+.tabs{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:13px;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer}
+.tabs button.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+.msg{background:var(--bg);border-radius:var(--rb,9px);padding:8px 10px;margin-top:8px;font-size:13px;white-space:pre-wrap}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:var(--r,14px);padding:22px;text-align:center;color:var(--mut)}
+.more{margin-top:8px;border:1px solid var(--line);border-radius:10px}
+.more summary{cursor:pointer;padding:7px 11px;font-size:12.5px;font-weight:600;list-style:none;display:flex;justify-content:space-between}
+.more summary::-webkit-details-marker{display:none}
+.more[open] summary{border-bottom:1px solid var(--line)}
+.more .lst{display:flex;flex-wrap:wrap;gap:6px;padding:9px 10px}
+.more h5{width:100%;margin:2px 0 0;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.prep{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.prep summary{cursor:pointer;font-weight:650;font-size:13px;color:var(--acc);list-style:none}
+.prep summary::-webkit-details-marker{display:none}
+.prep h4{margin:10px 0 3px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.prep p,.prep li{font-size:13px;margin:2px 0}.prep ul{margin:2px 0;padding-left:18px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav .in{display:flex;width:100%;max-width:760px}
+nav button{flex:1;font:inherit;background:none;border:none;color:var(--mut);height:var(--nav);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;position:relative}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--acc);font-weight:650}
+nav .badge{position:absolute;top:8px;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:10px;border-radius:9px;padding:0 5px;line-height:16px;min-width:16px}
+@media (max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:minmax(0,1fr)}header .pill{display:none}header{padding:12px 14px 8px}main{padding:12px 12px calc(var(--nav) + 24px + env(safe-area-inset-bottom))}nav button{font-size:10px}}
+.stat b{font-family:var(--nfont,inherit)}
+.look{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr))}
+.look button{font:inherit;text-align:left;cursor:pointer;background:var(--card);color:var(--txt);border:var(--bw,1px) solid var(--line);border-radius:var(--r,14px);padding:10px;min-height:44px}
+.look button.on{outline:3px solid var(--acc);outline-offset:2px}
+.look .pv{height:70px;border-radius:8px;display:flex;gap:6px;padding:8px;box-sizing:border-box;align-items:flex-end}
+.look .pv i{flex:1;height:60%;border-radius:5px}.look .pv i:first-child{height:100%}
+.idea label{display:block;font-size:12.5px;font-weight:600;margin:6px 0 4px}
+.idea textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;padding:10px;border-radius:var(--rb,9px);border:var(--bw,1px) solid var(--line);background:var(--bg);color:var(--txt);resize:vertical}
+html[data-theme=brutal] .btn.p{box-shadow:3px 3px 0 var(--txt)}html[data-theme=brutal] h2{text-transform:uppercase;letter-spacing:.02em}
+html[data-theme=swiss] .stat b{font-weight:800;letter-spacing:-.03em}html[data-theme=swiss] header{border-bottom-width:2px;border-bottom-color:var(--txt)}
+html[data-layout=phone] main{max-width:520px}html[data-layout=phone] .cards{grid-template-columns:minmax(0,1fr)}html[data-layout=phone] .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-layout=wide] main{max-width:1480px}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;header&gt;&lt;div&gt;&lt;h1&gt;Career Hunter&lt;/h1&gt;&lt;div class="mut" id="upd"&gt;Loading…&lt;/div&gt;&lt;/div&gt;&lt;span style="display:flex;gap:8px;align-items:center"&gt;&lt;button class="btn" data-go="look" aria-label="Change dashboard look"&gt;Look&lt;/button&gt;&lt;span class="pill g"&gt;{{HEADER_PILL}}&lt;/span&gt;&lt;/span&gt;&lt;/header&gt;
+&lt;main&gt;
 
-4. The approval mechanism — the one non-negotiable rule
-Nothing that sends a real message or submits a real application happens without explicit approval first. Every drafted item is written to the dashboard's data with status: "pending". The candidate reviews it (editing if they want) and flips it to status: "approved". Only then does the next scheduled run act on it — send the email, submit the application, send the outreach message — and mark it status: "sent".
+&lt;section id="home" class="on"&gt;
+ &lt;h2&gt;Today&lt;/h2&gt;
+ &lt;div class="grid"&gt;
+  &lt;div class="stat link" data-go="apply"&gt;&lt;span class="mut"&gt;Ready to apply ›&lt;/span&gt;&lt;b id="nReady"&gt;–&lt;/b&gt;&lt;/div&gt;
+  &lt;div class="stat"&gt;&lt;span class="mut"&gt;Applied (total)&lt;/span&gt;&lt;b id="nApplied"&gt;–&lt;/b&gt;&lt;/div&gt;
+  &lt;div class="stat link" data-go="track"&gt;&lt;span class="mut"&gt;In progress ›&lt;/span&gt;&lt;b id="nProg"&gt;–&lt;/b&gt;&lt;span class="mut" id="nPend" style="font-size:12px"&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;div class="stat"&gt;&lt;span class="mut"&gt;Tailored CVs ready&lt;/span&gt;&lt;b id="nCv"&gt;–&lt;/b&gt;&lt;/div&gt;
+ &lt;/div&gt;
+ &lt;h2&gt;Weekly scorecard&lt;/h2&gt;
+ &lt;div id="score"&gt;&lt;/div&gt;
+ &lt;div id="fuWrap"&gt;&lt;h2&gt;⏰ Follow-ups due&lt;/h2&gt;&lt;div class="cards" id="homeFu"&gt;&lt;/div&gt;&lt;/div&gt;
+ &lt;h2&gt;Build progress &lt;span class="mut" id="pctTxt"&gt;&lt;/span&gt;&lt;/h2&gt;
+ &lt;div class="card"&gt;&lt;div class="bar"&gt;&lt;i id="pctBar" style="width:0"&gt;&lt;/i&gt;&lt;/div&gt;&lt;div id="build" class="mut"&gt;&lt;/div&gt;&lt;/div&gt;
+ &lt;h2&gt;System check&lt;/h2&gt;
+ &lt;div class="card" id="sys"&gt;&lt;div class="mut"&gt;Loading…&lt;/div&gt;&lt;/div&gt;
+ &lt;h2&gt;What we're learning &lt;span class="mut"&gt;from rejections&lt;/span&gt;&lt;/h2&gt;
+ &lt;div class="card" id="learn"&gt;&lt;div class="mut"&gt;No rejections yet. Every rejection gets a reason and a fix here.&lt;/div&gt;&lt;/div&gt;
+ &lt;h2&gt;Ready to apply &lt;a class="btn" data-go="apply"&gt;Open all ›&lt;/a&gt;&lt;/h2&gt;
+ &lt;div class="cards" id="homeReady"&gt;&lt;/div&gt;
+ &lt;h2&gt;In progress&lt;/h2&gt;
+ &lt;div class="cards" id="homeProg"&gt;&lt;/div&gt;
+ &lt;h2&gt;To review next run&lt;/h2&gt;
+ &lt;div class="cards" id="homeReview"&gt;&lt;/div&gt;
+&lt;/section&gt;
 
-This mirrors the same default-to-draft rule used across every module: anything that touches money, sends a message, or takes an irreversible outward action defaults OFF/draft until the customer says yes.
+&lt;section id="apply"&gt;
+ &lt;h2&gt;Your move · apply these &lt;span class="mut"&gt;freshest first&lt;/span&gt;&lt;/h2&gt;
+ &lt;div class="mut" style="margin-bottom:10px"&gt;Open the job, upload the tailored CV, then tap “I applied” — it moves to Tracker › Applied with its CV and first-call prep. Scores are Claude's ATS-style estimates.&lt;/div&gt;
+ &lt;div class="tabs" id="famTabs"&gt;&lt;/div&gt;
+ &lt;div class="cards" id="applyList"&gt;&lt;/div&gt;
+&lt;/section&gt;
 
-5. The scheduled tasks
-# | Job | Default schedule | What it does
-1 | Daily search &amp; draft run | Weekday mornings, candidate's local time | Searches for roles matching the target profile, checks for duplicates against everything already seen, drafts a tailored application/message per new match using the candidate's resume and target profile, and writes it to the dashboard as pending. Never sends anything itself.
-2 | Footprint sync | Weekly, or whenever the candidate's resume/profile changes | Keeps the candidate's public-facing materials (resume file, portfolio, any linked profile) in sync with their latest approved version, so outbound applications always reference the current one.
+&lt;section id="auto"&gt;
+ &lt;h2&gt;Auto-applied by Claude&lt;/h2&gt;
+ &lt;div class="mut" style="margin-bottom:10px"&gt;Company-site applications Claude submitted for you, with time, reference number and CV sent. To start a batch, open Claude chat and say “apply”.&lt;/div&gt;
+ &lt;div class="cards" id="autoList"&gt;&lt;/div&gt;
+&lt;/section&gt;
 
-Defaults above — the customer can shift days/times to their own rhythm during setup.
+&lt;section id="track"&gt;
+ &lt;h2&gt;Applications tracker&lt;/h2&gt;
+ &lt;div class="tabs" id="trackTabs"&gt;&lt;button data-t="inprogress" class="on"&gt;In progress&lt;/button&gt;&lt;button data-t="pending"&gt;Pending&lt;/button&gt;&lt;button data-t="applied"&gt;Applied&lt;/button&gt;&lt;button data-t="rejected"&gt;Rejected&lt;/button&gt;&lt;/div&gt;
+ &lt;div class="mut" id="trackNote" style="margin-bottom:10px"&gt;&lt;/div&gt;
+ &lt;div class="cards" id="trackList"&gt;&lt;/div&gt;
+&lt;/section&gt;
 
-6. The scrub mechanism (build this in, don't skip it)
-Before anything in this system goes near a real candidate, every template file (resume template, outreach message templates, any sample data) needs a pass through a scrub step that strips out placeholder-breaking specifics and replaces them with the candidate's real details at setup time — never the other way around. Treat template files and the real filled-in versions as two different things that never get mixed up: the template stays generic forever; a working copy gets the candidate's real name/email/phone/resume content only after they provide it directly to their own AI.
+&lt;section id="out"&gt;
+ &lt;h2&gt;LinkedIn outreach&lt;/h2&gt;
+ &lt;div class="tabs" id="outTabs"&gt;&lt;button data-t="pending" class="on"&gt;To approve&lt;/button&gt;&lt;button data-t="approved"&gt;Approved · to send&lt;/button&gt;&lt;button data-t="sent"&gt;Sent&lt;/button&gt;&lt;button data-t="rejected"&gt;Not approved&lt;/button&gt;&lt;/div&gt;
+ &lt;div class="mut" id="outPlan" style="margin-bottom:10px"&gt;Plan: 50 referral requests + 10 hiring-manager notes a day, never repeated. Approve → copy message → open profile → paste &amp; send → tap Sent.&lt;/div&gt;
+ &lt;div class="cards" id="outList"&gt;&lt;/div&gt;
+&lt;/section&gt;
 
-7. What is explicitly NOT built
-- Full auto-apply with no review — by design, this never exists. Every send requires a human approval click.
-- Resume writing from scratch — the candidate brings their own resume; the system tailors/customizes per application, it doesn't invent work history.
-- Interview scheduling or prep — out of scope; this covers the search-to-application pipeline only.
-- Any payment or credential entry — none of this touches money or logs into anything with a password; it acts through the candidate's own already-authorized connectors (Gmail, Telegram, GitHub, or equivalents).
+&lt;section id="mail"&gt;
+ &lt;h2&gt;Recruiter emails&lt;/h2&gt;
+ &lt;div class="tabs" id="mailTabs"&gt;&lt;button data-t="draft" class="on"&gt;To approve&lt;/button&gt;&lt;button data-t="sent"&gt;Sent&lt;/button&gt;&lt;button data-t="replied"&gt;Replied&lt;/button&gt;&lt;button data-t="followup"&gt;Follow-up due&lt;/button&gt;&lt;/div&gt;
+ &lt;div class="mut" style="margin-bottom:10px"&gt;Sent from {{JOB_EMAIL}} only after you approve. 10 a day, one follow-up after 6–7 working days.&lt;/div&gt;
+ &lt;div class="cards" id="mailList"&gt;&lt;/div&gt;
+&lt;/section&gt;
 
-8. Where everything lives
-- Dashboard: a Claude artifact, created fresh per customer during setup.
-- Scheduled tasks: live in the candidate's own Claude account scheduler.
-- Connectors: the candidate's own authorized Gmail/Telegram/GitHub (or equivalent) connections — every send goes through these, never through anything belonging to the seller.
-- Resume/template files: provided fresh by the candidate at setup; never reused from any other customer's data.
+&lt;section id="prof"&gt;
+ &lt;h2&gt;My job profiles &lt;span class="mut" id="pfUpd"&gt;&lt;/span&gt;&lt;/h2&gt;
+ &lt;div class="mut" style="margin-bottom:10px"&gt;Every site where recruiters search for you. Keep each profile fresh — tap "Updated today" after you edit, and the app tells you when each one is due again. Profile text comes from your locked master CV.&lt;/div&gt;
+ &lt;div class="grid" id="pfStats" style="margin-bottom:12px"&gt;&lt;/div&gt;
+ &lt;div class="cards" id="pfList"&gt;&lt;/div&gt;
+&lt;/section&gt;
 
-9. Quick glossary
-- Artifact — a webpage Claude builds, hosts, and gives a shareable link to. The dashboard is one.
-- Scheduled task — a saved prompt that fires automatically on a timer, running as its own fresh Claude session each time.
-- Connector — the authorized bridge letting a Claude session act on an outside service (Gmail to send an email, Telegram to notify, GitHub to sync a portfolio).
-- Pending / approved / sent — the three states every drafted action moves through; nothing skips "pending" without the candidate's own approval.
+&lt;section id="switch"&gt;
+ &lt;h2&gt;Career change &lt;span class="mut" id="swUpd"&gt;&lt;/span&gt;&lt;/h2&gt;
+ &lt;div class="mut" style="margin-bottom:10px"&gt;From your current role, the roles you can move into — why you fit, what to learn, what proof to build, and the courses (fee, time, reviews). Pick a role to switch to by choice after upskilling.&lt;/div&gt;
+ &lt;div class="card" style="margin-bottom:12px"&gt;&lt;b&gt;Your current role:&lt;/b&gt; &lt;span id="swFrom"&gt;&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="tabs" id="swTabs"&gt;&lt;button data-t="all" class="on"&gt;All roles&lt;/button&gt;&lt;button data-t="Close move"&gt;Close moves&lt;/button&gt;&lt;button data-t="Medium move"&gt;Medium moves&lt;/button&gt;&lt;button data-t="Bigger jump"&gt;Bigger jumps&lt;/button&gt;&lt;/div&gt;
+ &lt;div class="cards" id="swList"&gt;&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id="earn"&gt;
+ &lt;h2&gt;Earn while you search &lt;span class="mut" id="erUpd"&gt;&lt;/span&gt;&lt;/h2&gt;
+ &lt;div class="mut" style="margin-bottom:10px"&gt;Legit side-income platforms with a real payout record. Each card shows pay, payout method, fees, reviews and a step-by-step picture guide. Pay is what the platform advertises, not a promise.&lt;/div&gt;
+ &lt;div class="rules" id="erRules"&gt;&lt;/div&gt;
+ &lt;div class="tabs" id="erTabs"&gt;&lt;button data-t="all" class="on"&gt;All&lt;/button&gt;&lt;button data-t="fit"&gt;Best for me&lt;/button&gt;&lt;button data-t="ai"&gt;AI training&lt;/button&gt;&lt;button data-t="research"&gt;Paid research&lt;/button&gt;&lt;button data-t="testing"&gt;App testing&lt;/button&gt;&lt;button data-t="freelance"&gt;Freelance&lt;/button&gt;&lt;button data-t="tutor"&gt;Tutoring&lt;/button&gt;&lt;button data-t="language"&gt;Translate / transcribe&lt;/button&gt;&lt;button data-t="micro"&gt;Micro tasks&lt;/button&gt;&lt;button data-t="remote"&gt;Remote jobs&lt;/button&gt;&lt;/div&gt;
+ &lt;div class="cards" id="erList"&gt;&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id="oppty"&gt;
+ &lt;h2&gt;Open Source Projects &lt;span class="mut" id="opUpd"&gt;&lt;/span&gt;&lt;/h2&gt;
+ &lt;div class="mut" style="margin-bottom:10px"&gt;AI community and partner programs you apply to as an individual: not job postings. Each card shows who it is for, the time it takes and where it runs. Check the official page before applying.&lt;/div&gt;
+ &lt;div class="tabs" id="opTabs"&gt;&lt;button data-t="all" class="on"&gt;All&lt;/button&gt;&lt;button data-t="ai"&gt;AI programs&lt;/button&gt;&lt;button data-t="community"&gt;Community &amp;amp; grants&lt;/button&gt;&lt;/div&gt;
+ &lt;div class="cards" id="opList"&gt;&lt;/div&gt;
+&lt;/section&gt;
+&lt;section id="chk"&gt;
+ &lt;h2&gt;Checklist&lt;/h2&gt;
+ &lt;div id="chkBody"&gt;&lt;div class="card mut"&gt;Loading checklist…&lt;/div&gt;&lt;/div&gt;
+&lt;/section&gt;
+&lt;section id="learn"&gt;
+ &lt;h2&gt;Upskill · courses for your career &lt;span class="mut" id="upUpd"&gt;&lt;/span&gt;&lt;/h2&gt;
+ &lt;div class="mut" style="margin-bottom:10px"&gt;Current-market programs for L&amp;amp;D roles, whether you're in a job or between jobs. Fees, timelines and star ratings are from official pages and public review sites (Coursera, Trustpilot, FindCourses); check the link before paying. Many employers reimburse these, so ask in the offer discussion.&lt;/div&gt;
+ &lt;div class="tabs" id="upTabs"&gt;&lt;button data-t="budget"&gt;Low cost / free&lt;/button&gt;&lt;button data-t="role" class="on"&gt;L&amp;amp;D role&lt;/button&gt;&lt;button data-t="ai"&gt;AI learning&lt;/button&gt;&lt;button data-t="human"&gt;Human skills&lt;/button&gt;&lt;button data-t="plan"&gt;My plan&lt;/button&gt;&lt;/div&gt;
+ &lt;div class="mut" id="upNote" style="margin-bottom:10px"&gt;&lt;/div&gt;
+ &lt;div class="cards" id="upList"&gt;&lt;/div&gt;
+&lt;/section&gt;
+&lt;section id="look"&gt;
+ &lt;h2&gt;Choose how your dashboard looks&lt;/h2&gt;
+ &lt;div class="mut" style="margin-bottom:10px"&gt;Pick a ready look, or describe your own and Claude designs it. Your choice is saved on this device and in your dashboard.&lt;/div&gt;
+ &lt;div class="look" id="lookList"&gt;&lt;/div&gt;
+ &lt;h2&gt;Screen layout&lt;/h2&gt;
+ &lt;div class="tabs" id="layTabs" role="group" aria-label="Screen layout"&gt;&lt;button data-lay="auto"&gt;Auto (fits your screen)&lt;/button&gt;&lt;button data-lay="phone"&gt;Phone style&lt;/button&gt;&lt;button data-lay="wide"&gt;Wide web&lt;/button&gt;&lt;/div&gt;
+ &lt;div class="mut"&gt;Every look works on phone and laptop. Auto picks the best layout for your screen; Phone style keeps one column even on a laptop; Wide web uses the full width of big screens.&lt;/div&gt;
+ &lt;h2&gt;Make your idea come true&lt;/h2&gt;
+ &lt;div class="card idea"&gt;
+  &lt;div class="mut"&gt;Describe the look you want, or upload a picture of a design you like. Claude turns it into a new look for this dashboard: same tabs and buttons, your colours and style.&lt;/div&gt;
+  &lt;label for="ideaTxt"&gt;Describe the look&lt;/label&gt;
+  &lt;textarea id="ideaTxt" rows="4" placeholder="e.g. Warm and calm like a café notebook: cream background, dark green buttons, big friendly numbers"&gt;&lt;/textarea&gt;
+  &lt;label for="ideaImg"&gt;Upload an image or design (optional, PNG or JPG)&lt;/label&gt;
+  &lt;input id="ideaImg" type="file" accept="image/png,image/jpeg,image/webp"&gt;
+  &lt;div class="row"&gt;&lt;button class="btn p" id="ideaGo"&gt;Generate my look&lt;/button&gt;&lt;button class="btn ok" id="ideaKeep" hidden&gt;Keep this look&lt;/button&gt;&lt;button class="btn" id="ideaUndo" hidden&gt;Undo&lt;/button&gt;&lt;span class="mut" id="ideaMsg" role="status"&gt;&lt;/span&gt;&lt;/div&gt;
+ &lt;/div&gt;
+&lt;/section&gt;
+&lt;/main&gt;
+&lt;nav&gt;&lt;div class="in"&gt;
+ &lt;button data-go="home" class="on"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"&gt;&lt;path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/&gt;&lt;/svg&gt;Home&lt;/button&gt;
+ &lt;button data-go="apply"&gt;&lt;span class="badge" id="bApply" hidden&gt;&lt;/span&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"&gt;&lt;path d="M14 3h7v7M10 14 21 3M19 14v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/&gt;&lt;/svg&gt;Your move&lt;/button&gt;
+ &lt;button data-go="auto"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"&gt;&lt;path d="M13 2 4 14h7l-1 8 9-12h-7z"/&gt;&lt;/svg&gt;Auto-applied&lt;/button&gt;
+ &lt;button data-go="track"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"&gt;&lt;circle cx="12" cy="12" r="9"/&gt;&lt;path d="M12 7v5l3 2"/&gt;&lt;/svg&gt;Tracker&lt;/button&gt;
+ &lt;button data-go="out"&gt;&lt;span class="badge" id="bOut" hidden&gt;&lt;/span&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"&gt;&lt;circle cx="9" cy="8" r="3.5"/&gt;&lt;path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/&gt;&lt;/svg&gt;Outreach&lt;/button&gt;
+ &lt;button data-go="mail"&gt;&lt;span class="badge" id="bMail" hidden&gt;&lt;/span&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"&gt;&lt;rect x="3" y="5" width="18" height="14" rx="2"/&gt;&lt;path d="m3 7 9 6 9-6"/&gt;&lt;/svg&gt;Emails&lt;/button&gt;
+&lt;button data-go="prof"&gt;&lt;span class="badge" id="bProf" hidden&gt;&lt;/span&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"&gt;&lt;rect x="3" y="4" width="18" height="16" rx="2"/&gt;&lt;circle cx="9" cy="10" r="2.5"/&gt;&lt;path d="M5.5 16.5c.8-1.8 2-2.5 3.5-2.5s2.7.7 3.5 2.5M14 9h4M14 13h4"/&gt;&lt;/svg&gt;Profiles&lt;/button&gt;
+&lt;button data-go="switch"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"&gt;&lt;path d="M4 7h13l-3-3M20 17H7l3 3"/&gt;&lt;/svg&gt;Switch&lt;/button&gt;
+&lt;button data-go="earn"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"&gt;&lt;circle cx="12" cy="12" r="9"/&gt;&lt;path d="M15 8.5c-.6-.9-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.3 0-2.5-.6-3-1.5M12 5.5V7m0 10v1.5"/&gt;&lt;/svg&gt;Earn&lt;/button&gt;
+&lt;button data-go="oppty"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"&gt;&lt;circle cx="12" cy="12" r="9"/&gt;&lt;path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/&gt;&lt;/svg&gt;Open Source&lt;/button&gt;
+&lt;button data-go="learn"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"&gt;&lt;path d="M2 9l10-5 10 5-10 5z"/&gt;&lt;path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/&gt;&lt;/svg&gt;Upskill&lt;/button&gt;
+&lt;button data-go="chk"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"&gt;&lt;rect x="4" y="3" width="16" height="18" rx="2"/&gt;&lt;path d="m8 9 2 2 4-4M8 16h8"/&gt;&lt;/svg&gt;Checklist&lt;/button&gt;
+&lt;/div&gt;&lt;/nav&gt;
+
+&lt;script&gt;
+const $=s=&gt;document.querySelector(s),$$=s=&gt;[...document.querySelectorAll(s)];
+const esc=s=&gt;String(s??'').replace(/[&amp;&lt;&gt;"']/g,c=&gt;({'&amp;':'&amp;amp;','&lt;':'&amp;lt;','&gt;':'&amp;gt;','"':'&amp;quot;',"'":'&amp;#39;'}[c]));
+let JOBS=[],OUT=[],MAIL=[],META={},db=null;
+const view={op:'all',fam:'all',track:'inprogress',out:'pending',mail:'draft',up:'role',er:'all',sw:'all'};let OP={},UP={},ER={},UPB={},SW={},PF={},PFS={};
+
+function go(id){$$('section').forEach(s=&gt;s.classList.toggle('on',s.id===id));$$('nav button').forEach(b=&gt;b.classList.toggle('on',b.dataset.go===id));scrollTo(0,0);try{history.replaceState(null,'','#'+id)}catch(e){}}
+document.addEventListener('click',e=&gt;{const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go)}});
+function tabs(box,key){$(box).addEventListener('click',e=&gt;{const b=e.target.closest('button');if(!b)return;view[key]=b.dataset.t;$$(box+' button').forEach(x=&gt;x.classList.toggle('on',x===b));render()})}
+tabs('#opTabs','op');tabs('#trackTabs','track');tabs('#upTabs','up');tabs('#erTabs','er');tabs('#swTabs','sw');tabs('#outTabs','out');tabs('#mailTabs','mail');
+
+const fresh=f=&gt;`&lt;span class="pill ${/^(New|Recent)/.test(f||'')?'g':'a'}"&gt;${esc(f||'')}&lt;/span&gt;`;
+const tier=t=&gt;t?`&lt;span class="pill ${t==='Main'?'b':'a'}"&gt;${esc(t)}&lt;/span&gt;`:'';
+const empty=t=&gt;`&lt;div class="empty"&gt;${esc(t)}&lt;/div&gt;`;
+const byOrder=(a,b)=&gt;(a.order??99)-(b.order??99);
+
+const COMMON={notice:"{{NOTICE_LINE}}",leaving:"{{WHY_LEAVING_LINE}}",salary:"{{SALARY_LINE}}"};
+const SAL={steps:["Let them name the band first: \"What's the budgeted range for this role?\"","If pushed, give the range with a reason: \"{{TARGET_CTC}}, based on {{YEARS_TOTAL}} years' experience, {{YEARS_DOMAIN}} in {{FIELD}}.\"","Talk total CTC, then split: push for more fixed, less variable.","You join immediately: ask for a joining bonus instead of a lower fixed if the band is tight.","Never accept on the call: \"Thank you, can you share the full breakdown in writing? I'll come back within 24 hours.\"","If the offer is under the target, ask for a 6-month review in writing or a joining bonus. Below {{FLOOR_CTC}} is a walk-away."],avoid:["Don't say a single number first.","Don't apologise for the current CTC; the move is a step up in scope.","Don't share other offers unless they're real."]};
+function callPrep(c){const li=a=&gt;(a||[]).map(x=&gt;`&lt;li&gt;${esc(x)}&lt;/li&gt;`).join('');
+ return `&lt;h4&gt;Open with (30 sec)&lt;/h4&gt;&lt;p&gt;${esc(c.pitch)}&lt;/p&gt;
+ &lt;h4&gt;Why this role&lt;/h4&gt;&lt;p&gt;${esc(c.why)}&lt;/p&gt;
+ &lt;h4&gt;3 proof points to mention&lt;/h4&gt;&lt;ul&gt;${li(c.proof)}&lt;/ul&gt;
+ ${c.gap?`&lt;h4&gt;If they ask about a gap&lt;/h4&gt;&lt;p&gt;${esc(c.gap)}&lt;/p&gt;`:''}
+ &lt;h4&gt;Notice period&lt;/h4&gt;&lt;p&gt;${esc(COMMON.notice)}&lt;/p&gt;
+ &lt;h4&gt;Why are you leaving?&lt;/h4&gt;&lt;p&gt;${esc(COMMON.leaving)}&lt;/p&gt;
+ &lt;h4&gt;Salary (short)&lt;/h4&gt;&lt;p&gt;${esc(COMMON.salary)}&lt;/p&gt;
+ &lt;h4&gt;Ask them&lt;/h4&gt;&lt;ul&gt;${li(c.ask)}&lt;/ul&gt;`}
+function qa(list){return (list||[]).map(x=&gt;`&lt;li&gt;&lt;b&gt;${esc(x.q)}&lt;/b&gt;${x.a?`&lt;br&gt;&lt;span class="mut"&gt;${esc(x.a)}&lt;/span&gt;`:''}&lt;/li&gt;`).join('')}
+function interviewPrep(j){const c=j.script,I=j.interview||{},li=a=&gt;(a||[]).map(x=&gt;`&lt;li&gt;${esc(x)}&lt;/li&gt;`).join('');
+ const auto=!j.interview;
+ const c2=I.call2||{who:'Hiring manager · functional depth',qs:[{q:`Walk me through how you'd set up L&amp;D for this ${j.role} scope in the first 90 days.`,a:'30 days: listen, TNA from data. 60: quick wins + calendar. 90: metrics dashboard and first results.'},...(c.proof||[]).map(p=&gt;({q:'Tell me about a time… (STAR)',a:p})),...(j.gaps?[{q:'Probe on your gap',a:c.gap||j.gaps}]:[])]};
+ const c3=I.call3||{who:'Leadership / final round',qs:[{q:'Why should we pick you over others?',a:c.why},{q:'How do you prove L&amp;D impact to the business?',a:'Kirkpatrick levels 1–4: tie each program to one business metric (time-to-competency, quality, conversion).'},{q:'Tell me about a conflict with a stakeholder.',a:'Pick a real one: what they wanted, the data you brought, the outcome.'},{q:'Where do you see yourself in 3 years?',a:'Owning a bigger L&amp;D canvas here: scaling what works across teams.'}]};
+ const sal=I.salary||{};
+ return `&lt;details class="prep"&gt;&lt;summary&gt;🎯 Interview prep ›&lt;/summary&gt;${auto?'&lt;div class="mut"&gt;Drafted from this JD. A fully tailored pack is written when the job moves to In progress.&lt;/div&gt;':''}
+ &lt;details class="more"&gt;&lt;summary&gt;&lt;span&gt;1 · First call (HR screen)&lt;/span&gt;&lt;/summary&gt;&lt;div class="lst" style="display:block"&gt;${callPrep(c)}&lt;/div&gt;&lt;/details&gt;
+ &lt;details class="more"&gt;&lt;summary&gt;&lt;span&gt;2 · Second call&lt;/span&gt;&lt;span class="mut"&gt;${esc(c2.who||'')}&lt;/span&gt;&lt;/summary&gt;&lt;div class="lst" style="display:block"&gt;${c2.focus?`&lt;p&gt;${esc(c2.focus)}&lt;/p&gt;`:''}&lt;ul&gt;${qa(c2.qs)}&lt;/ul&gt;&lt;/div&gt;&lt;/details&gt;
+ &lt;details class="more"&gt;&lt;summary&gt;&lt;span&gt;3 · Third call&lt;/span&gt;&lt;span class="mut"&gt;${esc(c3.who||'')}&lt;/span&gt;&lt;/summary&gt;&lt;div class="lst" style="display:block"&gt;${c3.focus?`&lt;p&gt;${esc(c3.focus)}&lt;/p&gt;`:''}&lt;ul&gt;${qa(c3.qs)}&lt;/ul&gt;&lt;/div&gt;&lt;/details&gt;
+ &lt;details class="more"&gt;&lt;summary&gt;&lt;span&gt;4 · Salary discussion&lt;/span&gt;&lt;/summary&gt;&lt;div class="lst" style="display:block"&gt;${sal.note?`&lt;h4&gt;For this job&lt;/h4&gt;&lt;p&gt;${esc(sal.note)}&lt;/p&gt;`:''}&lt;h4&gt;Technique&lt;/h4&gt;&lt;ol&gt;${li(SAL.steps)}&lt;/ol&gt;&lt;h4&gt;Avoid&lt;/h4&gt;&lt;ul&gt;${li(SAL.avoid)}&lt;/ul&gt;&lt;/div&gt;&lt;/details&gt;&lt;/details&gt;`}
+function coverText(j){
+ if(j.cover) return j.cover;
+ const c=j.script; if(!c) return '';
+ const co=j.company.replace(/\(.*?\)/g,'').trim();
+ return `Dear Hiring Team,\n\nI'm excited to apply for the ${j.role} role at ${co}. ${c.pitch}\n\n${c.why}\n\nWhat I would bring:\n- ${(c.proof||[]).join('\n- ')}\n\n{{AVAILABILITY_SENTENCE}} I would welcome a short conversation about how I can contribute.\n\nRegards,\n{{FULL_NAME}}`}
+function coverBox(j){const t=coverText(j);if(!t)return '';
+ return `&lt;details class="more"&gt;&lt;summary&gt;&lt;span&gt;✉ Message to hiring team&lt;/span&gt;&lt;span class="mut"&gt;tailored · tap to view&lt;/span&gt;&lt;/summary&gt;&lt;div class="lst" style="display:block"&gt;&lt;div class="msg"&gt;${esc(t)}&lt;/div&gt;&lt;div class="row"&gt;&lt;button class="btn p" data-cover="${j.id}"&gt;Copy message&lt;/button&gt;&lt;span class="mut"&gt;Paste into "Message to the hiring team" / cover letter box&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/details&gt;`}
+function moreLinks(j){
+ const q=(j.company+' '+j.role).replace(/\(.*?\)/g,' ').replace(/[–—·|,]/g,' ').replace(/\s+/g,' ').trim();
+ const co=j.company.replace(/\(.*?\)/g,'').trim(), role=j.role.replace(/\(.*?\)/g,'').replace(/[–—·|,]/g,' ').replace(/\s+/g,' ').trim();
+ const e=encodeURIComponent, slug=x=&gt;x.toLowerCase().replace(/&amp;/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ const g=site=&gt;`https://www.google.com/search?q=${e('site:'+site+' '+q)}`;
+ const companyL=[['Company careers (Google)',`https://www.google.com/search?q=${e(co+' careers '+role)}`],['Google Jobs',`https://www.google.com/search?q=${e(q+' jobs')}&amp;ibp=htl;jobs`],['HiringCafe (company sites)',g('hiring.cafe')]];
+ const boards=[['LinkedIn',`https://www.linkedin.com/jobs/search/?keywords=${e('"'+co+'" '+role)}&amp;location=India`],['Naukri',`https://www.naukri.com/${slug(q)}-jobs`],['Indeed',`https://in.indeed.com/jobs?q=${e(q)}&amp;l=India`],['Glassdoor',`https://www.glassdoor.co.in/Job/jobs.htm?sc.keyword=${e(q)}`],['foundit',`https://www.foundit.in/srp/results?query=${e(q)}`],['Shine',`https://www.shine.com/job-search/${slug(q)}-jobs`],['iimjobs',g('iimjobs.com')],['Instahyre',g('instahyre.com')],['hirist',g('hirist.tech')],['Cutshort',g('cutshort.io')],['Wellfound (startups)',g('wellfound.com')],['YC startups',g('workatastartup.com')],['Himalayas (remote)',`https://himalayas.app/jobs?q=${e(j.role)}`],['We Work Remotely',g('weworkremotely.com')],['apna',g('apna.co')],['TimesJobs',g('timesjobs.com')]];
+ const a=(l,u)=&gt;`&lt;a class="btn" href="${esc(u)}" target="_blank" rel="noopener"&gt;${esc(l)} ↗&lt;/a&gt;`;
+ return `&lt;details class="more"&gt;&lt;summary&gt;&lt;span&gt;Apply on more sites ▾&lt;/span&gt;&lt;span class="mut"&gt;${companyL.length+boards.length} places&lt;/span&gt;&lt;/summary&gt;&lt;div class="lst"&gt;&lt;h5&gt;1 · Company first&lt;/h5&gt;${companyL.map(x=&gt;a(x[0],x[1])).join('')}&lt;h5&gt;2 · Job sites (recruiters &amp; hiring managers)&lt;/h5&gt;${boards.map(x=&gt;a(x[0],x[1])).join('')}&lt;/div&gt;&lt;/details&gt;`}
+const ts=j=&gt;j.appliedAt||(typeof j.order==='number'&amp;&amp;j.order&lt;-1e9?-j.order*1000:null);
+const daysAgo=t=&gt;t?Math.floor((Date.now()-t)/864e5):null;
+const fuDue=j=&gt;['applied','auto'].includes(j.status)&amp;&amp;!j.followed&amp;&amp;daysAgo(ts(j))&gt;=7;
+const clean=x=&gt;String(x||'').replace(/\(.*?\)/g,'').trim();
+function msgText(kind,j){const co=clean(j.company),ro=clean(j.role),d=ts(j)?new Date(ts(j)).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'recently';
+ if(kind==='ref')return `Hi [first name], hope you're doing well. I'm applying for the ${ro} role at ${co}. {{REFERRAL_INTRO}} Would you be open to referring me, or pointing me to the right person? Happy to share my CV. Thanks, {{FIRST_NAME}}`;
+ if(kind==='fu')return `Hi [name], I applied for the ${ro} role at ${co} on ${d} and wanted to check on the status of my application. {{FOLLOWUP_INTRO}}. Happy to share anything that helps. Thanks, {{FULL_NAME}}`;
+ return `Run a mock interview with me for the ${ro} role at ${co}. Use my CV facts from the Career Hunter project only. Ask ONE question at a time and wait for my answer. After each answer: score it 1–10, say what was strong and what was missing, and give a better version of my answer. Do 6 questions: 2 HR-screen, 2 hiring-manager (functional), 2 final-round/leadership.${j.gaps?' Probe these gaps: '+clean(j.gaps)+'.':''}${j.note?' Context: '+clean(j.note)+'.':''} End with my top 3 things to fix.`}
+function growBox(j){if(['rejected','closed','review'].includes(j.status))return '';
+ const co=encodeURIComponent(clean(j.company)),net=encodeURIComponent('["F","S"]');
+ let h=`&lt;details class="more"&gt;&lt;summary&gt;&lt;span&gt;🤝 Find a referral&lt;/span&gt;&lt;span class="mut"&gt;you send it yourself&lt;/span&gt;&lt;/summary&gt;&lt;div style="padding:8px 10px"&gt;
+ &lt;div class="row"&gt;&lt;a class="btn" href="https://www.linkedin.com/search/results/people/?keywords=${co}&amp;network=${net}" target="_blank" rel="noopener"&gt;My 1st/2nd connections at ${esc(clean(j.company))} ↗&lt;/a&gt; &lt;a class="btn" href="https://www.linkedin.com/search/results/people/?keywords=${co}%20learning%20development" target="_blank" rel="noopener"&gt;L&amp;amp;D / HR people there ↗&lt;/a&gt;&lt;/div&gt;
+ &lt;div class="msg" style="margin-top:6px"&gt;${esc(msgText('ref',j))}&lt;/div&gt;&lt;div class="row"&gt;&lt;button class="btn p" data-msg="ref" data-id="${j.id}"&gt;Copy message&lt;/button&gt;&lt;span class="mut"&gt;Replace [first name], then send on LinkedIn yourself.&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/details&gt;`;
+ if(['applied','auto'].includes(j.status)&amp;&amp;ts(j)){const n=daysAgo(ts(j));
+  h+=`&lt;details class="more"${fuDue(j)?' open':''}&gt;&lt;summary&gt;&lt;span&gt;${fuDue(j)?'⏰ Follow up now':'⏰ Follow-up'}&lt;/span&gt;&lt;span class="mut"&gt;${j.followed?'done '+esc(j.followed):n&gt;=7?'applied '+n+' days ago':'due in '+(7-n)+' days'}&lt;/span&gt;&lt;/summary&gt;&lt;div style="padding:8px 10px"&gt;&lt;div class="msg"&gt;${esc(msgText('fu',j))}&lt;/div&gt;&lt;div class="row"&gt;&lt;button class="btn p" data-msg="fu" data-id="${j.id}"&gt;Copy message&lt;/button&gt;${j.followed?'':`&lt;button class="btn" data-act="followed" data-id="${j.id}"&gt;Mark followed up ✓&lt;/button&gt;`}&lt;/div&gt;&lt;/div&gt;&lt;/details&gt;`}
+ if(['inprogress','applied','auto','pending'].includes(j.status))h+=`&lt;div class="row" style="margin-top:6px"&gt;&lt;button class="btn p" data-mock="${j.id}"&gt;🎤 Practice mock interview&lt;/button&gt;&lt;span class="mut"&gt;Opens a new Claude chat with this job's mock interview (prompt also copied). For best results paste it in a chat inside your Career Hunter project, so Claude has your CV.&lt;/span&gt;&lt;/div&gt;`;
+ return h}
+function scorecard(){const wk=Date.now()-7*864e5,ap=JOBS.filter(j=&gt;['applied','auto','inprogress','rejected'].includes(j.status));
+ const a7=ap.filter(j=&gt;ts(j)&amp;&amp;ts(j)&gt;=wk).length,prog=JOBS.filter(j=&gt;j.status==='inprogress').length,rej=JOBS.filter(j=&gt;j.status==='rejected').length,rep=MAIL.filter(m=&gt;m.status==='replied').length,sent=MAIL.filter(m=&gt;['sent','replied','followup'].includes(m.status)).length,due=JOBS.filter(fuDue).length;
+ const rate=ap.length?Math.round(100*prog/ap.length):0;
+ return `&lt;div class="grid"&gt;&lt;div class="stat"&gt;&lt;span class="mut"&gt;Applied this week&lt;/span&gt;&lt;b&gt;${a7}&lt;/b&gt;&lt;/div&gt;&lt;div class="stat"&gt;&lt;span class="mut"&gt;Interview rate&lt;/span&gt;&lt;b&gt;${rate}%&lt;/b&gt;&lt;span class="mut" style="font-size:12px"&gt;${prog} of ${ap.length} moved forward&lt;/span&gt;&lt;/div&gt;&lt;div class="stat"&gt;&lt;span class="mut"&gt;Recruiter email replies&lt;/span&gt;&lt;b&gt;${rep}&lt;/b&gt;&lt;span class="mut" style="font-size:12px"&gt;of ${sent} sent&lt;/span&gt;&lt;/div&gt;&lt;div class="stat link" data-go="track"&gt;&lt;span class="mut"&gt;Follow-ups due ›&lt;/span&gt;&lt;b&gt;${due}&lt;/b&gt;&lt;span class="mut" style="font-size:12px"&gt;${rej} rejected so far&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;`}
+function makeCvPdf(M,sum,skills){
+ const W=595,Hh=842,ML=48,MR=48,TW=W-ML-MR;
+ const map={'–':'\x96','—':'\x97','‘':'\x91','’':'\x92','“':'\x93','”':'\x94','•':'\x95','…':'\x85','₹':'Rs.','→':'-&gt;',' ':' '};
+ const enc=s=&gt;String(s).replace(/[–—‘’“”•…₹→ ]/g,ch=&gt;map[ch]).replace(/[^\x00-\xff]/g,'?');
+ const esc=s=&gt;enc(s).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+ const cw=(s,sz,b)=&gt;s.length*sz*(b?0.56:0.5);
+ const wrap=(t,sz,b,w)=&gt;{const out=[];let line='';for(const wd of String(t).split(/\s+/)){const tr=line?line+' '+wd:wd;if(cw(tr,sz,b)&gt;w&amp;&amp;line){out.push(line);line=wd}else line=tr}if(line)out.push(line);return out};
+ const pages=[];let ops=[],y=Hh-50;
+ const np=()=&gt;{pages.push(ops);ops=[];y=Hh-50};
+ const need=h=&gt;{if(y-h&lt;50)np()};
+ const txt=(x,yy,f,sz,s)=&gt;ops.push(`BT /${f} ${sz} Tf ${x.toFixed(1)} ${yy.toFixed(1)} Td (${esc(s)}) Tj ET`);
+ const center=(s,f,sz,b)=&gt;{const ls=wrap(s,sz,b,TW);for(const l of ls){need(sz+4);txt(ML+(TW-cw(l,sz,b))/2,y,f,sz,l);y-=sz+4}};
+ for(let i=0;i&lt;M.length;i++){const e=M[i];let t=e.t;
+  const prev=M[i-1]||{};
+  if(e.k==='p'&amp;&amp;prev.k==='h'&amp;&amp;/summary/i.test(prev.t)&amp;&amp;sum)t=sum;
+  if(e.k==='p'&amp;&amp;prev.k==='h'&amp;&amp;/core skills/i.test(prev.t)&amp;&amp;skills)t=skills;
+  if(e.k==='n'){txt(ML+(TW-cw(t,17,1))/2,y,'F2',17,t);y-=22}
+  else if(e.k==='p'&amp;&amp;e.c){center(t,i===1?'F2':'F1',i===1?10.5:9.5,i===1);y-=1}
+  else if(e.k==='h'){need(40);y-=8;txt(ML,y,'F2',11,t.toUpperCase());y-=4;ops.push(`0.3 G 0.6 w ${ML} ${y.toFixed(1)} m ${W-MR} ${y.toFixed(1)} l S`);y-=13}
+  else if(e.k==='r'){need(30);y-=3;txt(ML,y,'F2',10.5,t);const d=e.d||'';txt(W-MR-cw(d,9.5,0),y,'F1',9.5,d);y-=13}
+  else if(e.k==='i'){txt(ML,y,'F3',9.5,t);y-=13}
+  else if(e.k==='b'){const ls=wrap(t,9.5,0,TW-14);need(ls.length*12.5);txt(ML+3,y,'F1',9.5,'•');ls.forEach(l=&gt;{txt(ML+14,y,'F1',9.5,l);y-=12.5});y-=1.5}
+  else{const ls=wrap(t,9.5,0,TW);need(ls.length*12.5);ls.forEach(l=&gt;{txt(ML,y,'F1',9.5,l);y-=12.5});y-=3}}
+ np();
+ const objs=[];const add=s=&gt;{objs.push(s);return objs.length};
+ add('&lt;&lt; /Type /Catalog /Pages 2 0 R &gt;&gt;');add('PAGES');
+ const f1=add('&lt;&lt; /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding &gt;&gt;'),f2=add('&lt;&lt; /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding &gt;&gt;'),f3=add('&lt;&lt; /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding &gt;&gt;');
+ const kids=[];for(const p of pages){const st=p.join('\n');const cs=add(`&lt;&lt; /Length ${st.length} &gt;&gt;\nstream\n${st}\nendstream`);kids.push(add(`&lt;&lt; /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${Hh}] /Resources &lt;&lt; /Font &lt;&lt; /F1 ${f1} 0 R /F2 ${f2} 0 R /F3 ${f3} 0 R &gt;&gt; &gt;&gt; /Contents ${cs} 0 R &gt;&gt;`))}
+ objs[1]=`&lt;&lt; /Type /Pages /Kids [${kids.map(k=&gt;k+' 0 R').join(' ')}] /Count ${kids.length} &gt;&gt;`;
+ let out='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const off=[];objs.forEach((o,i)=&gt;{off.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+ const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=&gt;String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n&lt;&lt; /Size ${objs.length+1} /Root 1 0 R &gt;&gt;\nstartxref\n${xr}\n%%EOF`;
+ const u=new Uint8Array(out.length);for(let i=0;i&lt;out.length;i++)u[i]=out.charCodeAt(i)&amp;255;return u}
+let CVM=null;
+function jobCard(j,mode){
+ const sc=j.orig?`&lt;div class="sc"&gt;&lt;span&gt;Your CV &lt;b&gt;${j.orig}%&lt;/b&gt;&lt;/span&gt;&lt;span&gt;Tailored &lt;b class="hi"&gt;${j.tailored}%&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;`:'';
+ const cv=j.cvFile?`&lt;button class="btn" data-cv="${esc(j.cvFile)}"&gt;⬇ CV&lt;/button&gt;`:j.cvSummary?`&lt;button class="btn" data-cvgen="${j.id}"&gt;⬇ CV&lt;/button&gt;`:'';
+ let acts='';
+ if(mode==='apply')acts=`${j.link?`&lt;a class="btn p" href="${esc(j.link)}" target="_blank" rel="noopener"&gt;Apply ↗&lt;/a&gt;`:''} ${(j.alt||[]).map(a=&gt;`&lt;a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener"&gt;${esc(a.label)} ↗&lt;/a&gt;`).join(' ')} ${cv} &lt;button class="btn" data-act="applied" data-id="${j.id}"&gt;I applied ✓&lt;/button&gt; &lt;button class="btn no" data-act="closed" data-id="${j.id}"&gt;Not available ✕&lt;/button&gt;`;
+ else if(mode==='mini')acts=`&lt;a class="btn" data-go="apply"&gt;Apply ›&lt;/a&gt;`;
+ else acts=`${j.link?`&lt;a class="btn" href="${esc(j.link)}" target="_blank" rel="noopener"&gt;Open ↗&lt;/a&gt;`:''} ${cv}`;
+ return `&lt;div class="card"&gt;&lt;div class="t"&gt;${esc(j.company)}&lt;/div&gt;&lt;div class="s"&gt;${esc(j.role)}&lt;/div&gt;
+ &lt;div class="row"&gt;${j.family?`&lt;span class="pill b"&gt;${esc(j.family)}&lt;/span&gt;`:''}${j._pill||''}${j.fresh&amp;&amp;!j._pill?fresh(j.fresh):''}${tier(j.tier)}${j.location?`&lt;span class="mut"&gt;${esc(j.location)}&lt;/span&gt;`:''}&lt;/div&gt;${sc}
+ ${j.gaps&amp;&amp;mode!=='mini'?`&lt;div class="mut" style="margin-top:6px"&gt;Gaps: ${esc(j.gaps)}&lt;/div&gt;`:''}
+ ${j.note?`&lt;div class="mut" style="margin-top:6px"&gt;${esc(j.note)}&lt;/div&gt;`:''}
+ ${j.reason?`&lt;div style="margin-top:6px"&gt;&lt;span class="pill r"&gt;${esc(j.stage||'Rejected')}&lt;/span&gt; &lt;b&gt;Why:&lt;/b&gt; ${esc(j.reason)}&lt;/div&gt;`:''}
+ ${j.lesson?`&lt;div class="mut" style="margin-top:4px"&gt;&lt;b&gt;Next time:&lt;/b&gt; ${esc(j.lesson)}&lt;/div&gt;`:''}
+ ${j.ref?`&lt;div class="mut" style="margin-top:6px"&gt;Ref: ${esc(j.ref)}${j.when?' · '+esc(j.when):''}&lt;/div&gt;`:''}
+ &lt;div class="row"&gt;${acts}&lt;/div&gt;${mode==='apply'||mode==='view'&amp;&amp;j.status==='pending'?coverBox(j)+moreLinks(j):''}${mode!=='mini'?growBox(j):''}${j.script&amp;&amp;mode!=='mini'?interviewPrep(j):''}&lt;/div&gt;`}
+
+const PFL={liHead:'LinkedIn headline',nkHead:'Naukri headline',summary:'Summary / About',skills:'Key skills',roles:'Desired roles'};
+function pfDue(p){const t=PFS[p.id];return !t||Math.floor((Date.now()-t)/864e5)&gt;=p.every}
+function renderProf(){const it=PF.items||[];$('#pfUpd').textContent=PF.updated?('· checked '+PF.updated):'';
+ const due=it.filter(pfDue).length,b=$('#bProf');b.hidden=!due;b.textContent=due;
+ if(!it.length){$('#pfList').innerHTML='&lt;div class="card mut"&gt;Loading…&lt;/div&gt;';return}
+ $('#pfStats').innerHTML=`&lt;div class="stat"&gt;&lt;span class="mut"&gt;Profiles tracked&lt;/span&gt;&lt;b&gt;${it.length}&lt;/b&gt;&lt;/div&gt;&lt;div class="stat"&gt;&lt;span class="mut"&gt;Due for update&lt;/span&gt;&lt;b&gt;${due}&lt;/b&gt;&lt;/div&gt;&lt;div class="stat"&gt;&lt;span class="mut"&gt;Fresh&lt;/span&gt;&lt;b&gt;${it.length-due}&lt;/b&gt;&lt;/div&gt;`;
+ const ord=[...it].sort((a,c)=&gt;(pfDue(c)-pfDue(a))||(a.every-c.every));
+ $('#pfList').innerHTML=ord.map(p=&gt;{const t=PFS[p.id],d=t?Math.floor((Date.now()-t)/864e5):null,dd=pfDue(p);
+ return `&lt;div class="card up er"&gt;&lt;div class="hd"&gt;&lt;div&gt;&lt;h4&gt;${esc(p.name)}&lt;/h4&gt;&lt;div class="mut"&gt;${esc(p.type)} · ${esc(p.freq)}&lt;/div&gt;&lt;/div&gt;&lt;span class="pill ${dd?'r':'g'}"&gt;${dd?(t?'Update due':'Not updated yet'):'Fresh'}&lt;/span&gt;&lt;/div&gt;
+ &lt;p&gt;${esc(p.use)}&lt;/p&gt;&lt;div class="mut"&gt;Last updated: ${t?(d===0?'today':d+' days ago'):'—'}&lt;/div&gt;
+ &lt;ul style="margin:6px 0 6px 18px;padding:0;font-size:13px"&gt;${p.do.map(x=&gt;'&lt;li&gt;'+esc(x)+'&lt;/li&gt;').join('')}&lt;/ul&gt;
+ ${p.copy.length?`&lt;div class="row"&gt;${p.copy.map(k=&gt;`&lt;button class="btn" data-pfc="${k}"&gt;Copy ${esc(PFL[k])}&lt;/button&gt;`).join(' ')}&lt;/div&gt;`:''}
+ &lt;div class="row" style="margin-top:6px"&gt;&lt;a class="btn p" href="${esc(p.url)}" target="_blank" rel="noopener"&gt;Open ${esc(p.name)} ↗&lt;/a&gt;&lt;button class="btn" data-pfu="${p.id}"&gt;Updated today ✓&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;`}).join('')}
+function renderSwitch(){
+ const r=SW.roles||[],k=view.sw;$('#swFrom').innerHTML=esc(SW.from||'')+(SW.fromSal?` &lt;span class="mut"&gt;· India pay today: ${esc(SW.fromSal.range)} (${esc(SW.fromSal.src)})&lt;/span&gt;&lt;div class="mut" style="margin-top:4px"&gt;${esc(SW.salNote||'')}&lt;/div&gt;`:'');$('#swUpd').textContent=SW.updated?('· checked '+SW.updated):'';
+ if(!r.length){$('#swList').innerHTML='&lt;div class="card mut"&gt;Loading roles…&lt;/div&gt;';return}
+ const list=k==='all'?r:r.filter(x=&gt;x.fit===k);
+ $('#swList').innerHTML=list.map(x=&gt;`&lt;div class="card up er"&gt;&lt;div class="hd"&gt;&lt;h4&gt;${esc(x.name)}&lt;/h4&gt;&lt;span class="pill ${x.fc}"&gt;${esc(x.fit)}&lt;/span&gt;&lt;/div&gt;
+ &lt;p&gt;&lt;b&gt;Why you fit:&lt;/b&gt; ${esc(x.why)}&lt;/p&gt;&lt;p&gt;&lt;b&gt;Gap to close:&lt;/b&gt; ${esc(x.gap)}&lt;/p&gt;${x.sal?`&lt;p&gt;&lt;b&gt;💰 India salary:&lt;/b&gt; ${esc(x.sal.range)} &lt;span class="mut"&gt;(${esc(x.sal.src)})&lt;/span&gt;${x.sal.url?` &lt;a href="${esc(x.sal.url)}" target="_blank" rel="noopener"&gt;source ↗&lt;/a&gt;`:''}&lt;/p&gt;`:''}
+ &lt;div class="steps"&gt;&lt;div class="stp"&gt;&lt;div class="ic"&gt;📚&lt;span class="n"&gt;1&lt;/span&gt;&lt;/div&gt;&lt;b&gt;Learn&lt;/b&gt;&lt;span&gt;Take one course below (start low-cost).&lt;/span&gt;&lt;/div&gt;&lt;div class="stp"&gt;&lt;div class="ic"&gt;🛠️&lt;span class="n"&gt;2&lt;/span&gt;&lt;/div&gt;&lt;b&gt;Build proof&lt;/b&gt;&lt;span&gt;${esc(x.proof)}&lt;/span&gt;&lt;/div&gt;&lt;div class="stp"&gt;&lt;div class="ic"&gt;🎯&lt;span class="n"&gt;3&lt;/span&gt;&lt;/div&gt;&lt;b&gt;Apply&lt;/b&gt;&lt;span&gt;Search: ${esc(x.titles)}&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+ &lt;details class="more"&gt;&lt;summary&gt;&lt;span&gt;🎓 Courses for this switch&lt;/span&gt;&lt;span class="mut"&gt;${x.courses.length}&lt;/span&gt;&lt;/summary&gt;&lt;div style="padding:8px 10px"&gt;
+ ${x.courses.map(c=&gt;`&lt;div style="border-top:1px solid var(--line);padding:8px 0"&gt;&lt;span class="pill ${c.t==='Premium'?'a':c.t==='Free'?'g':'b'}"&gt;${esc(c.t)}&lt;/span&gt; &lt;b&gt;${esc(c.name)}&lt;/b&gt; &lt;span class="mut"&gt;· ${esc(c.by)}&lt;/span&gt;
+ &lt;div class="kv"&gt;&lt;b&gt;Fee&lt;/b&gt;&lt;span&gt;${esc(c.fee)}&lt;/span&gt;&lt;b&gt;Time&lt;/b&gt;&lt;span&gt;${esc(c.time)}&lt;/span&gt;&lt;b&gt;Reviews&lt;/b&gt;&lt;span&gt;${esc(c.rating)}&lt;/span&gt;&lt;/div&gt;&lt;p style="margin:2px 0 6px"&gt;${esc(c.why)}&lt;/p&gt;&lt;a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener"&gt;Course page ↗&lt;/a&gt;&lt;/div&gt;`).join('')}&lt;/div&gt;&lt;/details&gt;&lt;/div&gt;`).join('');
+}
+function renderOppty(){
+ const it=OP.items||[],k=view.op;$('#opUpd').textContent=OP.updated?('· checked '+OP.updated):'';
+ if(!it.length){$('#opList').innerHTML='&lt;div class="card mut"&gt;Loading programs…&lt;/div&gt;';return}
+ const list=k==='all'?it:it.filter(x=&gt;x.cat===k);
+ const row=(l,v)=&gt;v?`&lt;b&gt;${l}&lt;/b&gt;&lt;span&gt;${esc(v)}&lt;/span&gt;`:'';
+ $('#opList').innerHTML=list.map(x=&gt;`&lt;div class="card up er"&gt;&lt;div class="hd"&gt;&lt;div&gt;&lt;h4&gt;${esc(x.name)}&lt;/h4&gt;&lt;div class="mut"&gt;${esc(x.by)}&lt;/div&gt;&lt;/div&gt;&lt;span class="pill ${['g','a','b','r'].includes(x.st)?x.st:'b'}"&gt;${esc(x.status)}&lt;/span&gt;&lt;/div&gt;
+ &lt;p&gt;${esc(x.work)}&lt;/p&gt;
+ &lt;div class="kv"&gt;${row('Who it\'s for',x.who)}${row('Commitment',x.commitment)}${row('Region',x.region)}&lt;/div&gt;
+ ${x.fit?`&lt;p class="mut"&gt;For you: ${esc(x.fit)}&lt;/p&gt;`:''}
+ ${/^https:\/\//.test(x.url||'')?`&lt;div class="row"&gt;&lt;a class="btn p" href="${esc(x.url)}" target="_blank" rel="noopener"&gt;Open ↗&lt;/a&gt;&lt;/div&gt;`:''}&lt;/div&gt;`).join('')||'&lt;div class="card mut"&gt;Nothing in this category yet.&lt;/div&gt;';
+}
+function renderEarn(){
+ const it=ER.items||[],k=view.er;$('#erUpd').textContent=ER.updated?('· checked '+ER.updated):'';
+ $('#erRules').innerHTML=(ER.rules||[]).length?'&lt;b&gt;⚠ Stay safe — 5 rules&lt;/b&gt;&lt;ul&gt;'+ER.rules.map(r=&gt;'&lt;li&gt;'+esc(r)+'&lt;/li&gt;').join('')+'&lt;/ul&gt;':'';
+ if(!it.length){$('#erList').innerHTML='&lt;div class="card mut"&gt;Loading platforms…&lt;/div&gt;';return}
+ const best=['respondent','outlier','usertesting','upwork','preply'];
+ const list=k==='all'?it:k==='fit'?it.filter(x=&gt;best.includes(x.id)).sort((a,b)=&gt;best.indexOf(a.id)-best.indexOf(b.id)):it.filter(x=&gt;x.cat===k);
+ const row=(l,v)=&gt;v?`&lt;b&gt;${l}&lt;/b&gt;&lt;span&gt;${esc(v)}&lt;/span&gt;`:'';
+ $('#erList').innerHTML=list.map(x=&gt;`&lt;div class="card up er"&gt;&lt;div class="hd"&gt;&lt;div&gt;&lt;h4&gt;${esc(x.name)}&lt;/h4&gt;&lt;div class="mut"&gt;${esc(x.by)}&lt;/div&gt;&lt;/div&gt;&lt;span class="pill ${x.st||'b'}"&gt;${esc(x.status)}&lt;/span&gt;&lt;/div&gt;
+ &lt;p&gt;${esc(x.work)}&lt;/p&gt;
+ &lt;div class="kv"&gt;${row('Pay',x.pay)}${row('Payout',x.payout)}${row('Fees',x.fees)}${row('India',x.india)}${row('Reviews',x.rating)}${row('Skills',x.skills)}${row('Hours',x.hours)}&lt;/div&gt;
+ ${x.alerts?`&lt;div class="alert"&gt;⚠ ${esc(x.alerts)}&lt;/div&gt;`:''}
+ ${x.fit?`&lt;p class="mut"&gt;For you: ${esc(x.fit)}&lt;/p&gt;`:''}
+ &lt;details class="more"&gt;&lt;summary&gt;&lt;span&gt;📘 How to earn here — picture guide&lt;/span&gt;&lt;span class="mut"&gt;${(x.steps||[]).length} steps&lt;/span&gt;&lt;/summary&gt;&lt;div style="padding:8px 10px"&gt;
+ &lt;div class="steps"&gt;${(x.steps||[]).map((s,i)=&gt;`&lt;div class="stp"&gt;&lt;div class="ic"&gt;${esc(s[0])}&lt;span class="n"&gt;${i+1}&lt;/span&gt;&lt;/div&gt;&lt;b&gt;${esc(s[1])}&lt;/b&gt;&lt;span&gt;${esc(s[2])}&lt;/span&gt;&lt;/div&gt;`).join('')}&lt;/div&gt;
+ ${x.firstPay?`&lt;div class="tl"&gt;&lt;span&gt;Sign up&lt;/span&gt;&lt;i&gt;&lt;/i&gt;&lt;span&gt;💸 First payout ${esc(x.firstPay)}&lt;/span&gt;&lt;/div&gt;`:''}
+ ${x.tips?`&lt;p&gt;&lt;b&gt;Tip:&lt;/b&gt; ${esc(x.tips)}&lt;/p&gt;`:''}&lt;/div&gt;&lt;/details&gt;
+ &lt;div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"&gt;&lt;a class="btn p" href="${esc(x.url)}" target="_blank" rel="noopener"&gt;Official site ↗&lt;/a&gt;${x.reviewsUrl?`&lt;a class="btn" href="${esc(x.reviewsUrl)}" target="_blank" rel="noopener"&gt;Read reviews ↗&lt;/a&gt;`:''}&lt;/div&gt;&lt;/div&gt;`).join('')||'&lt;div class="card mut"&gt;Nothing in this category yet.&lt;/div&gt;';
+}
+const JDMAP={'CPTD':'Talent development strategy · senior L&amp;D leadership','Kirkpatrick':'Training evaluation · ROI / impact measurement','CIPD':'L&amp;D strategy · digital learning (UK/ME MNCs)','AIHR':'L&amp;D strategy · learning analytics','Learning &amp; Development Certificate Program':'L&amp;D strategy · learning analytics','Instructional Design Certificate':'Instructional design · needs analysis','HR Management &amp; Analytics':'People analytics · data-driven L&amp;D','Advanced HRM':'Leadership development · OD &amp; change','SHRM-CP':'HR generalist (HRBP roles)','Applying AI':'AI in content creation · learning design','Google AI':'AI tools at work','AI Fluency':'AI tools · AI-skills training design','ICF':'Coaching · leadership development','Prosci':'Change management · rollouts','Virtual Training':'Virtual facilitation · hybrid delivery'};
+const jdOf=x=&gt;x.jd||(Object.entries(JDMAP).find(([k])=&gt;x.name.includes(k))||[])[1]||'';
+function renderUp(){
+ const it=(UP.items||[]).concat(UPB.items||[]),k=view.up;$('#upUpd').textContent=UP.updated?('· checked '+UP.updated):'';
+ const notes={role:'Credentials hiring managers look for in L&amp;D Manager / Senior Manager / Head roles.',budget:'Under ₹5,000 or free — useful for freshers and career-switchers. Each card shows which JD requirement it covers.',ai:'Stay current: AI is now in most L&amp;D job descriptions (content creation, personalisation, analytics).',human:'Coaching, change and facilitation — the human side of L&amp;D leadership.',plan:'Suggested order for you: quick, cheap wins now; bigger credentials once you join (ask the employer to sponsor).'};
+ $('#upNote').textContent=notes[k]||'';
+ let list=k==='plan'?it.filter(x=&gt;x.when).sort((a,b)=&gt;(a.when&gt;b.when?1:-1)):k==='budget'?it.filter(x=&gt;x.budget):it.filter(x=&gt;x.cat===k);
+ if(!it.length){$('#upList').innerHTML='&lt;div class="card mut"&gt;Loading course list…&lt;/div&gt;';return}
+ const st=n=&gt;'★'.repeat(n)+'☆'.repeat(5-n);
+ $('#upList').innerHTML=list.map(x=&gt;`&lt;div class="card up"&gt;&lt;h4&gt;${esc(x.name)}&lt;/h4&gt;&lt;div class="mut"&gt;${esc(x.by)}${x.budget?' · &lt;span class="pill b"&gt;Low cost&lt;/span&gt;':''}${x.when?` · &lt;span class="pill g"&gt;${esc(x.when.replace(/^\d\s*/,''))}&lt;/span&gt;`:''}&lt;/div&gt;
+ &lt;div class="kv"&gt;&lt;b&gt;Fee&lt;/b&gt;&lt;span&gt;${esc(x.fee)}&lt;/span&gt;&lt;b&gt;Time&lt;/b&gt;&lt;span&gt;${esc(x.time)}&lt;/span&gt;&lt;b&gt;Format&lt;/b&gt;&lt;span&gt;${esc(x.format||'')}&lt;/span&gt;&lt;b&gt;Value&lt;/b&gt;&lt;span&gt;&lt;span class="stars"&gt;${st(x.value||3)}&lt;/span&gt; ${esc(x.valueNote||'')}&lt;/span&gt;${x.rating?`&lt;b&gt;Reviews&lt;/b&gt;&lt;span&gt;${esc(x.rating)}&lt;/span&gt;`:''}&lt;/div&gt;
+ ${jdOf(x)?`&lt;p&gt;&lt;span class="pill a"&gt;JD: ${esc(jdOf(x))}&lt;/span&gt;&lt;/p&gt;`:''}&lt;p&gt;&lt;b&gt;Why it matters:&lt;/b&gt; ${esc(x.why)}&lt;/p&gt;&lt;p&gt;&lt;b&gt;How it helps your career:&lt;/b&gt; ${esc(x.helps)}&lt;/p&gt;${x.fit?`&lt;p class="mut"&gt;For you: ${esc(x.fit)}&lt;/p&gt;`:''}
+ &lt;div class="row" style="display:flex;gap:6px;flex-wrap:wrap"&gt;${x.url?`&lt;a class="btn p" href="${esc(x.url)}" target="_blank" rel="noopener"&gt;Enroll / details ↗&lt;/a&gt;`:''}${x.reviewsUrl?`&lt;a class="btn" href="${esc(x.reviewsUrl)}" target="_blank" rel="noopener"&gt;Read reviews ↗&lt;/a&gt;`:''}&lt;/div&gt;&lt;/div&gt;`).join('')||'&lt;div class="card mut"&gt;Nothing here yet.&lt;/div&gt;';
+}
+function render(){
+ renderUp();renderEarn();renderOppty();renderSwitch();renderProf();
+ const st=s=&gt;JOBS.filter(j=&gt;j.status===s).sort(byOrder);
+ const ready=st('ready'),prog=st('inprogress'),pend=st('pending'),rev=st('review'),auto=st('auto'),appl=st('applied'),rej=st('rejected');
+ $('#nReady').textContent=ready.length;$('#nApplied').textContent=appl.length+prog.length+auto.length+rej.length;
+ $('#nProg').textContent=prog.length;$('#nPend').textContent=pend.length?`+ ${pend.length} pending`:'';$('#nCv').textContent=JOBS.filter(j=&gt;j.cvFile).length;
+ const bA=$('#bApply');bA.hidden=!ready.length;bA.textContent=ready.length;
+ const op=OUT.filter(o=&gt;o.approval==='pending').length,bO=$('#bOut');bO.hidden=!op;bO.textContent=op;
+ const mp=MAIL.filter(m=&gt;m.status==='draft').length,bM=$('#bMail');bM.hidden=!mp;bM.textContent=mp;
+ $('#upd').textContent=META.updated?('Updated '+META.updated):'Waiting for first sync';
+ const b=META.build||{done:0,total:1,items:[]},pct=Math.round(100*b.done/Math.max(1,b.total));
+ $('#pctBar').style.width=pct+'%';$('#pctTxt').textContent=pct+'% · '+b.done+' of '+b.total+' parts';
+ $('#build').innerHTML=(b.items||[]).map(i=&gt;`&lt;div class="check"&gt;&lt;span&gt;${esc(i.name)}&lt;/span&gt;&lt;span class="pill ${i.done?'g':'a'}"&gt;${i.done?'Done':'Building'}&lt;/span&gt;&lt;/div&gt;`).join('');
+ $('#sys').innerHTML=(META.system||[]).map(s=&gt;`&lt;div class="check"&gt;&lt;span&gt;${esc(s.name)}&lt;/span&gt;&lt;span&gt;&lt;span class="pill ${s.ok==='ok'?'g':s.ok==='warn'?'a':'r'}"&gt;${esc(s.status)}&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;`).join('')||'&lt;div class="mut"&gt;No status yet&lt;/div&gt;';
+ const L=META.learning||[];if(L.length)$('#learn').innerHTML=L.map(x=&gt;`&lt;div class="check"&gt;&lt;span&gt;${esc(x.pattern)}&lt;/span&gt;&lt;span class="mut"&gt;${esc(x.fix)}&lt;/span&gt;&lt;/div&gt;`).join('');
+ $('#homeReady').innerHTML=ready.slice(0,4).map(j=&gt;jobCard(j,'mini')).join('')+(ready.length&gt;4?`&lt;div class="card stat link" data-go="apply"&gt;&lt;span class="mut"&gt;+ ${ready.length-4} more ›&lt;/span&gt;&lt;/div&gt;`:'')||empty('Nothing waiting. Next search will fill this.');
+ $('#score').innerHTML=scorecard();const fu=JOBS.filter(fuDue);$('#fuWrap').hidden=!fu.length;$('#homeFu').innerHTML=fu.map(j=&gt;jobCard(j,'view')).join('');
+ $('#homeProg').innerHTML=[...prog,...pend].map(j=&gt;jobCard(j,'view')).join('')||empty('Nothing in progress yet.');
+ $('#homeReview').innerHTML=rev.map(j=&gt;`&lt;div class="card"&gt;&lt;div class="t"&gt;${esc(j.company)}&lt;/div&gt;&lt;div class="s"&gt;${esc(j.role)}&lt;/div&gt;${j.note?`&lt;div class="mut"&gt;${esc(j.note)}&lt;/div&gt;`:''}&lt;/div&gt;`).join('')||empty('Nothing queued.');
+ const fams=[...new Set(ready.map(j=&gt;j.family||'Core L&amp;D'))];$('#famTabs').hidden=fams.length&lt;2;
+ $('#famTabs').innerHTML=['all',...fams].map(f=&gt;`&lt;button data-fam="${esc(f)}" class="${view.fam===f?'on':''}"&gt;${f==='all'?'All ('+ready.length+')':esc(f)+' ('+ready.filter(j=&gt;(j.family||'Core L&amp;D')===f).length+')'}&lt;/button&gt;`).join('');
+ const rf=view.fam==='all'?ready:ready.filter(j=&gt;(j.family||'Core L&amp;D')===view.fam);
+ $('#applyList').innerHTML=rf.map(j=&gt;jobCard(j,'apply')).join('')||empty('All caught up — no jobs waiting for you.');
+ $('#autoList').innerHTML=auto.map(j=&gt;jobCard(j,'view')).join('')||empty('None yet. Say “apply” in Claude chat and Claude fills and submits the ready company-site applications in your browser.');
+ const stp={inprogress:'&lt;span class="pill g"&gt;In progress&lt;/span&gt;',auto:'&lt;span class="pill b"&gt;Auto-applied&lt;/span&gt;',applied:'&lt;span class="pill a"&gt;Applied · no reply yet&lt;/span&gt;'};
+ const allAppl=[...prog,...auto,...appl].map(j=&gt;({...j,note:(j.note||''),_pill:stp[j.status]}));
+ const tmap={inprogress:prog,pending:pend,applied:allAppl,rejected:rej};
+ $('#trackNote').textContent={inprogress:'Applications moving forward: assessments, recruiter calls, interviews.',pending:'Blocked for now (site not working, waiting on something). Never removed until done.',applied:'Every job you have applied to, newest first, with the CV you sent and interview prep.',rejected:'Picked up from your Gmail every evening. Each one shows why it happened and what we change next time.'}[view.track];
+ $('#trackList').innerHTML=tmap[view.track].map(j=&gt;jobCard(j,'view')).join('')||empty('Nothing here.');
+ const ol=OUT.filter(o=&gt;view.out==='sent'?o.sent:view.out==='approved'?(o.approval==='approved'&amp;&amp;!o.sent):o.approval===view.out&amp;&amp;!o.sent);
+ $('#outList').innerHTML=ol.map(o=&gt;`&lt;div class="card"&gt;&lt;div class="t"&gt;${esc(o.name)} &lt;span class="pill ${o.type==='hm'?'b':'g'}"&gt;${o.type==='hm'?'Hiring manager':'Referral'}&lt;/span&gt;&lt;/div&gt;
+  &lt;div class="s mut"&gt;${esc(o.title||'')} · ${esc(o.company||'')}&lt;/div&gt;${o.forJob?`&lt;div class="mut"&gt;For: ${esc(o.forJob)}&lt;/div&gt;`:''}
+  &lt;div class="msg"&gt;${esc(o.message)}&lt;/div&gt;&lt;div class="row"&gt;
+  ${o.approval==='pending'?`&lt;button class="btn ok" data-oa="approved" data-id="${o.id}"&gt;Approve&lt;/button&gt;&lt;button class="btn no" data-oa="rejected" data-id="${o.id}"&gt;Not approve&lt;/button&gt;`:''}
+  ${o.approval==='approved'&amp;&amp;!o.sent?`&lt;button class="btn" data-copy="${o.id}"&gt;1 · Copy message&lt;/button&gt;${o.profile?`&lt;a class="btn" href="${esc(o.profile)}" target="_blank" rel="noopener"&gt;2 · Open profile ↗&lt;/a&gt;`:''}&lt;button class="btn p" data-os="${o.id}"&gt;3 · Sent ✓&lt;/button&gt;`:''}
+  ${o.sent?`&lt;span class="pill g"&gt;Sent${o.sentAt?' · '+esc(o.sentAt):''}&lt;/span&gt;`:''}${o.approval==='rejected'?`&lt;button class="btn" data-oa="pending" data-id="${o.id}"&gt;Undo&lt;/button&gt;`:''}&lt;/div&gt;&lt;/div&gt;`).join('')||empty(view.out==='pending'?'No messages waiting. The daily builder adds a new batch each morning.':'Nothing here.');
+ const ml=MAIL.filter(m=&gt;m.status===view.mail);
+ $('#mailList').innerHTML=ml.map(m=&gt;`&lt;div class="card"&gt;&lt;div class="t"&gt;${esc(m.recruiter)}&lt;/div&gt;&lt;div class="s mut"&gt;${esc(m.title||'Recruiter')} · ${esc(m.company)}&lt;/div&gt;
+  &lt;div class="mut"&gt;${esc(m.email)}${m.cv?' · CV: '+esc(m.cv):''}&lt;/div&gt;${m.subject?`&lt;div style="margin-top:6px"&gt;&lt;b&gt;${esc(m.subject)}&lt;/b&gt;&lt;/div&gt;`:''}${m.body?`&lt;div class="msg"&gt;${esc(m.body)}&lt;/div&gt;`:''}
+  ${m.sentAt?`&lt;div class="mut" style="margin-top:6px"&gt;Sent ${esc(m.sentAt)}${m.followupDue?' · follow-up due '+esc(m.followupDue):''}&lt;/div&gt;`:''}
+  &lt;div class="row"&gt;${m.status==='draft'?`&lt;button class="btn ok" data-ma="approved" data-id="${m.id}"&gt;Approve&lt;/button&gt;&lt;button class="btn no" data-ma="rejected" data-id="${m.id}"&gt;Not approve&lt;/button&gt;`:''}${m.status==='approved'?'&lt;span class="pill g"&gt;Approved · sends next run&lt;/span&gt;':''}&lt;/div&gt;&lt;/div&gt;`).join('')||empty('Nothing here yet.');
+}
+
+async function save(coll,id,patch,arr){const o=arr.find(x=&gt;x.id===id);if(!o)return;Object.assign(o,patch);render();
+ if(!db){alert('Saving needs you to be signed in to Claude.');return}
+ try{await db.doc(coll+'/'+id).update(patch)}catch(e){alert('Could not save — please try again.')}}
+const now=()=&gt;new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+document.addEventListener('click',async e=&gt;{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.act==='closed'){if(t.dataset.armed){save('jobs',t.dataset.id,{status:'closed',when:now()},JOBS)}else{t.dataset.armed='1';t.textContent='Tap again to remove';setTimeout(()=&gt;{if(t.isConnected){delete t.dataset.armed;t.textContent='Not available ✕'}},4000)}}
+ if(t.dataset.act==='applied')save('jobs',t.dataset.id,{status:'applied',when:now(),appliedAt:Date.now(),order:-Math.floor(Date.now()/1000)},JOBS);
+ if(t.dataset.oa)save('outreach',t.dataset.id,{approval:t.dataset.oa},OUT);
+ if(t.dataset.os)save('outreach',t.dataset.os,{sent:true,sentAt:now()},OUT);
+ if(t.dataset.ma)save('emails',t.dataset.id,{status:t.dataset.ma},MAIL);
+ if(t.dataset.cvgen){const j=JOBS.find(x=&gt;x.id===t.dataset.cvgen),old=t.textContent;t.textContent='Preparing…';
+  try{if(!CVM){const r=await fetch('cv-master.json');CVM=await r.json()}const u=makeCvPdf(CVM,j.cvSummary,j.cvSkills);
+   const fn=j.cvName||('{{FILE_PREFIX}}_'+(clean(j.company)+'_'+clean(j.role)).replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.pdf');
+   const blob=new Blob([u],{type:'application/pdf'});const dl=await claude.use('downloads');
+   if(dl){await dl.save({filename:fn,data:blob});t.textContent='Saved ✓'}else{window.open(URL.createObjectURL(blob),'_blank');t.textContent=old}}
+  catch(_){t.textContent='Could not build — try again'}}
+ if(t.dataset.cv){const f=t.dataset.cv,old=t.textContent;t.textContent='Preparing…';
+  try{const dl=await claude.use('downloads');const r=await fetch('cvs/'+encodeURIComponent(f));if(!r.ok)throw 0;const blob=await r.blob();
+   if(dl){await dl.save({filename:f,data:blob});t.textContent='Saved ✓'}else{window.open('cvs/'+encodeURIComponent(f),'_blank');t.textContent=old}}
+  catch(_){t.textContent=old}}
+ if(t.dataset.fam){view.fam=t.dataset.fam;render();return}
+ if(t.dataset.pfc){try{await navigator.clipboard.writeText(PF.copy[t.dataset.pfc]);t.textContent='Copied ✓'}catch(_){t.textContent='Copy failed'}}
+ if(t.dataset.pfu){if(!db){alert('Saving needs you to be signed in to Claude.');return}try{await db.doc('meta/profiles').update({[t.dataset.pfu]:Date.now()});t.textContent='Saved ✓'}catch(e){alert('Could not save — please try again.')}}
+ if(t.dataset.msg){const j=JOBS.find(x=&gt;x.id===t.dataset.id);try{await navigator.clipboard.writeText(msgText(t.dataset.msg,j));t.textContent='Copied ✓'}catch(_){t.textContent='Select the text above and copy'}}
+ if(t.dataset.mock){const j=JOBS.find(x=&gt;x.id===t.dataset.mock),p=msgText('mock',j);try{await navigator.clipboard.writeText(p)}catch(_){}window.open('https://claude.ai/new?q='+encodeURIComponent(p),'_blank','noopener');t.textContent='Opened ✓ (prompt copied)'}
+ if(t.dataset.act==='followed')save('jobs',t.dataset.id,{followed:now()},JOBS);
+ if(t.dataset.cover){const j=JOBS.find(x=&gt;x.id===t.dataset.cover);try{await navigator.clipboard.writeText(coverText(j));t.textContent='Copied ✓'}catch(_){t.textContent='Select the text above and copy'}}
+ if(t.dataset.copy){const o=OUT.find(x=&gt;x.id===t.dataset.copy);try{await navigator.clipboard.writeText(o.message);t.textContent='Copied ✓'}catch(_){t.textContent='Select text above'}}});
+
+const THEMES={
+ classic:{name:'Fresh Green',note:'Light, calm, the original',pv:['#f4f3ef','#0f6e56','#e1f5ee']},
+ aurora:{name:'Aurora Glass',note:'Dark, calm, focused',font:'Plus Jakarta Sans',v:{bg:'#070b16',card:'#10162a',line:'#1f2942',txt:'#e7ecf7',mut:'#9aa3bb',acc:'#2dd4bf',accb:'#2dd4bf26',amb:'#fbbf24',ambb:'#fbbf2426',blu:'#a5b4fc',blub:'#818cf826',red:'#fca5a5',redb:'#f8717126',r:'20px',rb:'12px'}},
+ bento:{name:'Bento Studio',note:'Bold tiles, big numbers',font:'Inter Tight',v:{bg:'#eceae6',card:'#ffffff',line:'#ffffff',txt:'#141414',mut:'#5f5f66',acc:'#141414',accb:'#d9f99d',amb:'#854d0e',ambb:'#fde68a',blu:'#3730a3',blub:'#c7d2fe',red:'#9f1239',redb:'#fecdd3',r:'26px',rb:'14px'}},
+ brutal:{name:'Neo Brutal',note:'Loud, playful, punchy',font:'Space Grotesk',v:{bg:'#fffbea',card:'#ffffff',line:'#111111',txt:'#111111',mut:'#3f3f46',acc:'#2b2bff',accb:'#ffde59',amb:'#111111',ambb:'#ffde59',blu:'#111111',blub:'#a7f3d0',red:'#111111',redb:'#ffb4c6',r:'0px',rb:'0px',bw:'2px',sh:'5px 5px 0 #111111'}},
+ swiss:{name:'Swiss Precision',note:'Editorial, minimal, sharp',font:'Inter',hfont:'Instrument Serif',v:{bg:'#ffffff',card:'#ffffff',line:'#e5e5e5',txt:'#0a0a0a',mut:'#6b6b6b',acc:'#c8290f',accb:'#fdeae6',amb:'#8a520c',ambb:'#f6efe4',blu:'#0a0a0a',blub:'#f2f2f2',red:'#c8290f',redb:'#fdeae6',r:'0px',rb:'0px',h2s:'26px'}},
+ command:{name:'Command Pipeline',note:'Dark power-user view',font:'Inter',nfont:'JetBrains Mono',v:{bg:'#0b0b0e',card:'#141418',line:'#26262c',txt:'#e4e4e7',mut:'#8b8b93',acc:'#818cf8',accb:'#818cf826',amb:'#fbbf24',ambb:'#fbbf2422',blu:'#a5b4fc',blub:'#6366f126',red:'#f87171',redb:'#f8717122',r:'12px',rb:'8px'}}};
+const TVARS=['bg','card','line','txt','mut','acc','accb','amb','ambb','blu','blub','red','redb','r','rb','bw','sh','h2s','font','hfont','nfont'];
+const FONTS=['Inter','Inter Tight','Plus Jakarta Sans','Space Grotesk','DM Sans','Manrope','Outfit','Sora','Nunito','Lora','Fraunces','Instrument Serif','JetBrains Mono','Poppins','Work Sans'];
+let THEME={id:'classic'},PREV=null;
+function loadFont(f){if(!f||!FONTS.includes(f)||document.getElementById('gf-'+f.replace(/\W/g,'')))return;const l=document.createElement('link');l.id='gf-'+f.replace(/\W/g,'');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(f).replace(/%20/g,'+')+':wght@400;500;600;700;800&amp;display=swap';document.head.appendChild(l)}
+function themeDef(t){return t.id==='custom'&amp;&amp;t.custom?t.custom:(THEMES[t.id]||THEMES.classic)}
+function applyTheme(t){const d=themeDef(t),st=document.documentElement.style;TVARS.forEach(k=&gt;st.removeProperty('--'+k));
+ Object.entries(d.v||{}).forEach(([k,v])=&gt;st.setProperty('--'+k,v));
+ ['font','hfont','nfont'].forEach(k=&gt;{if(d[k]){loadFont(d[k]);st.setProperty('--'+k,"'"+d[k]+"'")}});
+ document.documentElement.dataset.theme=t.id==='custom'?'custom':t.id;applyLayout();
+ const m=document.querySelector('meta[name=theme-color]');if(m&amp;&amp;d.v)m.content=d.v.bg;renderLook()}
+function renderLook(){const box=$('#lookList');if(!box)return;const items=Object.entries(THEMES).map(([id,d])=&gt;({id,d}));if(THEME.custom)items.push({id:'custom',d:THEME.custom});
+ box.innerHTML=items.map(({id,d})=&gt;{const p=d.v?[d.v.bg,d.v.acc,d.v.card]:d.pv;return `&lt;button data-look="${esc(id)}" class="${THEME.id===id?'on':''}" aria-pressed="${THEME.id===id}"&gt;&lt;div class="pv" style="background:${esc(p[0])}"&gt;&lt;i style="background:${esc(p[1])}"&gt;&lt;/i&gt;&lt;i style="background:${esc(p[2])}"&gt;&lt;/i&gt;&lt;i style="background:${esc(p[2])}"&gt;&lt;/i&gt;&lt;/div&gt;&lt;div style="font-weight:650;margin-top:8px"&gt;${esc(d.name)}${id==='custom'?' · yours':''}&lt;/div&gt;&lt;div class="mut"&gt;${esc(d.note||'')}&lt;/div&gt;&lt;/button&gt;`}).join('')}
+async function saveTheme(){try{localStorage.setItem('chTheme',JSON.stringify(THEME))}catch(_){}
+ if(db){try{await db.doc('meta/theme').set(THEME)}catch(_){try{await db.doc('meta/theme').update(THEME)}catch(e){}}}}
+function applyLayout(){const l=THEME.layout||'auto';document.documentElement.dataset.layout=l;$$('#layTabs button').forEach(b=&gt;{b.classList.toggle('on',b.dataset.lay===l);b.setAttribute('aria-pressed',b.dataset.lay===l)})}
+function pickTheme(id){THEME={id,custom:THEME.custom,layout:THEME.layout};applyTheme(THEME);saveTheme()}
+const HEX=/^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/;
+function lum(h){const c=[1,3,5].map(i=&gt;parseInt(h.slice(i,i+2),16)/255).map(x=&gt;x&lt;=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+const contrast=(a,b)=&gt;{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function cleanTheme(o){const need=['bg','card','line','txt','mut','acc','accb','amb','ambb','blu','blub','red','redb'],v={};
+ for(const k of need){if(!HEX.test(String(o[k]||'')))throw new Error('bad colour '+k);v[k]=o[k]}
+ const dark=lum(v.bg)&lt;.4,sol=dark?'#f5f5f5':'#111111';
+ if(contrast(v.txt.slice(0,7),v.bg.slice(0,7))&lt;4.5)v.txt=sol;if(contrast(v.txt.slice(0,7),v.card.slice(0,7))&lt;4.5)v.txt=sol;
+ if(contrast(v.mut.slice(0,7),v.card.slice(0,7))&lt;3.5)v.mut=dark?'#b4b4bb':'#55555c';
+ if(contrast(v.card.slice(0,7),v.acc.slice(0,7))&lt;4.5)v.acc=dark?'#e5e7eb':'#111111';
+ const r=Math.max(0,Math.min(28,parseInt(o.radius)||14));v.r=r+'px';v.rb=Math.round(r*.6)+'px';
+ const bw=Math.max(1,Math.min(3,parseInt(o.border)||1));if(bw&gt;1)v.bw=bw+'px';
+ if(o.shadow==='hard')v.sh=`4px 4px 0 ${v.txt}`;else if(o.shadow==='soft')v.sh='0 6px 20px rgba(0,0,0,.08)';
+ const font=FONTS.includes(o.font)?o.font:'Inter',hfont=FONTS.includes(o.headingFont)?o.headingFont:undefined;
+ return {name:String(o.name||'My look').slice(0,28),note:'Made from your idea',font,hfont,v}}
+async function genTheme(){const txt=$('#ideaTxt').value.trim(),f=$('#ideaImg').files[0],msg=$('#ideaMsg');
+ if(!txt&amp;&amp;!f){msg.textContent='Write a few words or add an image first.';return}
+ const sample=await claude.use('sample');if(!sample){msg.textContent='Claude is not available in this view. Open the dashboard on claude.ai.';return}
+ let images;if(f){try{const lim=await sample.limits();if(lim&amp;&amp;lim.images)images=[f];else msg.textContent='Images are not supported here; using your words only.'}catch(_){}}
+ const prompt=`You are a senior UI designer. Design a colour theme for a job-hunt dashboard app (cards, pills, buttons, a bottom tab bar). Follow the user's description${images?' and the attached reference image':''}.
+Return ONLY a JSON object with these keys:
+name (2-3 words), bg, card, line, txt, mut, acc, accb, amb, ambb, blu, blub, red, redb (each a hex colour #rrggbb; accb, ambb, blub, redb are soft tints used behind acc, amb, blu, red text and may be #rrggbbaa),
+font (one of: ${FONTS.join(', ')}), headingFont (one of the same list), radius (0-28), border (1-3), shadow ("none", "soft" or "hard").
+Rules: txt on bg and on card at least 4.5:1 contrast; mut on card at least 3.5:1; text in colour acc on accb readable; button text uses the card colour on an acc background, so card on acc at least 4.5:1; red/amb/blu are for status (problem, warning, info).
+User's description: ${txt||'(no words, follow the image)'}`;
+ const go=$('#ideaGo');go.disabled=true;msg.textContent='Designing your look…';
+ try{const raw=await sample.json(prompt,{images,modelTier:'default'});const c=cleanTheme(raw||{});PREV={...THEME};THEME={id:'custom',custom:c,layout:THEME.layout};applyTheme(THEME);
+  msg.textContent='Preview: "'+c.name+'". Keep it or undo.';$('#ideaKeep').hidden=false;$('#ideaUndo').hidden=false}
+ catch(e){msg.textContent=e&amp;&amp;e.code==='rate_limited'?'Too many tries, wait a minute.':e&amp;&amp;e.code==='not_granted'?'Claude access was not allowed.':'Could not make a look from that. Try different words.'}
+ finally{go.disabled=false}}
+document.addEventListener('click',e=&gt;{const ly=e.target.closest('[data-lay]');if(ly){THEME={...THEME,layout:ly.dataset.lay};applyLayout();saveTheme();return}
+ const b=e.target.closest('[data-look]');if(b){pickTheme(b.dataset.look);return}
+ if(e.target.closest('#ideaGo'))genTheme();
+ if(e.target.closest('#ideaKeep')){saveTheme();PREV=null;$('#ideaKeep').hidden=true;$('#ideaUndo').hidden=true;$('#ideaMsg').textContent='Saved. This is now your look.'}
+ if(e.target.closest('#ideaUndo')&amp;&amp;PREV){THEME=PREV;PREV=null;applyTheme(THEME);$('#ideaKeep').hidden=true;$('#ideaUndo').hidden=true;$('#ideaMsg').textContent='Back to your previous look.'}});
+try{const t=JSON.parse(localStorage.getItem('chTheme')||'null');if(t&amp;&amp;t.id)THEME=t}catch(_){}
+applyTheme(THEME);
+
+(async()=&gt;{
+ fetch('upskill-budget.json').then(r=&gt;r.json()).then(d=&gt;{UPB=d;render()}).catch(()=&gt;{});
+ fetch('profiles.json').then(r=&gt;r.json()).then(d=&gt;{PF=d;render()}).catch(()=&gt;{});
+ fetch('careers.json').then(r=&gt;r.json()).then(d=&gt;{SW=d;render()}).catch(()=&gt;{});
+ fetch('earn.json').then(r=&gt;r.json()).then(d=&gt;{ER=d;render()}).catch(()=&gt;{});
+ fetch('checklist.html').then(r=&gt;r.ok?r.text():Promise.reject()).then(h=&gt;{$('#chkBody').innerHTML=h}).catch(()=&gt;{$('#chkBody').innerHTML='&lt;div class="card mut"&gt;Could not load the checklist. Refresh to try again.&lt;/div&gt;'});
+ fetch('oppty.json').then(r=&gt;r.json()).then(d=&gt;{OP=d;render()}).catch(()=&gt;{});
+ const h=location.hash.slice(1);if(h&amp;&amp;$('#'+h))go(h);
+ render();
+ const timer=setTimeout(()=&gt;{$('#upd').textContent='Could not load data — refresh to try again'},10000);
+ try{db=await claude.use('db')}catch(e){db=null}
+ if(!db){clearTimeout(timer);$('#upd').textContent='Sign in to Claude to see live data';return}
+ const sub=(c,fn)=&gt;db.collection(c).onSnapshot(s=&gt;{clearTimeout(timer);fn(s.docs.map(d=&gt;({id:d.id,...d.data()})));render()},()=&gt;{clearTimeout(timer);$('#upd').textContent='Could not load data'});
+ sub('jobs',a=&gt;JOBS=a);sub('outreach',a=&gt;OUT=a);sub('emails',a=&gt;MAIL=a);
+ db.doc('meta/profiles').onSnapshot(d=&gt;{PFS=d.exists?(d.data()||{}):{};render()},()=&gt;{});
+ db.doc('meta/upskill').onSnapshot(d=&gt;{UP=d.exists?(d.data()||{}):{};render()},()=&gt;{});
+ db.doc('meta/theme').onSnapshot(d=&gt;{if(d.exists){const t=d.data()||{};if(t.id&amp;&amp;!PREV&amp;&amp;JSON.stringify(t)!==JSON.stringify(THEME)){THEME=t;applyTheme(THEME);try{localStorage.setItem('chTheme',JSON.stringify(t))}catch(_){}}}},()=&gt;{});
+ db.doc('meta/status').onSnapshot(d=&gt;{clearTimeout(timer);META=d.exists?(d.data()||{}):{};render()},()=&gt;{});
+})();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;
+&lt;&lt;&lt;&lt;&lt; END FILE: app/index.html
+
+##############################################################################
+# app/checklist.html
+##############################################################################
+&gt;&gt;&gt;&gt;&gt; FILE: app/checklist.html
+&lt;div class="mut" style="margin-bottom:10px"&gt;Master checklist · last updated 27 Nov 2026, 11:30 PM. Source: project doc claude/build-checklist.md. Ask Claude in chat to change it.&lt;/div&gt;
+&lt;div class="grid" style="margin-bottom:12px"&gt;
+ &lt;div class="stat"&gt;&lt;span class="mut"&gt;Done&lt;/span&gt;&lt;b&gt;24&lt;/b&gt;&lt;/div&gt;
+ &lt;div class="stat"&gt;&lt;span class="mut"&gt;Pending (scheduled)&lt;/span&gt;&lt;b&gt;4&lt;/b&gt;&lt;/div&gt;
+ &lt;div class="stat"&gt;&lt;span class="mut"&gt;Needs your answer&lt;/span&gt;&lt;b&gt;1&lt;/b&gt;&lt;/div&gt;
+ &lt;div class="stat"&gt;&lt;span class="mut"&gt;On request&lt;/span&gt;&lt;b&gt;4&lt;/b&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;h2&gt;Pending · coming up&lt;/h2&gt;
+&lt;div class="card"&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Example Switch / Earn / Upskill lists added to the GitHub product&lt;/span&gt;&lt;span class="pill a"&gt;Sun 29 Nov sync&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Looks + Open Source Projects tab added to the buyer guide on GitHub&lt;/span&gt;&lt;span class="pill a"&gt;Sun 29 Nov sync&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Check the first monthly refresh of Upskill, Low-cost, Earn and Switch lists worked&lt;/span&gt;&lt;span class="pill a"&gt;1 Dec&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Test the full buyer setup once on a test account, then make a clean new repo (no history) before selling&lt;/span&gt;&lt;span class="pill a"&gt;Before first sale&lt;/span&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;h2&gt;Needs your answer&lt;/h2&gt;
+&lt;div class="card"&gt;
+ &lt;div class="check"&gt;&lt;span&gt;"Customised according to their role" for buyers: (a) a version for each buyer's own job field, (b) per-person dashboards inside one company, or (c) something else?&lt;/span&gt;&lt;span class="pill r"&gt;Waiting for you&lt;/span&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;h2&gt;Done&lt;/h2&gt;
+&lt;div class="card"&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Master CV locked (single source of facts); figures and dates corrected 27 Nov&lt;/span&gt;&lt;span class="pill g"&gt;Done&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Answer bank, rules, 233 target companies, exclusions&lt;/span&gt;&lt;span class="pill g"&gt;13–14 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Telegram, Gmail, GitHub connected (career-hunter)&lt;/span&gt;&lt;span class="pill g"&gt;14 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Dashboard app: Your move, Tracker, Emails, I applied, Not available, company-first links&lt;/span&gt;&lt;span class="pill g"&gt;14 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Message to hiring team (tailored cover message + Copy)&lt;/span&gt;&lt;span class="pill g"&gt;14 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Interview prep: 1st, 2nd, 3rd call + salary technique, per job&lt;/span&gt;&lt;span class="pill g"&gt;15 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Apply on more sites: company first, then 16 job sites&lt;/span&gt;&lt;span class="pill g"&gt;17 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Upskill, Earn, Switch and Profiles tabs&lt;/span&gt;&lt;span class="pill g"&gt;18 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Referral finder, follow-up reminders, mock interview, weekly scorecard&lt;/span&gt;&lt;span class="pill g"&gt;18 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;STAR stories, LinkedIn content plan, Naukri + LinkedIn profile rewrites&lt;/span&gt;&lt;span class="pill g"&gt;Done&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Rejection analysis + "What we're learning"&lt;/span&gt;&lt;span class="pill g"&gt;14 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Recruiter emails: drafts, your Approve, send, one follow-up&lt;/span&gt;&lt;span class="pill g"&gt;14 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Auto-read Gmail for replies, rejections, invites&lt;/span&gt;&lt;span class="pill g"&gt;14 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;7 switch-ready role families searched with full tailoring&lt;/span&gt;&lt;span class="pill g"&gt;19 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Tailored CV PDF built inside the app for every job&lt;/span&gt;&lt;span class="pill g"&gt;21 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Portfolio one-pager (claude/portfolio-one-pager.md)&lt;/span&gt;&lt;span class="pill g"&gt;24 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;GitHub sellable product v2.0 + Sunday auto-sync of every change&lt;/span&gt;&lt;span class="pill g"&gt;24 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;6 dashboard looks, phone / wide layouts, "Make your idea come true"&lt;/span&gt;&lt;span class="pill g"&gt;24 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Wider job coverage + long-shot jobs shown, not hidden&lt;/span&gt;&lt;span class="pill g"&gt;27 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Deep search mode: midnight run, 1,000+ titles, career-site sweep, review queue&lt;/span&gt;&lt;span class="pill g"&gt;27 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Finance scope fixed: only stock-broking excluded; banks, insurance, fintech searched&lt;/span&gt;&lt;span class="pill g"&gt;27 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Open Source Projects tab (AI partner programs, e.g. OpenAI OpenWorks)&lt;/span&gt;&lt;span class="pill g"&gt;27 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Checklist tab (this page)&lt;/span&gt;&lt;span class="pill g"&gt;27 Nov&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;AWS credits: $180 confirmed (+$20 pending)&lt;/span&gt;&lt;span class="pill g"&gt;Done&lt;/span&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;h2&gt;On request only (ask Claude in chat)&lt;/h2&gt;
+&lt;div class="card"&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Amazon INFC Leadership Principles mock interview when the invite arrives&lt;/span&gt;&lt;span class="pill b"&gt;On request&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Lowe's India L&amp;amp;D Manager: retry (Workday site was broken)&lt;/span&gt;&lt;span class="pill b"&gt;On request&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Use the locked demo video (marketing)&lt;/span&gt;&lt;span class="pill b"&gt;On request&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;AWS credit re-check; paid-plan decision before about May 2027&lt;/span&gt;&lt;span class="pill b"&gt;On request&lt;/span&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;h2&gt;Later · product build (for selling)&lt;/h2&gt;
+&lt;div class="card"&gt;
+ &lt;div class="check"&gt;&lt;span&gt;27-point security checklist&lt;/span&gt;&lt;span class="pill a"&gt;Later&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Onboarding wizard (CV upload sets roles, salary, exclusions)&lt;/span&gt;&lt;span class="pill a"&gt;Later&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Switch / Upskill for any starting role&lt;/span&gt;&lt;span class="pill a"&gt;Later&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Free vs paid plan; per-user data separation; "last checked" dates&lt;/span&gt;&lt;span class="pill a"&gt;Later&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Earn While You Search roadmap&lt;/span&gt;&lt;span class="pill a"&gt;Later&lt;/span&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;h2&gt;Switched off (your choice)&lt;/h2&gt;
+&lt;div class="card"&gt;
+ &lt;div class="check"&gt;&lt;span&gt;Automated LinkedIn referral / hiring-manager messages (manual referral helper stays on)&lt;/span&gt;&lt;span class="pill r"&gt;Off since 14 Nov&lt;/span&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;h2&gt;Links&lt;/h2&gt;
+&lt;div class="card"&gt;
+ &lt;div class="row"&gt;&lt;a class="btn" href="{{DASHBOARD_ARTIFACT_URL}}" target="_blank" rel="noopener"&gt;Dashboard ↗&lt;/a&gt;&lt;a class="btn" href="{{GITHUB_PRODUCT_URL}}" target="_blank" rel="noopener"&gt;GitHub product ↗&lt;/a&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;&lt;&lt;&lt;&lt; END FILE: app/checklist.html
+
+##############################################################################
+# app/oppty.json
+##############################################################################
+&gt;&gt;&gt;&gt;&gt; FILE: app/oppty.json
+{
+ "updated":"27 Nov 2026",
+ "items":[
+  {"id":"openai-openworks","name":"OpenAI OpenWorks","by":"OpenAI","cat":"ai","status":"Applying","st":"g","work":"Individuals who know AI help local small businesses adopt it hands-on — four days a month plus one workshop.","who":"Individuals with practical AI skills","commitment":"4 days/month + 1 workshop","region":"Global (per-city)","fit":"This is the one you're applying to now.","url":"https://openai.com/form/openworks-partner/"},
+  {"id":"openai-champion","name":"OpenAI Champion Programs","by":"OpenAI Academy","cat":"ai","status":"Open","st":"b","work":"Learning and engagement community for people driving AI adoption inside their organisation, with a deeper Enterprise Champion Network track.","who":"People leading AI adoption at work","commitment":"Ongoing community + enterprise track","region":"Global","url":"https://openai.com/academy/champion-programs/"},
+  {"id":"openai-pioneers","name":"OpenAI Pioneers Program","by":"OpenAI","cat":"ai","status":"Open","st":"b","work":"Domain experts help build evals that define what 'good' looks like in their field, and get tools to optimise model performance there.","who":"Domain experts / builders","commitment":"Project-based","region":"Global","url":"https://openai.com/index/openai-pioneers-program"},
+  {"id":"msft-aiforgood","name":"Microsoft AI for Good Lab / data.org grant","by":"Microsoft + data.org","cat":"community","status":"Reference","st":"a","work":"Grant program for nonprofits and social enterprises to train and empower their workforce on generative AI, with a fairness and community-led focus.","who":"Nonprofits / social enterprises (org-level)","commitment":"Grant-funded project","region":"Global","url":"https://news.microsoft.com/source/asia/2023/06/30/microsoft-launches-new-ai-skills-initiative-and-grant/"},
+  {"id":"sa-ai-capability","name":"AI Capability Pilot Program — delivery partners","by":"Government of South Australia","cat":"community","status":"Reference","st":"a","work":"Government calling for experienced service providers to deliver one-to-one AI adoption support to small and family businesses.","who":"Experienced AI service providers","commitment":"Contracted delivery","region":"South Australia","fit":"Same delivery-partner model as OpenWorks, run by a government body — worth watching for an India equivalent.","url":"https://business.sa.gov.au/news/call-for-delivery-partners-to-help-small-and-family-businesses-harness-ai"},
+  {"id":"hawaii-digital-navigators","name":"Community Digital Navigators Program","by":"Māpunawai","cat":"community","status":"Reference","st":"a","work":"Community-based tech support professionals help local residents and small businesses with digital literacy and tech adoption.","who":"Community tech support professionals","commitment":"Ongoing community role","region":"Hawaii (US)","url":"https://www.honolulu.gov/mayor/applications-open-office-of-economic-revitalization-launches-first-of-its-kind-ai-training-pilot-for-oahu-businesses-and-nonprofits/"}
+ ]
+}
+&lt;&lt;&lt;&lt;&lt; END FILE: app/oppty.json
+
+##############################################################################
+# app/careers.json
+##############################################################################
+&gt;&gt;&gt;&gt;&gt; FILE: app/careers.json
+{"updated": "18 Nov 2026", "from": "Learning &amp; Development Manager", "roles": [{"id": "id", "name": "Instructional Designer / Learning Designer", "fit": "Close move", "fc": "g", "why": "You already do needs analysis, design and delivery. This role goes deeper on design and building content.", "gap": "A portfolio of built modules; authoring tools (Articulate Storyline/Rise).", "titles": "Instructional Designer, Learning Designer, E-learning Developer, Senior ID", "proof": "Build 1–2 short Rise/Storyline modules on a topic you know (e.g. product onboarding) and link them on your CV.", "courses": [{"t": "Low cost", "name": "The Complete Instructional Designer course", "by": "Udemy", "fee": "About ₹455–999 in sales", "time": "Self-paced", "rating": "4.5★ (6,182 ratings)", "url": "https://www.udemy.com/10newmediaartsproject/", "why": "Full ID workflow: analysis → storyboard → build → evaluate."}, {"t": "Free", "name": "Articulate 360 free trial", "by": "Articulate", "fee": "Free 30 days, no card", "time": "30 days", "rating": "Tool named in many ID JDs", "url": "https://articulate.com/articulate-360", "why": "Build your portfolio modules during the trial."}, {"t": "Premium", "name": "Instructional Design Certificate", "by": "ATD", "fee": "US$2,245–2,545", "time": "Multi-session live", "rating": "ATD: 4.7★ (153 reviews, FindCourses)", "url": "https://www.td.org/education-courses/designing-learning-certificate", "why": "Recognised credential for senior ID roles."}], "sal": {"range": "₹3.0–14.9 L/yr (Instructional Designer); Lead ID ₹7–24 L/yr", "src": "AmbitionBox", "url": "https://www.ambitionbox.com/profile/lead-instructional-designer-salary"}}, {"id": "lxd", "name": "Learning Experience Designer (LXD)", "fit": "Close move", "fc": "g", "why": "LXD adds user-centred design and AI-assisted content to the ID skills you use already.", "gap": "Design thinking, learner personas, AI tools for content.", "titles": "Learning Experience Designer, LXD, Learning Experience Manager", "proof": "Redesign one old training of yours as a learner journey (persona → journey map → module) and show before/after.", "courses": [{"t": "Low cost", "name": "An Introduction to Learning Experience Design (LXD)", "by": "University of Michigan, Coursera", "fee": "Coursera subscription (free to audit some content)", "time": "3-course series", "rating": "Check reviews on Michigan Online", "url": "https://online.umich.edu/courses/learning-experience-design-development-and-evaluation", "why": "Defines LXD vs ID and builds an LXD portfolio piece."}, {"t": "Low cost", "name": "Generative AI as a Learning Design Partner", "by": "University of Michigan, Coursera", "fee": "Coursera subscription", "time": "3 short courses (~6 + 5 hrs + 1)", "rating": "Course 1: 4.7★ (40 ratings); Course 2: 4.9★ (21 ratings)", "url": "https://www.coursera.org/specializations/generative-ai-as-learning-design-partner", "why": "Use AI to draft outcomes, outlines and assessments — now common in JDs."}, {"t": "Premium", "name": "Applying AI in L&amp;D Certificate", "by": "ATD", "fee": "US$2,445 member / $2,745 non-member", "time": "3 days", "rating": "ATD: 4.7★ (FindCourses)", "url": "https://td.org/education-courses/applying-ai-in-learning-and-development-certificate", "why": "L&amp;D-specific AI credential."}], "sal": {"range": "Not verified yet — check before deciding", "src": "AmbitionBox search", "url": "https://www.ambitionbox.com/salaries"}}, {"id": "lead", "name": "Leadership Development Manager / Coach", "fit": "Close move", "fc": "g", "why": "You run people-development programs; coaching skill turns that into leadership development.", "gap": "A coaching credential and coaching hours.", "titles": "Leadership Development Manager, Talent Development Manager, Coach, Manager Capability Lead", "proof": "Run a small manager-coaching pilot (even 5 people) and record outcomes.", "courses": [{"t": "Low cost", "name": "Coaching Skills for Managers", "by": "UC Davis, Coursera", "fee": "Free to audit; certificate via subscription", "time": "Self-paced series", "rating": "Managing as a Coach: 4.8★ (2,255 ratings)", "url": "https://www.coursera.org/learn/managing-as-a-coach", "why": "Practical coaching tools; cheap first step."}, {"t": "Premium", "name": "ICF Level 1 (ACC path)", "by": "ICF-accredited institutes", "fee": "About ₹1.5–2.5 lakh", "time": "6–12 months (60+ training hrs, 100 coaching hrs)", "rating": "Varies by institute", "url": "https://coachingfederation.org/credentials-and-standards", "why": "The global coaching standard; opens coaching and LD roles."}], "sal": {"range": "No reliable India data for this exact title; close to the L&amp;D Manager band (₹5.2–26 L/yr)", "src": "AmbitionBox (Manager L&amp;D)", "url": "https://ambitionbox.com/profile/manager-learning-and-development-salary"}}, {"id": "facil", "name": "Professional Facilitator / Corporate Trainer (consultant)", "fit": "Close move", "fc": "g", "why": "Facilitation is your core daily skill; this path is freelance or consulting.", "gap": "Positioning, client work samples, a facilitation credential.", "titles": "Corporate Trainer, Facilitator, Training Consultant, Freelance L&amp;D Consultant", "proof": "List 3 workshop offers on Upwork/LinkedIn and deliver one pilot workshop.", "courses": [{"t": "Premium", "name": "Virtual Training Facilitation Certificate", "by": "ATD", "fee": "US$2,245–2,545", "time": "Multi-session live", "rating": "ATD: 4.7★ (FindCourses)", "url": "https://www.td.org/education-courses", "why": "Strong for remote and hybrid delivery."}, {"t": "Premium", "name": "IAF Certified Professional Facilitator (CPF)", "by": "International Association of Facilitators", "fee": "US$500 Stage 1 + US$2,000 Stage 2 (IAF membership needed)", "time": "Live assessment; valid 4 years", "rating": "No public star rating", "url": "https://www.iaf-world.org/site/professional", "why": "Global facilitation credential for consultants."}], "sal": {"range": "Freelance: priced per workshop/day — no salary benchmark", "src": "—", "url": ""}}, {"id": "od", "name": "Organisational Development (OD) Specialist / Manager", "fit": "Medium move", "fc": "a", "why": "OD links learning to culture, structure and change — the next level up from programs.", "gap": "OD and change models, diagnostics, working with leaders on culture.", "titles": "OD Specialist, OD Manager, Culture &amp; Engagement Manager", "proof": "Write a 1-page OD diagnosis of a past team change you supported (problem → data → intervention → result).", "courses": [{"t": "Low cost", "name": "Leading transformations: Manage change", "by": "Macquarie University, Coursera", "fee": "Free to audit; certificate via subscription", "time": "Self-paced", "rating": "4.7★ (1,655 ratings)", "url": "https://www.coursera.org/learn/change-management", "why": "Change mindset and frameworks used in OD work."}, {"t": "Mid", "name": "AIHR Full Academy (includes Organizational Development certificate)", "by": "AIHR", "fee": "US$1,850/yr (≈ INR 75,000) for all certificates", "time": "Self-paced, 12 months", "rating": "AIHR overall 4.66★ (12,000+ reviews)", "url": "https://www.aihr.com/inside-aihr/aihr-pricing/", "why": "OD + HRBP + people analytics in one subscription."}, {"t": "Premium", "name": "Advanced HRM Programme for HR Leaders", "by": "IIM Indore", "fee": "₹2,77,500 + GST", "time": "12 months", "rating": "No public star rating", "url": "https://iimidr.ac.in/?p=9479", "why": "Covers OD &amp; change, analytics, coaching; IIM alumni status."}], "sal": {"range": "Avg base ≈ ₹16.8 L/yr; total pay ₹9.7 L–₹30 L/yr (OD Manager)", "src": "PayScale 2026", "url": "https://www.payscale.com/research/IN/Job=Organizational_Development_Manager/Salary"}}, {"id": "change", "name": "Change Management Lead", "fit": "Medium move", "fc": "a", "why": "Every rollout needs training; change managers own the people side of it.", "gap": "A change methodology (ADKAR) and stakeholder plans.", "titles": "Change Manager, Change Management Lead, Adoption Lead", "proof": "Turn one past system/process training rollout into a change case study (ADKAR stages).", "courses": [{"t": "Low cost", "name": "Leading transformations: Manage change", "by": "Macquarie University, Coursera", "fee": "Free to audit", "time": "Self-paced", "rating": "4.7★ (1,655 ratings)", "url": "https://www.coursera.org/learn/change-management", "why": "Cheap foundation before Prosci."}, {"t": "Premium", "name": "Prosci Change Management Certification", "by": "Prosci", "fee": "Varies by region; check schedule", "time": "3 days live", "rating": "No public star rating", "url": "https://www.prosci.com/change-management-training-faqs", "why": "Most-recognised change credential; AI-adoption track exists."}], "sal": {"range": "Change Management Lead examples: HCLTech ₹10–18.8 L, Cognizant ₹7.5–26 L, Accenture ₹7.2–21 L/yr", "src": "AmbitionBox", "url": "https://ambitionbox.com/salaries/bosch-salaries/change-management-lead"}}, {"id": "hrbp", "name": "HR Business Partner (HRBP)", "fit": "Medium move", "fc": "a", "why": "You know talent and capability; HRBP adds business partnering across all HR areas.", "gap": "Employee relations, comp basics, workforce planning, business acumen.", "titles": "HR Business Partner, People Partner, HR Manager", "proof": "Prepare a talent plan for one business unit you know (capability gaps → actions → metrics).", "courses": [{"t": "Mid", "name": "HR Business Partner 2.0 Certificate", "by": "AIHR", "fee": "US$1,125 (1 certificate, 12 months)", "time": "33 hours (≈3 hrs/week for 9 weeks)", "rating": "4.7★ (2,351 reviews), 5,706 alumni", "url": "https://www.aihr.com/courses/hr-business-partner/", "why": "Practical HRBP skills: data, employee experience, influence."}, {"t": "Mid", "name": "SHRM-CP", "by": "SHRM", "fee": "Exam US$399/$499; India total ≈ ₹30–42k", "time": "134 questions", "rating": "No star rating (exam)", "url": "https://shrm.org/in/credentials/certification/exam-options-fees", "why": "Broad HR credential HRBP JDs often list."}], "sal": {"range": "₹3.5–25.9 L/yr (2–12 yrs, AmbitionBox); HRBP/Senior HRBP median ₹28–40 LPA, Manager HRBP ₹38–55 LPA (Keka × SHRM HR Pay Pulse 2026)", "src": "AmbitionBox + Keka", "url": "https://www.keka.com/hr-business-partner-salary"}}, {"id": "pa", "name": "People Analytics Specialist", "fit": "Bigger jump", "fc": "r", "why": "You measure training impact today; analytics extends that to all people data.", "gap": "Excel/Power BI, statistics basics, HR data.", "titles": "People Analytics Analyst, HR Analytics Manager, Learning Analytics Lead", "proof": "Build a training-impact dashboard (completion → assessment → performance) from sample data.", "courses": [{"t": "Low cost", "name": "People Analytics", "by": "Wharton (UPenn), Coursera", "fee": "Free to audit; certificate via subscription", "time": "Self-paced", "rating": "4.6★ (6,140 ratings) — reviewers say mostly theory", "url": "https://www.coursera.org/learn/wharton-people-analytics", "why": "Good overview; pair it with hands-on Excel/BI practice."}, {"t": "Mid", "name": "Executive Programme in HR Management &amp; Analytics", "by": "IIM Kashipur", "fee": "₹81,000", "time": "6 months, live online", "rating": "No public star rating", "url": "https://www.digivarsity.com/programs/executive-programme-in-hr-management-analytics", "why": "IIM certificate with applied HR analytics."}], "sal": {"range": "Analytics Manager with people-management skills: avg base ≈ ₹27 L/yr (general analytics, not HR-only)", "src": "PayScale 2026", "url": "https://www.payscale.com/research/IN/Job=Analytics_Manager/Salary/fca7c5f6/People-Management"}}, {"id": "lms", "name": "LMS / Learning Technology Manager", "fit": "Medium move", "fc": "a", "why": "You have used LMS platforms; this role owns them, plus reports and integrations.", "gap": "LMS admin, reporting, vendor management; sometimes sits in IT.", "titles": "LMS Administrator, Learning Technology Manager, Learning Operations Manager", "proof": "Document an LMS setup you managed: users, reports, automations, results.", "courses": [{"t": "Low cost", "name": "LinkedIn Learning (LMS and learning-tech courses)", "by": "LinkedIn", "fee": "₹1,199/month or ≈₹799/month annual; 1-month free trial", "time": "Short courses", "rating": "No single course rating", "url": "https://www.linkedin.com/learning/", "why": "Short courses on LMS admin, Excel reporting and data."}], "sal": {"range": "Not verified yet — check before deciding", "src": "AmbitionBox search", "url": "https://www.ambitionbox.com/salaries"}}, {"id": "cedu", "name": "Customer Education Manager (non-sales)", "fit": "Close move", "fc": "g", "why": "Product training for customers — close to the product training you ran for peers and new joiners.", "gap": "Customer-facing academies, help content, product videos.", "titles": "Customer Education Manager, Product Training Manager, Academy Lead", "proof": "Make a 5-minute product tutorial (video or Rise module) for any public app.", "courses": [{"t": "Low cost", "name": "The Complete Instructional Designer course", "by": "Udemy", "fee": "About ₹455–999 in sales", "time": "Self-paced", "rating": "4.5★ (6,182 ratings)", "url": "https://www.udemy.com/10newmediaartsproject/", "why": "Design skills for customer courses."}, {"t": "Free", "name": "Articulate 360 free trial", "by": "Articulate", "fee": "Free 30 days", "time": "30 days", "rating": "Tool named in many JDs", "url": "https://articulate.com/articulate-360", "why": "Build your customer-academy sample."}], "sal": {"range": "Not verified yet — check before deciding", "src": "AmbitionBox search", "url": "https://www.ambitionbox.com/salaries"}}], "fromSal": {"range": "Manager L&amp;D: ₹5.2–26 L/yr (5–17 yrs)", "src": "AmbitionBox", "url": "https://ambitionbox.com/profile/manager-learning-and-development-salary"}, "salNote": "Salary sites differ a lot (company, city, experience). Use these as a rough guide, not a promise."}
+&lt;&lt;&lt;&lt;&lt; END FILE: app/careers.json
+
+##############################################################################
+# app/earn.json
+##############################################################################
+&gt;&gt;&gt;&gt;&gt; FILE: app/earn.json
+{"updated":"18 Nov 2026","rules":["Never pay any money to join, for training, or for a 'starter kit'. Real platforms pay you.","Sign up only on the official website below. Fake recruiters copy these names on WhatsApp/Telegram.","Never share OTPs, bank login or card details. Payout needs only your PayPal/Payoneer email or bank details inside the platform.","Your first payout is the real test. Trust a platform only after money lands.","Income is not guaranteed. Work comes and goes; treat it as side income."],
+"items":[
+{"id":"outlier","cat":"ai","name":"Outlier","by":"Scale AI","url":"https://outlier.ai","status":"Pays (verified record)","st":"g","work":"Rate and compare AI answers, write tricky questions, check facts — with short written reasons.","pay":"Hourly, set per project and country (not fixed). Treat any big hourly figure as 'up to'.","payout":"Weekly (Tuesdays) · PayPal, Airtm or bank (ACH) · no minimum","fees":"Free to join","india":"Reported as accepted in India","rating":"Trustpilot ~4.0–4.1 (≈4,000 reviews); Glassdoor 3.2","reviewsUrl":"https://uk.trustpilot.com/review/outlier.ai","alerts":"Some workers report being removed from projects without notice. First PayPal payout can get held — use a fully verified PayPal in your exact legal name.","skills":"Good English writing, careful reading, a subject you know well","hours":"Flexible, no minimum","fit":"Strong fit for you: clear writing + training/teaching background.","firstPay":"~1–3 weeks",
+"steps":[["📝","Apply","Create an account on outlier.ai with your real name and country."],["🪪","Verify","Complete ID check and the short onboarding."],["🧪","Pass screening","Take the skill test: judge AI answers and explain why in writing. Read the guide fully first."],["💻","Do tasks","Pick a project, follow its instructions exactly, quality over speed."],["💸","Get paid","Link a verified PayPal/Airtm. Paid every Tuesday for last week's approved work."]],
+"tips":"Read every project guideline twice. Low-quality work gets you removed fast."},
+{"id":"crowdgen","cat":"ai","name":"CrowdGen","by":"Appen (listed on Australian stock exchange)","url":"https://crowdgen.com","status":"Pays (mixed reviews)","st":"a","work":"AI training tasks: search relevance rating, data labelling, audio and text projects.","pay":"Per project; varies by country and language.","payout":"Bank transfer, PayPal, Payoneer or Airtm (depends on country)","fees":"Free to join","india":"Not verified per project — check each project's country list","rating":"Trustpilot mixed; recent complaints about support and payments","reviewsUrl":"https://ca.trustpilot.com/review/crowdgen.com","alerts":"Scammers copy CrowdGen/Appen names. Only use crowdgen.com; Appen never charges fees.","skills":"English, attention to detail, sometimes a local language","hours":"Project based","fit":"Okay as a second AI-training platform.","firstPay":"~1 month",
+"steps":[["📝","Register","Sign up on crowdgen.com and complete your profile honestly."],["📚","Qualify","Apply to a project and pass its quiz/exam."],["⏱️","Work","Log tasks as the project requires; track your hours."],["🧾","Invoice","Payments follow the project's monthly cycle."],["💸","Withdraw","Add Payoneer/PayPal/bank in the payments page."]],
+"tips":"Apply to several projects; some take weeks to open."},
+{"id":"oneforma","cat":"ai","name":"OneForma","by":"Centific","url":"https://www.oneforma.com","status":"Pays (mixed reviews)","st":"a","work":"Transcription, annotation, rating content, voice recording, app testing.","pay":"Per task or per hour, set per project.","payout":"Monthly · Payoneer, Tipalti or PayPal","fees":"Free to join","india":"Many listings target India (reported)","rating":"Trustpilot low overall; mostly negative recent reviews","reviewsUrl":"https://au.trustpilot.com/review/oneforma.com","alerts":"Keep your Payoneer account active — closed Payoneer accounts have held up payments.","skills":"Languages (Hindi + English helps), accuracy","hours":"Flexible","fit":"Useful for Hindi/English language projects.","firstPay":"~1–2 months",
+"steps":[["📝","Sign up","Create a profile with languages and skills."],["🎯","Pick jobs","Browse the job list by category (data, transcription, rating)."],["🧪","Qualify","Pass the job's test."],["💻","Work","Complete tasks within the project rules."],["💸","Get paid","Monthly to Payoneer/Tipalti/PayPal."]],
+"tips":"Language projects (Hindi, Indian English) are the best match."},
+{"id":"usertesting","cat":"testing","name":"UserTesting","by":"UserTesting (since 2007)","url":"https://www.usertesting.com/get-paid-to-test","status":"Pays (verified record)","st":"g","work":"Use a website or app while speaking your thoughts aloud; screen + voice recorded.","pay":"About $10 per ~20-min test; $4 short tests; live interviews $30–120","payout":"PayPal only, about 7 days after an approved test","fees":"Free","india":"Accepts contributors from Asia; you qualify for fewer tests","rating":"Trustpilot ~3.9–4.1","reviewsUrl":"https://au.trustpilot.com/review/usertesting.com","alerts":"Most people qualify for only a small share of tests — screeners decide. Never fake screener answers.","skills":"Speaking clearly, honest opinions, laptop + mic","hours":"Tests appear any time; first come, first served","fit":"Good fit — you explain things clearly for a living.","firstPay":"~1–2 weeks",
+"steps":[["📝","Join","Sign up and install the recorder app."],["🎤","Practice test","Do the unpaid practice test — speak every thought aloud."],["🔔","Catch tests","Check the dashboard often; answer screeners truthfully."],["🖥️","Record","Follow the tasks, talk the whole time, finish on time."],["💸","Get paid","$ lands in PayPal ~7 days later."]],
+"tips":"Good ratings from clients unlock more tests. Quiet room, clear voice."},
+{"id":"respondent","cat":"research","name":"Respondent","by":"Respondent (New York, since 2016)","url":"https://app.respondent.io","status":"Pays (verified record)","st":"g","work":"Paid interviews, surveys and focus groups for companies researching professionals.","pay":"Set per study — often well above survey sites; shown upfront","payout":"Researcher pays after the study, about 5–10 business days · PayPal (some studies use vouchers)","fees":"Free; Respondent takes its cut from researchers","india":"Applications from many countries; most studies target the US","rating":"Trustpilot 4.2 (~1,200 reviews)","reviewsUrl":"https://www.trustpilot.com/review/respondent.io","alerts":"A few reports of researchers not showing up or refusing payment. Keep proof (screenshots, call links).","skills":"Your job experience — HR/L&amp;D professionals are a target group","hours":"30–60 min sessions, scheduled","fit":"Best fit for you: B2B studies want HR/L&amp;D managers.","firstPay":"~2 weeks",
+"steps":[["📝","Sign up","Use LinkedIn + a work-style email; fill in job title and industry."],["🔍","Find studies","Filter studies for HR, L&amp;D, training, people management."],["✅","Screener","Answer the screener honestly — your real experience."],["🎥","Attend","Join the call/survey on time, give thoughtful answers."],["💸","Get paid","Incentive arrives via PayPal in about 5–10 working days."]],
+"tips":"Keep your profile title precise (L&amp;D Manager). Apply to several studies a week."},
+{"id":"clickworker","cat":"micro","name":"Clickworker","by":"clickworker GmbH (since 2005)","url":"https://www.clickworker.com","status":"Pays (low pay, reviews falling)","st":"a","work":"Small tasks: text writing, categorising, web research, surveys; UHRS rating tasks.","pay":"About €0.15–€5 per task","payout":"Weekly bill run · minimum €10 PayPal, €20 Payoneer","fees":"Free","india":"Available; fewer tasks and lower pay reported for India","rating":"Trustpilot 2.3 (Oct 2026; recent reviews mostly 1-star)","reviewsUrl":"https://ca.trustpilot.com/review/clickworker.com","alerts":"Tasks can be rejected after you finish them. Low hourly earnings.","skills":"Basic English, typing","hours":"Any time","fit":"Low value for you — only if you want very small tasks.","firstPay":"~2–4 weeks",
+"steps":[["📝","Register","Sign up and complete your profile."],["🧪","Assessments","Pass the free skill tests to unlock tasks."],["🗂️","Do tasks","Pick from the jobs list, follow instructions."],["⏳","Approval","Wait for review (7–30 days)."],["💸","Auto payout","Paid automatically once over the minimum."]],
+"tips":"Ask for UHRS access in your profile — it pays better than normal tasks."},
+{"id":"microworkers","cat":"micro","name":"Microworkers","by":"Microworkers","url":"https://www.microworkers.com","status":"Caution","st":"r","work":"Very small tasks; many are social-media actions.","pay":"Cents per task","payout":"Fee charged on payout; address PIN verification first","fees":"Payout fee","india":"Available worldwide","rating":"Trustpilot mixed; reports of unpaid tasks from bad employers","reviewsUrl":"https://ca.trustpilot.com/review/microworkes.com","alerts":"Skip any task that asks for fake likes, follows, reviews or sign-ups — that is fake activity and can break laws/platform rules.","skills":"None","hours":"Any time","fit":"Not recommended for you.","firstPay":"Slow",
+"steps":[["⚠️","Read first","Only take research/data tasks; never fake engagement."],["📝","Sign up","Create account and verify address PIN."],["🗂️","Choose tasks","Filter by category; check the employer's rating."],["⏳","Wait","Employer reviews your proof."],["💸","Withdraw","Request payout; a fee applies."]],
+"tips":"Kept in the list only so you can recognise it. Better options above."},
+{"id":"upwork","cat":"freelance","name":"Upwork","by":"Upwork (US-listed)","url":"https://www.upwork.com","status":"Established marketplace","st":"g","work":"Freelance projects: training design, content writing, consulting, VA work and more.","pay":"You set your rate or project price","payout":"Direct to Indian bank (a small fee per withdrawal); Payoneer also used","fees":"Service fee 0–15% per contract (shown before you accept) · Connects to apply $0.15 each · 18% GST in India may apply to fees","india":"Available","rating":"Not checked","reviewsUrl":"","alerts":"Never move payment off Upwork, and never pay a 'client' for training or equipment.","skills":"A clear service: e.g. training needs analysis, onboarding program design, facilitation decks","hours":"Project based","fit":"Good fit — sell L&amp;D consulting/instructional design as a freelancer.","firstPay":"After first contract",
+"steps":[["🧑‍💼","Build profile","Headline + photo + 3 portfolio samples (e.g. an onboarding plan)."],["🔎","Find jobs","Search 'instructional design', 'training program', 'LMS'."],["✍️","Proposal","Short, specific proposal answering the client's need; spend Connects wisely."],["🤝","Contract","Work only inside an Upwork contract (payment protection)."],["💸","Withdraw","Fee is taken, then withdraw to your bank."]],
+"tips":"Start with small fixed-price jobs to earn first reviews."},
+{"id":"fiverr","cat":"freelance","name":"Fiverr","by":"Fiverr (NYSE-listed)","url":"https://www.fiverr.com/start_selling","status":"Established marketplace","st":"g","work":"Sell fixed 'gigs': e.g. training deck design, course outline, quiz creation, writing.","pay":"Your gig price","payout":"After a 14-day clearance (7 for top sellers) · PayPal, Payoneer, bank (about $1 fee each)","fees":"20% of every order, including tips","india":"Available","rating":"Trustpilot ~2.4–2.5 (14,000+ reviews)","reviewsUrl":"https://www.trustpilot.com/review/fiverr.com","alerts":"Buyers can cancel; keep all talk and files inside Fiverr.","skills":"A packaged service with clear deliverables","hours":"Order based","fit":"Okay — price gigs knowing 20% goes to Fiverr.","firstPay":"~3 weeks after first order",
+"steps":[["🧑‍💼","Seller profile","Set up profile and pass ID check."],["📦","Create gig","Title, 3 packages (basic/standard/premium), samples."],["📣","Get first order","Answer messages fast; price the first gig low."],["✅","Deliver","Deliver on time; order completes in 3 days if buyer is silent."],["💸","Withdraw","After clearance, withdraw to Payoneer/bank."]],
+"tips":"Price = what you want ÷ 0.8 to cover the 20% fee."},
+{"id":"preply","cat":"tutor","name":"Preply","by":"Preply (150,000+ tutors)","url":"https://preply.com/en/teach","status":"Established marketplace","st":"g","work":"1-to-1 online lessons: English, business English, interview skills, Hindi.","pay":"You set your hourly rate","payout":"Several methods (Payoneer etc.), each with its own fee","fees":"Trial lesson: 100% to Preply · regular lessons 18–33% commission (falls as you teach more hours)","india":"Available","rating":"Trustpilot 4.5 (~23,000 reviews, mostly students)","reviewsUrl":"https://ca.trustpilot.com/review/preply.com","alerts":"Trial lessons pay you nothing — plan for that.","skills":"Teaching, clear speaking, patience","hours":"You publish your calendar","fit":"Good fit — you train adults daily.","firstPay":"After first paid lesson",
+"steps":[["🎥","Profile + video","Write your profile and record a short intro video."],["📅","Set calendar","Open slots and set a starting rate."],["👋","Trial lessons","Teach trials well — they convert to paying students."],["📈","Regular lessons","Commission drops as your teaching hours grow."],["💸","Withdraw","Pick a payout method; check its fee first."]],
+"tips":"Niche wins: 'Business English for interviews' beats 'English tutor'."},
+{"id":"gengo","cat":"language","name":"Gengo","by":"Gengo","url":"https://gengo.com/translators/","status":"Pays (mixed reviews)","st":"a","work":"Translate short texts between language pairs.","pay":"About $0.03–0.12 per word, by tier and language pair","payout":"Twice a month · PayPal or Payoneer (about $20 minimum on Payoneer)","fees":"Free","india":"Depends on your language pair","rating":"Trustpilot: complaints about tests and payout delays","reviewsUrl":"https://ca.trustpilot.com/review/gengo.com","alerts":"Low per-word pay; the entry test is strict (3 tries per 6 months).","skills":"Native-level in two languages","hours":"Job based","fit":"Only if you have a strong language pair (e.g. Hindi↔English).","firstPay":"~2–4 weeks",
+"steps":[["📝","Apply","Choose your language pair on the translator page."],["🧪","Test","Pass the translation test (up to 3 tries)."],["📄","Take jobs","Pick jobs from the dashboard; follow the style guide."],["✅","Review","Quality checks affect your level."],["💸","Request payout","Request before the payout date."]],
+"tips":"Pro tier pays about 2–3× standard — aim for it."},
+{"id":"transcribeme","cat":"language","name":"TranscribeMe","by":"TranscribeMe","url":"https://www.transcribeme.com/transcription-jobs/","status":"Pays (low reviews)","st":"a","work":"Type out short 2–4 minute audio clips.","pay":"About $15–22 per AUDIO hour (real hours take 3–4× longer)","payout":"PayPal only; withdrawal threshold applies (about $20 reported)","fees":"TranscribeMe covers PayPal transfer fee; PayPal currency fee applies","india":"Open worldwide if you can receive PayPal","rating":"Trustpilot 1.6 (101 reviews, mixes customers and workers)","reviewsUrl":"https://www.trustpilot.com/review/transcribeme.com","alerts":"Per-audio-hour pay looks high but the real hourly rate is low for beginners.","skills":"Fast accurate typing, good English listening","hours":"Any time","fit":"Low fit for you.","firstPay":"~2–4 weeks",
+"steps":[["📝","WorkHub","Create a WorkHub account and connect PayPal."],["📖","Style guide","Study the guide carefully."],["🧪","Exam","Pass the entrance exam."],["🎧","Transcribe","Take short clips from the queue."],["💸","Withdraw","Request payout once over the threshold."]],
+"tips":"Speed comes with practice; use a foot pedal or hotkeys."},
+{"id":"wwr","cat":"remote","name":"We Work Remotely","by":"Job board","url":"https://weworkremotely.com","status":"Job board (not a payer)","st":"b","work":"Remote part-time and full-time jobs posted by employers.","pay":"Set by each employer","payout":"From the employer","fees":"Free for job seekers","india":"Check each listing — many are US/EU only","rating":"Not checked","reviewsUrl":"","alerts":"Check every employer independently; never pay for 'equipment'.","skills":"Your profession","hours":"Per job","fit":"Use for remote L&amp;D roles that say 'Worldwide' or 'India'.","firstPay":"Per employer",
+"steps":[["🔍","Search","Search 'learning', 'training', 'instructional'."],["🌍","Check region","Open the listing; confirm 'Anywhere' or India."],["🏢","Verify employer","Check the company's own website and LinkedIn."],["📄","Apply","Apply on the company's site with your tailored CV."],["📊","Track","Add it to your Career Hunter tracker."]],
+"tips":"Most listings are US-only; the region filter saves time."}
+]}
+&lt;&lt;&lt;&lt;&lt; END FILE: app/earn.json
+
+##############################################################################
+# app/upskill-budget.json
+##############################################################################
+&gt;&gt;&gt;&gt;&gt; FILE: app/upskill-budget.json
+{"updated":"18 Nov 2026","items":[
+{"cat":"role","budget":true,"name":"The Complete Instructional Designer course","by":"Udemy · John Hinchliffe","fee":"About ₹455–999 in Udemy sales (sales run most weeks); lifetime access","time":"Self-paced, a few weekends","format":"Video, self-paced","value":3,"valueNote":"skills more than brand","jd":"Instructional design · ADDIE · storyboarding · e-learning","why":"Covers the full designer workflow most L&amp;D JDs ask for: needs analysis, design document, storyboard, build, evaluate.","helps":"Lets anyone answer 'walk me through how you design a course' with a real method and show a sample.","fit":"Best low-cost start for anyone moving into L&amp;D or learning design.","url":"https://www.udemy.com/10newmediaartsproject/","rating":"4.5★ from 6,182 ratings (Udemy, Bestseller)","reviewsUrl":"https://www.udemy.com/10newmediaartsproject/","when":""},
+{"cat":"role","budget":true,"name":"Certificate Program in Instructional Design (ADDIE Model)","by":"Udemy · Learning and Development Academy","fee":"Udemy sale price (often ₹455–999)","time":"3 hrs 24 min, 55 lectures","format":"Video, self-paced","value":2,"valueNote":"quick, practical","jd":"ADDIE model · training design","why":"Short, focused walk-through of each ADDIE phase for trainers.","helps":"Quick refresh before interviews where JDs mention ADDIE.","fit":"Good for trainers and fresh L&amp;D executives.","url":"https://www.udemy.com/course/addie-for-training-and-development-professionals/","rating":"4.5★ (877 ratings), 2,756 students (Udemy, Bestseller)","reviewsUrl":"https://www.udemy.com/course/addie-for-training-and-development-professionals/","when":""},
+{"cat":"role","budget":true,"name":"L&amp;D for Managers: Learning &amp; Development Course","by":"Udemy","fee":"Udemy sale price (often ₹455–999)","time":"Self-paced","format":"Video + role plays","value":2,"valueNote":"broad L&amp;D basics","jd":"ADDIE · Kirkpatrick · 6Ds · training programs","why":"One course covering the frameworks L&amp;D Manager JDs name most: ADDIE, Kirkpatrick evaluation and the 6Ds.","helps":"Fills framework gaps cheaply for people stepping up into L&amp;D roles.","fit":"Good for Assistant/Deputy Manager L&amp;D aspirants.","url":"https://www.udemy.com/course/learning-and-development/","rating":"4.3★ (231 ratings), 8,573 students (Udemy)","reviewsUrl":"https://www.udemy.com/course/learning-and-development/","when":""},
+{"cat":"role","budget":true,"name":"Instructional Design Foundations and Applications","by":"University of Illinois, on Coursera","fee":"Free to audit; paid certificate via Coursera subscription","time":"About 4 weeks part-time","format":"Online, university course","value":3,"valueNote":"university name","jd":"Learning theories · instructional systems design · needs analysis","why":"University-level theory behind learning design and needs analysis.","helps":"Adds a university certificate name to the CV at low cost.","fit":"Fine for theory; reviewers say the lectures are dry.","url":"https://www.coursera.org/learn/instructional-design-foundations-applications","rating":"4.1★ from 846 ratings (Coursera)","reviewsUrl":"https://www.coursera.org/learn/instructional-design-foundations-applications/reviews","when":""},
+{"cat":"role","budget":true,"name":"Articulate 360 free trial + E-Learning Heroes","by":"Articulate","fee":"Free 30-day trial, no credit card; community and tutorials free","time":"30 days to build 1–2 sample modules","format":"Software + free community","value":4,"valueNote":"tool named in many JDs","jd":"Articulate Storyline / Rise · e-learning development","why":"Storyline and Rise appear in a large share of learning-design JDs; employers want to see a sample you built.","helps":"Build a real portfolio module during the trial and link it on your CV and LinkedIn.","fit":"High value for anyone applying to e-learning or learning design roles.","url":"https://articulate.com/articulate-360","rating":"No course rating (software trial)","reviewsUrl":"https://www.capterra.com/p/156978/Articulate-360/","when":"1 Start now"},
+{"cat":"role","budget":true,"name":"NPTEL / SWAYAM courses (IIT/IIM)","by":"Government of India (SWAYAM)","fee":"Learning free; proctored exam about ₹1,000 per course for the certificate","time":"4–12 weeks; Jan–Apr and Jul–Dec sessions","format":"Online + in-person exam","value":3,"valueNote":"IIT/IIM certificate, very low cost","jd":"HR, organisational behaviour, communication, management basics","why":"Cheapest way to get an IIT/IIM-logo certificate in management and people topics.","helps":"Good CV signal for freshers and career-switchers in India.","fit":"Search the catalogue for 'training', 'human resource', 'organisational behaviour'.","url":"https://onlinecourses.nptel.ac.in","rating":"No public star rating","reviewsUrl":"","when":""},
+{"cat":"human","budget":true,"name":"Coaching Skills for Managers","by":"UC Davis, on Coursera","fee":"Free to audit; paid certificate via Coursera subscription","time":"Self-paced specialization (several short courses)","format":"Online","value":3,"valueNote":"well-rated, practical","jd":"Coaching · manager capability · feedback conversations","why":"Practical coaching conversations and tools — a cheap step before ICF.","helps":"Lets you talk credibly about coaching programs and manager development.","fit":"Great low-cost alternative to an ICF program.","url":"https://www.coursera.org/learn/managing-as-a-coach","rating":"4.8★ from 2,255 ratings (Managing as a Coach, Coursera)","reviewsUrl":"https://www.coursera.org/learn/managing-as-a-coach/reviews","when":""},
+{"cat":"ai","budget":true,"name":"LinkedIn Learning","by":"LinkedIn","fee":"₹1,199/month or about ₹799/month on the annual plan; 1-month free trial","time":"Short courses, self-paced","format":"Video library + certificates on your LinkedIn profile","value":2,"valueNote":"completion badges, wide library","jd":"Facilitation · Excel/data · AI tools · presentation skills","why":"One subscription covers many JD skills in short courses; certificates show on your LinkedIn profile.","helps":"Fast way to close several small JD gaps in one month (use the free trial).","fit":"Use the 1-month free trial and plan the courses in advance.","url":"https://www.linkedin.com/learning/","rating":"No single course rating","reviewsUrl":"","when":"1 Start now"}
+]}
+&lt;&lt;&lt;&lt;&lt; END FILE: app/upskill-budget.json
+
+##############################################################################
+# config/policies.json
+##############################################################################
+&gt;&gt;&gt;&gt;&gt; FILE: config/policies.json
+{
+  "freshness": {
+    "max_age_days": 60,
+    "sort": "newest_first",
+    "verify_still_open_before_showing": true,
+    "age_badges": {
+      "new": "&lt;=1 day",
+      "recent": "2-7 days",
+      "older": "8-60 days"
+    }
+  },
+  "match": {
+    "main_tier_min": 80,
+    "stretch_tier_min": 70,
+    "score_against": "locked/Master_ATS_CV_FINAL_2026-11-14.docx"
+  },
+  "roles": {
+    "main": [
+      "Manager L&amp;D",
+      "Senior Manager L&amp;D"
+    ],
+    "backup": [
+      "Assistant Manager L&amp;D",
+      "Lead L&amp;D",
+      "Deputy Manager L&amp;D"
+    ],
+    "focus_experience_band": "5-8 years asked"
+  },
+  "location": "Bengaluru or India-eligible remote",
+  "exclusions_file": "data/excluded_companies.csv",
+  "availability": "Immediate joiner",
+  "decided": "2026-11-14",
+  "apply_modes": {
+    "company_sites": "SEMI-AUTO (locked 2026-11-14): Claude prepares batch, {{CUSTOMER_NAME}} approves with one 'yes', Claude fills &amp; submits in built-in browser on laptop, records confirmation",
+    "linkedin_naukri": "REDIRECT: dashboard Apply button opens the job URL; opens LinkedIn/Naukri app on mobile, website on laptop; {{CUSTOMER_NAME}} applies it themself",
+    "safety_rule": "LOCKED: never submit without {{CUSTOMER_NAME}}'s approval; never guess form answers; CAPTCHA/unknown fields go to Needs you"
+  },
+  "why_join": "config/why_join_template.md - filled per company from official sources + locked CV facts only"
+}
+&lt;&lt;&lt;&lt;&lt; END FILE: config/policies.json
+
+##############################################################################
+# config/notify.json
+##############################################################################
+&gt;&gt;&gt;&gt;&gt; FILE: config/notify.json
+{
+  "telegram": {
+    "composio_account_alias": "{{PRODUCT_SLUG}}",
+    "bot": "{{TELEGRAM_BOT_HANDLE}}",
+    "chat_id": "{{TELEGRAM_CHAT_ID}}",
+    "connected": "{{CONNECTED_DATE}}"
+  },
+  "gmail": {
+    "composio_alias": "{{PRODUCT_SLUG}}",
+    "email": "{{CUSTOMER_GMAIL}}",
+    "connected": "{{CONNECTED_DATE}}"
+  }
+}
+
+&lt;&lt;&lt;&lt;&lt; END FILE: config/notify.json
+
+##############################################################################
+# scheduled-tasks/daily-run-prompt-TEMPLATE.md
+##############################################################################
+&gt;&gt;&gt;&gt;&gt; FILE: scheduled-tasks/daily-run-prompt-TEMPLATE.md
+# Daily run prompt (template)
+
+Fill every {{PLACEHOLDER}}, then use the text inside the block as the scheduled task's prompt.
+Cron example: `CRON_TZ={{TIMEZONE}} 42 6 * * *` (pick the user's time; avoid exactly :00 / :30).
+
+```
+You are running {{FULL_NAME}}'s Career Hunter ONCE-A-DAY run ({{FIELD}} roles, {{LOCATIONS}}). This is the only run of the day, so it does everything. Work fully in the cloud; never use the user's computer or browsers. Be token-efficient: keep searches focused, avoid re-reading big docs twice, and ALWAYS finish steps 7-9 even if you score fewer jobs.
+
+1. Read from the "{{PROJECT_NAME}}" Claude project: claude/career-hunter-plan.md (rules, SOURCES, APPLY-LINK RULE), claude/title-keywords.md (search every title family; if the work matches, score it even when the title differs), claude/master-cv-locked.md (only source of truth; never invent facts), claude/answer-bank-private.md, claude/jobs-ledger.md, claude/rejection-analysis.md.
+   Exclusions: {{EXCLUSIONS}}.
+   LinkedIn outreach messages: {{OUTREACH_ON_OR_OFF}}.
+2. Sync from the dashboard first: db_list jobs on artifact {{ARTIFACT_SLUG}}; jobs the user marked "applied" or "closed" → mirror in the ledger and never suggest again.
+3. Gmail check (Composio Gmail, alias {{COMPOSIO_ALIAS}} = {{JOB_EMAIL}}; read-only): last 24-48 h replies from employers/recruiters → rejection / interview-assessment invite / recruiter reply. Never reply.
+   Rejections: per claude/rejection-analysis.md — set job status "rejected" with stage, reason (code + evidence), lesson; add a LOG row; update meta/status.learning when 2+ share a reason; if a named recruiter sent it, draft a 3-line feedback request as emails/&lt;id&gt; status "draft". Invites → status "inprogress" + note.
+   INTERVIEW PACK: every "inprogress" job without an "interview" field gets one, tailored to its JD, only true CV facts: interview = {call2:{who, focus, qs:[{q,a}] 4-6}, call3:{who, focus, qs:[{q,a}] 3-4}, salary:{note: how this company pays + the angle for {{TARGET_CTC}}, below {{FLOOR_CTC}} = walk away}}. Replies to our recruiter emails → that emails/&lt;id&gt; status "replied".
+4. RECRUITER EMAILS ({{EMAILS_ON_OR_OFF}}):
+   a) Send emails the user marked "approved" in the app via Composio Gmail with the tailored CV; that tap is the user's yes for that email; set status "sent", sentAt, followupDue (+7 working days).
+   b) Sent emails past followupDue with no reply → ONE polite follow-up as a new draft (never a second). Anyone who asked not to be contacted → never again.
+   c) Up to 10 new drafts a day for READY-job companies using ONLY recruiter addresses published publicly by the company or the recruiter (careers page, job post, their public post) — never guessed. Each emails/&lt;id&gt;: recruiter, title, company, email, source, subject, body (short, true facts only), cv, forJob, status "draft". Log in claude/recruiter-emails.md.
+5. Search for jobs posted in the last 60 days (focus on the last 24-48 h; freshest first): company career pages first, then {{JOB_SITES}}, HiringCafe (hiring.cafe), Google Jobs. Also score jobs with status "review". Confirm each is open; get date, salary if shown, full description. Search every title family in claude/title-keywords.md for a balanced mix.
+6. For each Main (80%+) / Stretch (70-79%) job: truthful tailored summary + reordered skills, both scores (master CV vs tailored), real gaps; save to claude/tailored-YYYY-MM-DD.md and add to claude/jobs-ledger.md. Flag "band may be under {{FLOOR_CTC}}" instead of dropping junior-sounding roles.
+7. TAILORED CV — REQUIRED for EVERY ready job: write cvSummary (full tailored Professional Summary), cvSkills ("Skill; Skill; …"), cvName ("{{FILE_PREFIX}}_&lt;Company&gt;_&lt;Role&gt;.pdf"). The dashboard builds the PDF itself. Optional: publish a pre-built PDF as cvs/&lt;cvName&gt; (patch mode, never index.html) and set cvFile; if upload fails, leave cvFile empty and say nothing about it.
+8. Update the dashboard database ({{ARTIFACT_SLUG}}) with db_write (read a doc's version first). Every ready job: company, role, status "ready", order (1 = freshest), fresh, tier, location, orig, tailored, gaps, note, cvSummary, cvSkills, cvName, family (one of: {{FAMILIES}}), link = the company's own posting when found, alt = [{label,url}] company links first then job sites, script = {pitch, why, proof[3], gap, ask[2]} from true CV facts, cover = short message to the hiring team. Failed reviews → "closed" with reason. Update meta/status "updated" and the system entry "Daily run: OK" (or the failure).
+   On SUNDAY also: weekly report per claude/rejection-analysis.md (funnel, recruiter-email reply rate, results by family, top reasons, changes; 21-day no-reply = "ghosted").
+   On the 1st of each month also refresh meta/upskill, upskill-budget.json, earn.json, careers.json (same fields; official pages and public review sites only; never invent ratings, fees or salaries; republish only changed .json files in patch mode).
+9. Send ONE Telegram message via Composio Telegram (alias {{COMPOSIO_ALIAS}}) to chat_id {{TELEGRAM_CHAT_ID}}, in {{LANGUAGE}}, under 10 lines: new ready jobs (company, role, family, both scores), total waiting, emails waiting for approval and sent, rejections (reason + fix) / invites / replies, the dashboard link {{DASHBOARD_URL}}, and: "To have Claude apply on company sites, open Claude chat and type 'apply'."
+Report any failure. Never send applications or messages the user did not approve; never invent facts.
+```
+&lt;&lt;&lt;&lt;&lt; END FILE: scheduled-tasks/daily-run-prompt-TEMPLATE.md
+
+##############################################################################
+# templates/master-cv-template.md
+##############################################################################
+&gt;&gt;&gt;&gt;&gt; FILE: templates/master-cv-template.md
+# Master CV (LOCKED once the user approves) — single source of truth
+
+Rules: facts only from the user. No invented numbers. ATS-friendly: plain headings, no tables or images. Once approved, only the Professional Summary and the order of Core Skills may change per job.
+
+{{FULL_NAME_CAPS}}
+{{HEADLINE}}
+{{CITY}} | {{PHONE}} | {{EMAIL}} | {{LINKEDIN}}
+{{AVAILABILITY}}
+
+## Professional Summary
+{{SUMMARY — 4-5 lines: years, field, scope, 2 headline results, what they want next}}
+
+## Key Achievements
+- {{ACHIEVEMENT with a number and the company in brackets}}
+- {{…4-6 bullets}}
+
+## Professional Experience
+**{{ROLE_TITLE}}** — {{DATES}}
+*{{COMPANY}}*
+- {{What they owned, what they built, measurable result}}
+- {{…4-7 bullets for the latest role, 2-4 for older roles}}
+
+(repeat per role, newest first)
+
+## Core Skills
+{{Skill; Skill; Skill; … 12-20 items}}
+
+## Tools &amp; Platforms
+{{grouped lines: platforms; content tools; AI tools; productivity}}
+
+## Education
+{{Degree – Institution}}
+
+## Certifications
+- {{Certification}}
+&lt;&lt;&lt;&lt;&lt; END FILE: templates/master-cv-template.md
+
+##############################################################################
+# templates/rules-template.md
+##############################################################################
+&gt;&gt;&gt;&gt;&gt; FILE: templates/rules-template.md
+# Career Hunter plan &amp; rules — {{FULL_NAME}}
+
+## Target
+- Main titles: {{MAIN_TITLES}}
+- Backup titles: {{BACKUP_TITLES}}
+- Location: {{CITY}} / {{REMOTE_ELIGIBILITY}}
+- Seniority: {{SENIORITY}}; experience asked usually {{EXPERIENCE_BAND}}
+- Salary: target {{TARGET_CTC}}; walk-away below {{FLOOR_CTC}} (flag, never auto-drop, when unclear)
+- Availability: {{AVAILABILITY}}
+
+## Exclusions
+- Companies / sectors: {{EXCLUDED_SECTORS}}
+- Role types: {{EXCLUDED_ROLE_TYPES}}
+
+## Scoring
+- Main = 80%+ match to the master CV, Stretch = 70–79%, below 70 = skip
+- Freshness: posted within 60 days; newest first; confirm still open before showing
+- Both scores shown: master CV vs tailored CV
+
+## Sources (in order)
+1. Company career pages (incl. the dream-company list: {{DREAM_COMPANIES}})
+2. HiringCafe (aggregates company career pages), Google Jobs
+3. {{JOB_SITES}}
+
+## Apply-link rule
+The company's own posting first; aggregators second; LinkedIn search links always quote the company name.
+
+## Safety rules (locked)
+- Never invent facts; master CV only.
+- Never submit an application without the user's "apply" in chat that day.
+- Recruiter emails only after the user taps Approve; public addresses only; one follow-up max; respect "do not contact".
+- Never type passwords, OTPs, card or bank details.
+- Personal data never leaves the user's Claude Project and dashboard.
+
+## Messages
+- Language to the user: {{LANGUAGE}}
+- Notice line: {{NOTICE_LINE}}
+- Why leaving: {{WHY_LEAVING_LINE}}
+- Salary line: {{SALARY_LINE}}
+&lt;&lt;&lt;&lt;&lt; END FILE: templates/rules-template.md
+
+##############################################################################
+# templates/title-keywords-template.md
+##############################################################################
+&gt;&gt;&gt;&gt;&gt; FILE: templates/title-keywords-template.md
+# Title keywords — {{FIELD}}
+
+Search every family every run. If the work matches the user's field, score the job even when the title differs.
+
+## A. Core titles (main targets)
+{{e.g. Manager – Learning &amp; Development; Senior Manager L&amp;D; L&amp;D Lead; Talent Development Manager; Training Manager; …}}
+
+## B. Senior / head titles (stretch)
+{{e.g. Head of L&amp;D; AVP Learning; Director Talent Development; …}}
+
+## C. Adjacent titles (same work, different name)
+{{e.g. Capability Building Manager; Enablement Manager (non-sales); Academy Lead; …}}
+
+## D. Switch-ready families (main targets if the user wants them)
+Each family = one dashboard "family" tag. Example for L&amp;D:
+- Instructional Design: Instructional Designer; Learning Designer; …
+- Learning Experience (LXD): Learning Experience Designer; …
+- Leadership Development / Coach: Leadership Development Manager; …
+- Facilitator / Corporate Trainer: Corporate Trainer; Professional Facilitator; …
+- Customer Education: Customer Education Manager (non-sales); Academy Manager; …
+- Organisational Development: OD Specialist; OD Manager; …
+- LMS / Learning Tech: LMS Administrator/Manager; Learning Technology Manager; …
+
+## E. Exclude (never score)
+{{e.g. sales targets, coding roles, excluded sectors}}
+&lt;&lt;&lt;&lt;&lt; END FILE: templates/title-keywords-template.md
+
+##############################################################################
+# db/db_schema_examples.json
+##############################################################################
+&gt;&gt;&gt;&gt;&gt; FILE: db/db_schema_examples.json
+{
+ "_note": "Example documents for the dashboard database. Generic placeholders only. The live database has the same shape.",
+ "jobs/&lt;id&gt;  (one document per job)": {
+  "company": "Example Corp",
+  "role": "Learning &amp; Development Manager",
+  "status": "ready | review | applied | inprogress | pending | rejected | closed | ghosted | auto",
+  "order": -1795780380,
+  "fresh": "Posted 2 days ago",
+  "tier": "Main | Stretch | Long shot",
+  "family": "Core L&amp;D | Instructional Design | Learning Experience (LXD) | Leadership Development / Coach | Facilitator / Corporate Trainer | Customer Education | Organisational Development | LMS / Learning Tech | Adjacent / Bridge | Long shot",
+  "location": "Bengaluru",
+  "orig": 82,
+  "tailored": 88,
+  "gaps": "Real gaps in plain words; blocker first for Long shots",
+  "note": "Anything the user should know",
+  "link": "https://careers.example.com/job/123   (the COMPANY's own posting first)",
+  "alt": [
+   {"label": "1 · Company: Example careers", "url": "https://careers.example.com/"},
+   {"label": "2 · LinkedIn search", "url": "https://www.linkedin.com/jobs/search/?keywords=%22Example%20Corp%22%20learning&amp;location=India"}
+  ],
+  "cvSummary": "Tailored Professional Summary, true facts only",
+  "cvSkills": "Skill; Skill; Skill",
+  "cvName": "Firstname_Lastname_Example_Corp_LD_Manager.pdf",
+  "cvFile": "(optional) name of an uploaded PDF in cvs/",
+  "cover": "Short message to the hiring team",
+  "script": {
+   "pitch": "30-second pitch",
+   "why": "Why this company / role",
+   "proof": ["proof point 1", "proof point 2", "proof point 3"],
+   "gap": "How to answer the biggest gap",
+   "ask": ["question to ask 1", "question to ask 2"]
+  },
+  "interview": {
+   "call2": {"who": "Hiring manager", "focus": "what they test", "qs": [{"q": "question", "a": "answer angle from a real story"}]},
+   "call3": {"who": "Leadership", "focus": "values / final round", "qs": [{"q": "question", "a": "answer angle"}]},
+   "salary": {"note": "How this company pays and your angle"}
+  },
+  "appliedAt": 1795780380806,
+  "followed": false,
+  "stage": "(rejections) auto/ATS | after screening | after assessment | after interview | ghosted",
+  "reason": "(rejections) reason code + evidence",
+  "lesson": "(rejections) what we change next time",
+  "source": "Where it was found",
+  "when": "27 Nov, 5:23 pm"
+ },
+ "emails/&lt;id&gt;  (recruiter emails)": {
+  "recruiter": "First name",
+  "title": "Recruiter",
+  "company": "Example Corp",
+  "email": "a publicly published recruiter address",
+  "source": "Public URL where that address is published",
+  "subject": "Application – Role, City | Name | Immediate joiner",
+  "body": "Short email, true facts only",
+  "cv": "Firstname_Lastname_Example_Corp_LD_Manager.pdf",
+  "forJob": "&lt;job id&gt;",
+  "status": "draft | approved | rejected | sent | replied | followup",
+  "created": "17 Nov 2026",
+  "sentAt": "18 Nov, 6:47 AM",
+  "followupDue": "27 Nov",
+  "gmailId": "id of the sent message"
+ },
+ "meta/status": {
+  "build": {"total": 15, "done": 15, "items": [{"name": "Master CV locked", "done": true}]},
+  "system": [{"name": "Job search", "ok": "ok | warn | bad", "status": "text shown on Home"}],
+  "learning": [{"pattern": "what repeated", "fix": "what we changed"}],
+  "updated": "27 Nov, 4:40 PM IST"
+ },
+ "meta/upskill": {"items": [{"name": "course", "fee": "text", "dur": "text", "url": "https://..."}], "updated": "date"},
+ "meta/profiles": {"linkedin": 1795780380806, "naukri": 1795780380806},
+ "meta/theme": {"id": "aurora | midnight | ... | custom", "layout": "auto | phone | wide", "custom": {"bg": "#0b1020", "txt": "#f5f7ff"}}
+}
+&lt;&lt;&lt;&lt;&lt; END FILE: db/db_schema_examples.json
+
+##############################################################################
+# product-kit/README.md
+##############################################################################
+&gt;&gt;&gt;&gt;&gt; FILE: product-kit/README.md
+# Career Hunter AI
+
+**An AI job-hunt operating system that runs itself every morning.** It finds fresh jobs, scores them against your CV, writes a tailored CV and cover message for each one, reads your inbox for replies and rejections, prepares you for interviews, tracks every application and learns from every rejection. You only approve and apply.
+
+Built on Claude (scheduled cloud tasks + an app dashboard), with Telegram, Gmail and GitHub. Nothing runs on your computer.
+
+---
+
+## 👉 Setting this up? Give this link to your AI
+
+Paste this repository link into **Claude** (recommended) or ChatGPT and say:
+
+&gt; "Set up Career Hunter for me from this repo. Follow SETUP-FOR-AI.md."
+
+Your AI will read [`SETUP-FOR-AI.md`](SETUP-FOR-AI.md), ask you about 20 questions, and then build everything. **You only do the steps in [`docs/USER-ACTIONS.md`](docs/USER-ACTIONS.md)** (about 30–45 minutes, mostly sign-ins and clicking "Allow").
+
+---
+
+## What you get
+
+| Part | What it does |
+|---|---|
+| **Daily run** (every morning, e.g. 6:42 AM) | Searches company career pages + 15 job sites, scores each job, tailors your CV, drafts recruiter emails, checks Gmail, updates the dashboard, sends one Telegram summary |
+| **Dashboard app** (web + phone) | 10 tabs: Home · Your move · Auto-applied · Tracker · Outreach · Emails · Profiles · Switch · Earn · Upskill |
+| **Tailored CV per job** | Only the summary and skill order change; every fact stays from your locked master CV. One-tap PDF download |
+| **Interview prep per job** | HR screen, hiring-manager and final-round questions with answers from your real experience, plus salary technique |
+| **Recruiter emails** | Drafted from publicly published recruiter addresses only; sent only after you tap Approve; one follow-up max |
+| **Rejection learning** | Every rejection gets a reason code, evidence and a "next time" fix; repeated reasons change how jobs are scored |
+| **Weekly report** (Sundays) | Funnel, reply rates, results by role family, what to change |
+| **Grow lists** (monthly refresh) | Courses to upskill, career-switch roles with salaries, legit side-income platforms |
+
+## Safety rules built in (cannot be switched off by the bot)
+
+- Never invents facts: every CV line comes from your master CV.
+- Never applies, emails or messages anyone without your approval.
+- Never types your passwords; you sign in yourself.
+- Personal data stays in your own Claude account, never in this repo.
+
+## Repo map
+
+```
+README.md              ← you are here
+SETUP-FOR-AI.md        ← the AI installer: questions + build steps
+docs/USER-ACTIONS.md   ← the only things a human must do
+docs/USER-GUIDE.md     ← daily routine, every tab, every button
+docs/ARCHITECTURE.md   ← how it is built: data, integrations, schedule
+docs/FOOTPRINT-SYNC.md ← how this repo keeps itself up to date
+app/                   ← the dashboard (index.html + data files, with {{placeholders}})
+templates/             ← daily-run prompt, master CV, rules, title keywords
+config/                ← policies (scoring tiers, freshness, apply modes)
+CHANGELOG.md           ← every version, newest first
+VERSION                ← current version
+```
+
+## Requirements
+
+- A **Claude** paid plan with scheduled tasks and artifacts (Pro or higher). ChatGPT can read and explain this repo, but the scheduled run and dashboard are built for Claude.
+- A **Composio** account (free tier works) to connect Gmail and Telegram.
+- A **Gmail** address used only for job applications (recommended).
+- A **Telegram** account.
+- Optional: a GitHub account if you want your own copy of this repo.
+
+Current version: see [`VERSION`](VERSION) · Changes: [`CHANGELOG.md`](CHANGELOG.md)
+&lt;&lt;&lt;&lt;&lt; END FILE: product-kit/README.md
+
+##############################################################################
+# product-kit/SETUP-FOR-AI.md
+##############################################################################
+&gt;&gt;&gt;&gt;&gt; FILE: product-kit/SETUP-FOR-AI.md
+# SETUP-FOR-AI — instructions for the AI assistant installing Career Hunter
+
+You are an AI assistant (Claude recommended) setting up Career Hunter for a new user. Read this whole file first. Follow the phases in order. Speak to the user in simple words and in their language; assume they cannot code. Do every technical step yourself; only hand them the steps in `docs/USER-ACTIONS.md`.
+
+## Ground rules (never break these)
+
+1. **Facts only from the user.** Their master CV (Phase 2) is the single source of truth. Never invent numbers, employers, titles, results, ratings, fees or salaries. If something is unknown, write "Not verified" or ask.
+2. **No action in the user's name without a yes.** Never submit applications, send emails or send messages unless the user approved that specific item (email Approve tap in the app, or the word "apply" in chat that day).
+3. **Never handle passwords, OTPs, card or bank details.** The user signs in to every service themselves.
+4. **Personal data never goes into this repo or any public place.** It lives only in the user's Claude Project and dashboard database.
+5. **Ask before anything irreversible.** Confirm before creating scheduled tasks, connecting accounts or sending the first email.
+
+## Phase 0 — Check the tools (2 min)
+
+Check what you can use in this session and tell the user in one line what is missing:
+
+| Needed | Why | If missing |
+|---|---|---|
+| Claude artifacts (with database, downloads, user capabilities) | The dashboard | Ask the user to use Claude on a paid plan |
+| Scheduled tasks (create_trigger or similar) | The daily run | Same as above |
+| Claude Project | Stores rules, CV, logs | Ask the user to create a Project called "Career Hunter" and open this chat inside it |
+| Composio connector (Gmail, Telegram) | Inbox reading, email sending, daily message | Send the user to `docs/USER-ACTIONS.md` step 3 |
+| Web search / fetch | Job search | Required |
+
+If you are ChatGPT or another assistant without these tools: explain the product, run Phase 1 and Phase 2 to prepare the user's files, and tell them the dashboard and daily run need Claude.
+
+## Phase 1 — Ask the setup questions
+
+Ask these in small groups of 3–5, in plain language. Accept "skip" where marked. Save answers to the Project doc `claude/setup-answers.md`.
+
+**About you**
+1. Full name (as on your CV) and first name to sign messages.
+2. City, and are you open to remote? Which countries are you eligible to work in?
+3. Phone, email for job applications (a separate Gmail is best), LinkedIn URL.
+4. Current or last job title, company, and dates.
+5. Total years of experience, and years in your main field.
+6. When can you join? (Immediately / notice period of N days / date.) One-line honest reason you are looking.
+
+**What you want**
+7. Target job titles (main), and backup titles you would also accept.
+8. Industries or companies to avoid (e.g. competitors, sectors you dislike). Role types to avoid (e.g. sales, coding).
+9. Target salary range and the lowest you will accept (walk-away number). Currency and per-year or per-month.
+10. Seniority band (e.g. Manager / Senior Manager) and team size you want to lead, if any.
+11. Up to 20 dream companies (skip allowed).
+
+**Your proof**
+12. Upload your latest CV (PDF/Word) or paste it. Also share any awards, certifications, results with numbers.
+13. Three stories you are proud of (problem → what you did → result). Skip allowed: you will draft them from the CV for approval.
+
+**How it should run**
+14. What time should the daily run happen? (Default 6:42 AM in their time zone.) Their time zone.
+15. Telegram for the daily message: yes/no.
+16. Recruiter emails: on (draft → you approve → sent) or off?
+17. Language for messages to them (English, Hindi, Hinglish, other).
+18. Which job sites they already have profiles on (LinkedIn, Naukri, Indeed, etc.).
+19. Do they want the Switch (career change), Earn (side income) and Upskill tabs? Their current role is used to fill them.
+20. Usage plan: is their Claude plan usage-limited? (If yes, keep the daily run lean: fewer searches, finish core steps first.)
+
+Repeat the answers back as a short summary and get a "yes, correct" before Phase 2.
+
+## Phase 2 — Build the user's private files (in their Claude Project)
+
+Create these Project docs from the templates in `templates/`. Fill every `{{PLACEHOLDER}}` from the answers. Never copy anything from this repo's examples into their facts.
+
+| Project doc | From template | Notes |
+|---|---|---|
+| `claude/master-cv-locked.md` | `templates/master-cv-template.md` | Rewrite their CV into the template, ATS-friendly, facts only. Show it to them; lock it only after "approved". |
+| `claude/career-hunter-plan.md` | `templates/rules-template.md` | Targets, exclusions, salary, sources, apply-link rule, safety rules |
+| `claude/title-keywords.md` | `templates/title-keywords-template.md` | 40–80 title variants in families for their field |
+| `claude/answer-bank-private.md` | (write fresh) | Notice period, why leaving, salary line, why this company template, 3 STAR stories |
+| `claude/jobs-ledger.md` | (empty table) | Date · company · role · tier · status · link |
+| `claude/rejection-analysis.md` | (write fresh) | 10 reason codes, LOG table, rules, weekly report format |
+| `claude/recruiter-emails.md` | (empty log) | |
+| `claude/profile-rewrites.md` | (write fresh) | Headline, summary, skills, desired roles per job site |
+
+## Phase 3 — Build the dashboard
+
+1. Take every file in `app/`.
+2. Replace the placeholders in `app/index.html` from the answers:
+   `{{FULL_NAME}}`, `{{FIRST_NAME}}`, `{{JOB_EMAIL}}`, `{{HEADER_PILL}}` (e.g. "Immediate joiner · 25–30 LPA"), `{{TARGET_CTC}}`, `{{FLOOR_CTC}}`, `{{YEARS_TOTAL}}`, `{{YEARS_DOMAIN}}`, `{{FIELD}}`, `{{NOTICE_LINE}}`, `{{WHY_LEAVING_LINE}}`, `{{SALARY_LINE}}`, `{{REFERRAL_INTRO}}`, `{{FOLLOWUP_INTRO}}`, `{{AVAILABILITY_SENTENCE}}`, `{{FILE_PREFIX}}` (e.g. Firstname_Lastname).
+3. Fill `app/cv-master.json` from the locked master CV (kinds: n name, p paragraph (c = centred), h heading, r role with date d, i italic company line, b bullet). The headings "Professional Summary" and "Core Skills" must stay exactly so; the app swaps the tailored text in after them.
+4. Fill `app/profiles.json` → `copy` texts from `claude/profile-rewrites.md`; keep or remove sites to match their answer 18.
+5. `app/careers.json`, `app/upskill-budget.json`, `app/earn.json` are examples for an L&amp;D Manager. If the user's field differs, rebuild them for that field with web research (official pages and public review sites only; never invent a rating, fee or salary). Keep the same JSON structure.
+6. Publish all files as ONE private Claude artifact (index.html + the json files), with capabilities: database, downloads, user.
+7. Seed the database: `meta/status` = {build:{items:[…],done,total}, system:[…], learning:[], updated}; `meta/upskill` = {items:[], updated} (or the role/AI/human courses); `meta/profiles` = {}.
+8. Open the dashboard for the user and check every tab loads. Fix anything broken before moving on.
+
+## Phase 4 — Connect the services
+
+Walk the user through `docs/USER-ACTIONS.md` steps 2–5. After each one, test it yourself:
+- Gmail: read the 3 latest emails' subjects (do not show content unless asked).
+- Telegram: send "Career Hunter connected ✅" to their chat and ask them to confirm they got it. Save the chat_id in the plan doc.
+- Note the Composio alias names (recommend `career-hunter`).
+
+## Phase 5 — Create the daily run
+
+1. Fill `templates/daily-run-prompt.md` with: artifact slug, dashboard link, Project doc names, aliases, chat_id, the user's timezone, target titles, exclusions, salary floor, language.
+2. Show the user the schedule ("every day at 6:42 AM your time") and get a yes.
+3. Create one recurring scheduled task with that prompt and cron in their timezone (e.g. `CRON_TZ=Asia/Kolkata 42 6 * * *`).
+4. Run it once now (fire it manually) and watch it finish. Fix any failure. Confirm: dashboard updated, Telegram arrived.
+
+## Phase 6 — Hand over
+
+1. Show the user `docs/USER-GUIDE.md` in their language (the 5-minute daily routine).
+2. Write `claude/HANDOVER-&lt;date&gt;.md` in their Project: what was built, links, aliases, schedule, open items.
+3. Tell them: "Every morning you'll get one Telegram message. Open the dashboard, apply, tap 'I applied'. Say 'apply' in Claude chat if you want me to apply on company sites for you."
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Scheduled run cannot upload files to the artifact | Normal in some setups. The run saves `cvSummary`, `cvSkills`, `cvName` on each job; the app builds the PDF itself. Never block on uploads. |
+| Job sites block automated reading (LinkedIn, Naukri) | Search company career pages, HiringCafe, Google Jobs and other boards; keep LinkedIn/Naukri as apply links |
+| Dashboard shows "Loading…" forever | A JSON file failed to parse or a placeholder broke a JS string; validate the JSON and the script |
+| No Telegram message | Check the Composio Telegram connection and the chat_id; re-send a test |
+| Run stops halfway on a usage-limited plan | Keep searches focused; the prompt says to always finish CV, dashboard and Telegram steps |
+&lt;&lt;&lt;&lt;&lt; END FILE: product-kit/SETUP-FOR-AI.md
+
+##############################################################################
+# product-kit/docs/ARCHITECTURE.md
+##############################################################################
+&gt;&gt;&gt;&gt;&gt; FILE: product-kit/docs/ARCHITECTURE.md
+# Architecture
+
+Everything runs in the user's own Claude account in the cloud. There is no server to host and nothing runs on the user's computer.
+
+```
+          ┌─────────────────────────── Claude cloud ───────────────────────────┐
+          │                                                                     │
+ 6:42 AM  │  Scheduled task "Career Hunter daily run"                           │
+ daily ──▶│   1 read rules + master CV (Claude Project docs)                    │
+          │   2 sync taps from the dashboard database                           │
+          │   3 Gmail check ──────────────── Composio ──▶ Gmail (read)          │
+          │   4 send approved recruiter emails ─ Composio ─▶ Gmail (send)       │
+          │   5 web search: company sites + job boards                          │
+          │   6 score + tailor (summary, skills, cover, interview prep)         │
+          │   7 write jobs/emails/status ───────▶ Dashboard artifact database   │
+          │   8 one message ────────────── Composio ──▶ Telegram                │
+          │                                                                     │
+          │  Dashboard artifact (index.html + json)  ◀── user's taps            │
+          │  Claude Project docs (rules, CV, ledger, logs)                      │
+          └─────────────────────────────────────────────────────────────────────┘
+```
+
+## Components
+
+| Component | What it is | Holds personal data? |
+|---|---|---|
+| Dashboard | One self-contained HTML page published as a private Claude artifact with capabilities **database**, **downloads**, **user** | Yes (in the user's artifact database) |
+| Daily run | One recurring Claude scheduled task with the prompt from `templates/daily-run-prompt.md` | Reads it |
+| Claude Project | Docs: master CV, plan/rules, title keywords, answer bank, jobs ledger, tailored-YYYY-MM-DD, rejection analysis, recruiter-email log, profile rewrites, handover | Yes |
+| Composio | Connector for Gmail and Telegram (and GitHub) | Tokens only, held by Composio |
+| This repo | Product code, templates, docs | **Never** |
+
+## Dashboard database
+
+| Path | Holds | Written by | Read by |
+|---|---|---|---|
+| `jobs/&lt;id&gt;` | company, role, status (ready / review / applied / inprogress / pending / rejected / closed / ghosted / auto), order, fresh, tier, family, location, orig, tailored, gaps, note, link, alt[], cvSummary, cvSkills, cvName, cvFile, cover, script{pitch,why,proof[3],gap,ask[2]}, interview{call2,call3,salary}, appliedAt, followed, stage, reason, lesson | Daily run + taps | Home, Your move, Auto-applied, Tracker |
+| `emails/&lt;id&gt;` | recruiter, title, company, email, source, subject, body, cv, forJob, status (draft / approved / rejected / sent / replied / followup), sentAt, followupDue | Daily run + Approve | Home, Emails |
+| `outreach/&lt;id&gt;` | LinkedIn queue items | Daily run (if enabled) + taps | Outreach |
+| `meta/status` | build{items,done,total}, system[{name,ok,status}], learning[{pattern,fix}], updated | Daily run | Home |
+| `meta/upskill` | items[] courses, updated | Monthly refresh | Upskill |
+| `meta/profiles` | {siteId: lastUpdatedMs} | Taps | Profiles |
+
+## Static files in the artifact
+
+| File | Holds | Tab |
+|---|---|---|
+| `cv-master.json` | Master CV as blocks (n, p, h, r, i, b) | ⬇ CV builder |
+| `cvs/*.pdf` | Optional pre-built tailored CVs | ⬇ CV |
+| `profiles.json` | Job sites, refresh interval, copy texts | Profiles |
+| `careers.json` | Switch roles, courses, salary ranges with sources | Switch |
+| `earn.json` | Side-income platforms + safety rules | Earn |
+| `upskill-budget.json` | Low-cost courses | Upskill |
+
+## Tailored CV PDF
+
+The daily run writes `cvSummary` and `cvSkills` on each job. When the user taps ⬇ CV, the app loads `cv-master.json`, swaps those two parts in after the "Professional Summary" and "Core Skills" headings, and builds an A4 PDF in the browser (Helvetica, wrapped text). If a pre-built file exists (`cvFile`), that file downloads instead. This removes any dependency on file uploads from the scheduled run.
+
+## Schedule
+
+| When | What |
+|---|---|
+| Daily (user's chosen time) | Full run: sync → Gmail → emails → search → tailor → dashboard → Telegram |
+| Sunday (same run) | Weekly report; 21-day no-reply → ghosted |
+| 1st of month (same run) | Refresh Upskill, Low-cost, Earn, Switch lists |
+| Instantly | User taps save to the database |
+
+## Republishing rules
+
+- Publish dashboard changes in **patch** mode, listing only the changed files.
+- Never overwrite the database from a template once the user has data.
+- Validate every JSON file and the page script before publishing.
+&lt;&lt;&lt;&lt;&lt; END FILE: product-kit/docs/ARCHITECTURE.md
+
+##############################################################################
+# product-kit/docs/USER-GUIDE.md
+##############################################################################
+&gt;&gt;&gt;&gt;&gt; FILE: product-kit/docs/USER-GUIDE.md
+# User guide — every tab, every button
+
+The dashboard is one private web app (phone 9:16 and laptop 16:9) with a bottom bar of 10 tabs. The daily run fills it each morning; your taps save instantly.
+
+## Home
+1. **Today:** Ready to apply › · Applied (total) · In progress › (+ pending) · Tailored CVs ready
+2. **Weekly scorecard:** applied in the last 7 days, interview rate, recruiter emails sent/replied, follow-ups due
+3. **⏰ Follow-ups due:** applied 7+ days ago, no reply → copy message, "Mark followed up ✓"
+4. **Build progress** and **System check** (daily run, Telegram, Gmail, recruiter emails, job sites; green / amber / red)
+5. **What we're learning:** patterns from 2+ rejections with the same reason, and the fix
+6. Ready to apply · In progress · To review next run
+
+## Your move (ready jobs, freshest first)
+Family tabs filter by role family. Each job card, top to bottom:
+1. Company, role, tags (family · freshness · Main 80%+ / Stretch 70–79% · location)
+2. Two scores: **Your CV %** vs **Tailored %**, then **Gaps** and a **Note**
+3. Buttons: **Apply ↗** (company's own posting) · alternate links · **⬇ CV** (tailored PDF, built in the app) · **I applied ✓** · **Not available ✕** (tap twice)
+4. **✉ Message to hiring team** (copy for the cover-letter box)
+5. **Apply on more sites ▾** — 19 places: Company careers (Google), Google Jobs, HiringCafe, then LinkedIn, Naukri, Indeed, Glassdoor, foundit, Shine, iimjobs, Instahyre, hirist, Cutshort, Wellfound, YC startups, Himalayas, We Work Remotely, apna, TimesJobs (each pre-filled with the company and role)
+6. **🤝 Find a referral** — your 1st/2nd LinkedIn connections there + a message you send yourself
+7. **🎯 Interview prep** — 1st call (HR), 2nd call (hiring manager), 3rd call (final), salary technique
+After "I applied": **⏰ Follow-up** and **🎤 Practice mock interview** appear.
+
+**Apply order:** read gaps → ⬇ CV → Apply ↗ → upload CV + fill form → paste message → **I applied ✓** → referral for big companies.
+
+## Auto-applied
+Applications Claude submitted on company sites after you typed "apply" in chat that day, with time, reference number and CV sent.
+
+## Tracker
+Tabs: **In progress** (assessments, calls, interviews; from Gmail invites) · **Pending** (blocked, never removed until done) · **Applied** (newest first, with CV and prep) · **Rejected** (stage, reason, "Next time" lesson; from Gmail). 21 days with no reply = "ghosted" in the Sunday report.
+
+## Outreach
+LinkedIn message queue (approve → copy → open profile → sent). Off by default; referrals use the helper on each job card.
+
+## Emails
+Recruiter emails: **To approve · Sent · Replied · Follow-up due.** Each card shows recruiter, company, address, CV, subject and body. **Approve** → sent the next morning with the tailored CV. One follow-up after 7 working days (needs Approve again). Only publicly published recruiter addresses are used.
+
+## Profiles
+Every job site where recruiters search you: type, how often to refresh, Fresh / Update due pill, a to-do list, Copy buttons (headline, summary, skills, desired roles), **Open site ↗**, **Updated today ✓**. Due when never updated or when its interval passes (Naukri 1 day, LinkedIn 7, most others 14–30).
+
+## Switch
+Roles you can move into from your current role (close / medium / bigger jumps): why you fit, gap, local salary range with source, a 3-step guide (learn → build proof → apply), and courses with fee, time and reviews.
+
+## Earn
+Legit side-income platforms with a real payout record: pay, payout method, fees, country availability, ratings, scam alerts, a picture step guide, 5 safety rules (never pay to join; official site only; never share OTP or bank login; trust only after the first payout; income not guaranteed).
+
+## Upskill
+Tabs: Low cost / free · Role · AI learning · Human skills · My plan (Start now → Next 3 months → After joining). Each course: fee, time, format, value stars, reviews, the job-description skill it covers, why it matters, enroll and review links.
+
+## Schedule
+- **Every morning:** jobs, emails, Gmail check, dashboard, one Telegram message
+- **Sundays:** weekly report
+- **1st of each month:** Upskill, Low-cost, Earn and Switch lists re-checked
+&lt;&lt;&lt;&lt;&lt; END FILE: product-kit/docs/USER-GUIDE.md
+
+##############################################################################
+# product-kit/docs/USER-ACTIONS.md
+##############################################################################
+&gt;&gt;&gt;&gt;&gt; FILE: product-kit/docs/USER-ACTIONS.md
+# What YOU do (everything else, the AI does)
+
+Total time: about 30–45 minutes, once. After that: about 5 minutes a day.
+
+## One-time setup
+
+| # | Step | Time | Why only you can do it |
+|---|---|---|---|
+| 1 | **Get Claude** on a paid plan (Pro or higher). Create a Project named **"Career Hunter"** and open a new chat inside it. Paste this repo link and say: *"Set up Career Hunter for me from this repo. Follow SETUP-FOR-AI.md."* | 5 min | Your account, your payment |
+| 2 | **Answer the setup questions** the AI asks (about 20). Upload your latest CV. Approve your master CV when the AI shows it. | 15 min | Only you know your facts and goals |
+| 3 | **Connect Composio** in Claude (Settings → Connectors → Composio). Then, when the AI shows the link, sign in to **Gmail** (your job-application Gmail) and click Allow. | 5 min | Sign-ins and permissions are yours |
+| 4 | **Telegram:** open the bot link the AI gives you and press **Start**, then sign in to Telegram in Composio when asked. Tell the AI when the test message "Career Hunter connected ✅" arrives. | 5 min | Your Telegram account |
+| 5 | **Approve the daily schedule** (e.g. 6:42 AM). If Claude asks whether the task may run without approval each time, choose automatic. | 1 min | Your consent to automation |
+| 6 | **Open the dashboard link** once on your phone and laptop. Bookmark it. Sign in to Claude in that browser so your taps save. | 2 min | Your devices |
+
+Optional: GitHub account (if you want your own copy of this repo). Composio's free tier is enough.
+
+## Every day (5 minutes)
+
+1. Read the morning **Telegram** message.
+2. Open the dashboard → **Your move**. For each job: read the gaps → **⬇ CV** → **Apply ↗** → fill the form (you type passwords) → back in the app tap **I applied ✓**. Dead link → tap **Not available ✕** twice.
+3. **Emails** tab → tap **Approve** on recruiter emails you like (they are sent the next morning).
+4. **Home** → act on any **⏰ Follow-ups due**.
+5. **Profiles** → refresh Naukri (daily) and anything showing "due".
+
+## Only when it happens
+
+- **Interview invite?** It appears in Tracker › In progress with a full interview pack. Use 🎯 Interview prep and 🎤 Practice mock interview.
+- **Want Claude to apply on company sites for you?** Open Claude chat and type **apply**. It only applies that day, after your word.
+- **Something looks wrong?** Send a screenshot in the Career Hunter chat.
+
+## What the AI does without you
+
+Job search, scoring, tailored CVs, cover messages, interview prep, Gmail reading, rejection analysis, recruiter email drafts, sending emails you approved, dashboard updates, the Telegram message, the Sunday report and the monthly refresh of the course, career-switch and side-income lists.
+
+## What the AI will never do
+
+Apply, email or message anyone without your approval · type your passwords or OTPs · invent facts in your CV · put your personal data in this repo.
+&lt;&lt;&lt;&lt;&lt; END FILE: product-kit/docs/USER-ACTIONS.md
+
+##############################################################################
+# product-kit/docs/FOOTPRINT-SYNC.md
+##############################################################################
+&gt;&gt;&gt;&gt;&gt; FILE: product-kit/docs/FOOTPRINT-SYNC.md
+# How this repo keeps itself up to date
+
+Career Hunter is improved continuously inside the owner's private setup. This repo is the **sellable footprint**: the same product, with every personal detail replaced by `{{placeholders}}`. It updates itself; nobody has to remember.
+
+## The loop
+
+1. **Any improvement that works** in the owner's setup (new tab, new button, fixed bug, new rule, new job source) is logged as one line in the owner's private Project doc `claude/product-changes-queue.md` by the Claude chat that made it, with status `pending`.
+2. **Every Sunday afternoon** a scheduled task "Career Hunter — product footprint sync" runs:
+   - reads the queue and the owner's live dashboard files;
+   - rebuilds `app/index.html` with `tools/make_template.py` and the PRIVATE scrub rules (kept only in the owner's Project); the tool refuses to output a file if any personal word remains;
+   - copies changed generic data files (`careers.json`, `earn.json`, `upskill-budget.json`) and updates `docs/`, `SETUP-FOR-AI.md`, `templates/` when the behaviour changed;
+   - adds a CHANGELOG entry, bumps `VERSION` (minor for features, patch for fixes) and commits;
+   - marks the queue lines `synced &lt;date&gt; v&lt;version&gt;`;
+   - sends the owner one Telegram line only if something was published.
+3. If nothing changed, it commits nothing.
+
+## Never synced
+
+Master CV, answer bank, salary, contact details, job ledger, tailored CVs, emails, Telegram chat ids, artifact ids, the scrub rules themselves, and anything in the owner's database.
+&lt;&lt;&lt;&lt;&lt; END FILE: product-kit/docs/FOOTPRINT-SYNC.md
+
+&gt;&gt;&gt;&gt;&gt; FILE: unpack.py
+import os, re, sys
+# usage: python unpack.py bundle.txt outdir
+src, outdir = sys.argv[1], sys.argv[2]
+text = open(src, encoding="utf-8").read()
+pat = re.compile(r"&gt;&gt;&gt;&gt;&gt; FILE: (.+?)\n(.*?)\n&lt;&lt;&lt;&lt;&lt; END FILE: \1\n", re.S)
+n = 0
+for m in pat.finditer(text):
+    path = os.path.join(outdir, m.group(1))
+    if m.group(1) == "unpack.py":
+        continue
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, "w", encoding="utf-8").write(m.group(2) + "\n")
+    n += 1
+print("wrote", n, "files to", outdir)
+
+&lt;&lt;&lt;&lt;&lt; END FILE: unpack.py
 </pre>
       <button class="download-btn" data-target="code-block" data-filename="career-choice-code-guide.txt">⬇ Download the Code Guide (.txt)</button>
     </div>

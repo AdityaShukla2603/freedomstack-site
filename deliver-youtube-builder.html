@@ -215,126 +215,702 @@ If your AI gets stuck building this, go back to the Code Guide file's architectu
       <span class="step-badge">Step 2 — Download the code guide</span>
       <h2>The code guide</h2>
       <p class="note">This is the technical blueprint your AI builds from. Download it and give it to your AI together with the prompt above — the prompt itself tells your AI to use this file.</p>
-      <pre id="code-block">=== YOUTUBE AUTOMATION BUILDER — CODE GUIDE ===
-(Give this file to your AI together with the Youtube Automation Builder — Setup Guide prompt.)
+      <pre id="code-block">=== YOUTUBE AUTOMATION BUILDER - CODE GUIDE ===
+(Give this file to your AI together with the YouTube Automation Builder - Setup Guide prompt.)
 
-Status: covers Option 1 — customer films/edits and uploads their own content as private drafts; everything from metadata onward is automated.
+WHAT THIS IS
+This product has no backend server - it is a single self-contained dashboard
+page (HTML/CSS/JS, no external dependencies) that your AI assistant publishes
+as a Claude artifact on your own account. Scheduled Claude tasks (set up by
+your AI following the Setup Guide) refresh its data automatically using the
+vidIQ connector, pulling real numbers for your own channel.
 
-1. What this is, in one paragraph
-This is a YouTube Shorts/long-form channel growth system. The customer writes, shoots and uploads their own videos (as private drafts) on their own schedule. Everything after that — researching what to make next, writing SEO metadata, staging it for review, applying approval to YouTube's native scheduler, and refreshing analytics — runs on autopilot through a set of scheduled Claude tasks that call the vidIQ MCP connector (which holds the authenticated link to the customer's own YouTube channel — never the seller's). The customer interacts with the whole thing through one dashboard page with a single button: Approve &amp; Schedule.
+Every name, ID and real data sample from the original build has been removed
+and replaced with {{PLACEHOLDER}} tokens or safe empty/zero starting values.
+Your AI assistant will ask you what to call your channel/dashboard and fill
+those in before publishing it for you.
 
-Nothing runs on the customer's own computer, a rented server, or a database they have to manage. The scheduled tasks execute on Claude's cloud, the dashboard is a hosted artifact, and the small bit of state that persists between the dashboard and the automation (this week's batch, its approval status) lives in a tiny built-in database attached to the dashboard itself.
+HOW TO USE
+1. Give this whole file to your AI assistant along with the Setup Guide prompt.
+2. Say: "Publish this as a Claude artifact for me and set up the scheduled tasks
+   from the Setup Guide."
+3. Your assistant will ask your channel name, connect the vidIQ connector to
+   YOUR vidIQ/YouTube account, and wire up the 5 scheduled tasks described in
+   the Setup Guide so the dashboard refreshes itself automatically.
 
-2. The architecture, in one flow
-   CUSTOMER (upload)          SCHEDULED TASKS (cloud)                    YOUTUBE
-  ───────────────         ───────────────────────────────            ──────────────
-  Upload private    ───▶  "CEO agent" picks next batch           ┌──▶ Native YouTube
-  drafts on their           of Shorts + long-form, writes it       │    scheduler
-  own rhythm                to the dashboard's                         (privacyStatus=
-                            "Next Batch" tab                            private +
-                                    │                                   publishAt)
-                           "Publishing Manager" finds new            auto-publishes
-                           uploads, writes SEO title/                 itself at the
-                           description/tags onto them,                 set time —
-                           stages the batch into the                  no further
-                           dashboard's tiny database                  action needed
-                                    │
-  CUSTOMER: open dashboard ──▶ click "Approve &amp; Schedule" ──────┐
-  Video Approvals tab      (writes status:"approved"            │
-                           into that same database)              │
-                                    │                             │
-                           Hourly, "Batch approval →              │
-                           scheduling" agent sees the              ▼
-                           approval and calls vidIQ to      ─────▶ (feeds back above)
-                           actually set the YouTube schedule
-                                    │
-                           Daily "Analytics agent" refreshes
-                           the dashboard's Analytics tab from
-                           real vidIQ data
+===============================================================================
+ FILE: index.html  (the dashboard — publish this as a Claude artifact)
+===============================================================================
 
-Everything in the middle column is a scheduled Claude task. None of them need the customer present; they fire on a clock.
+&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=utf8&gt;&lt;meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"&gt;&lt;style&gt;:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;title&gt;{{CHANNEL_NAME}} Growth Command Center&lt;/title&gt;
+&lt;style&gt;
+  html,body{ margin:0; padding:0; background:transparent; }
+  .ytd{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    --bg:#FFF8E8; --bg2:#FFFDF6; --panel:#FFFFFF; --panel2:#FFFCF4;
+    --gold:#C9972E; --gold2:#E8B84B; --goldline:#F0DFA8;
+    --ink:#3B2E12; --ink-muted:#8A7550; --ink-dim:#B7A478;
+    --line:#F2E4BC; --ok:#16A34A; --warn:#D97706; --bad:#DC2626;
+    background:
+      radial-gradient(1100px 320px at 102% -6%, rgba(232,184,75,.38), transparent 60%),
+      radial-gradient(900px 280px at -4% 104%, rgba(232,184,75,.30), transparent 60%),
+      linear-gradient(160deg,#FFFEFA,#FFF6E1 55%,#FFF9EC);
+    color:var(--ink); display:flex; min-height:100vh; overflow:hidden;
+  }
+  .ytd *{ box-sizing:border-box; }
+  .ytd ::selection{ background:var(--gold2); color:#2A1F08; }
 
-3. The dashboard — structure and tabs
-What it is, technically: a single self-contained HTML file (~60-70KB), published as a Claude artifact with no separate backend server. Most of its data is cached JSON objects near the top of the script tag, edited in place by scheduled tasks on their own schedule — the page itself never calls vidIQ directly, it just displays whatever was last written into it. The one exception is the Approvals tab, which talks to a real, live database attached to the artifact.
+  .side{ width:224px; flex:0 0 224px; background:linear-gradient(180deg,#FFFEFA,#FFF8E6); border-right:1px solid var(--goldline); padding:20px 14px; display:flex; flex-direction:column; position:relative; overflow:hidden; }
+  .side-deco{ position:absolute; left:0; right:0; bottom:0; height:230px; pointer-events:none; z-index:0; opacity:.9; }
+  .side &gt; *:not(.side-deco){ position:relative; z-index:1; }
+  .brand{ display:flex; align-items:center; gap:10px; padding:4px 8px 22px; }
+  .brand .feather{ font-size:26px; filter:drop-shadow(0 1px 2px rgba(201,151,46,.45)); }
+  .brand .btxt{ font-weight:800; font-size:14.5px; line-height:1.25; color:var(--ink); font-family:Georgia,serif; }
+  .brand .btxt small{ display:block; font-weight:600; font-size:10.5px; color:var(--ink-muted); letter-spacing:.03em; }
+  .nav{ display:flex; flex-direction:column; gap:2px; }
+  .navitem{ display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; font-size:13px; font-weight:700; color:var(--ink-muted); cursor:pointer; transition:background .15s,color .15s; }
+  .navitem:hover{ background:#FBF0D4; color:var(--ink); }
+  .navitem.active{ background:linear-gradient(90deg,var(--gold2),var(--gold)); color:#2A1F08; box-shadow:0 3px 12px rgba(201,151,46,.35); }
+  .navitem .ic{ width:18px; text-align:center; }
+  .side-foot{ margin-top:auto; padding:10px 8px 0; font-size:10.5px; color:var(--ink-muted); border-top:1px solid var(--goldline); padding-top:12px; }
 
-Theming: do NOT hardcode a color palette into this dashboard. Pull the accent gradient, background, card, border, ink and muted-text values from the customer's chosen theme so this module visually matches everything else they've unlocked.
+  .main{ flex:1; padding:22px 26px 44px; overflow-y:auto; min-width:0; }
+  section[hidden]{ display:none !important; }
+  .topbar{ display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:20px; gap:16px; flex-wrap:wrap; }
+  .topbar h1{ font-family:Georgia,serif; font-weight:700; font-size:26px; margin:0; color:var(--ink); }
+  .topbar .sub{ font-size:12.5px; color:var(--ink-muted); margin-top:4px; }
+  .pill{ font-size:11.5px; font-weight:700; padding:6px 13px; border-radius:999px; display:inline-flex; align-items:center; gap:7px; white-space:nowrap; }
+  .pill.green{ background:#DCFCE7; color:#15803D; }
+  .pill.amber{ background:#FEF3C7; color:#B45309; }
+  .pill .dotlive{ width:7px; height:7px; border-radius:50%; background:currentColor; box-shadow:0 0 6px currentColor; }
 
-The 7 tabs:
-1. Overview — top-line metrics (subscribers, views, video count, recent growth, YouTube Partner Program progress toward 1,000 subs, vidIQ credit balance), a pipeline diagram of the weekly flow, agent-status cards, top breakout competitor videos, a short growth chart, and an honest automation checklist.
-2. AI Agents — the full roster of 7 conceptual "agents" (really: 5 scheduled tasks, 2 of which cover more than one role) with status badges.
-3. Video Approvals — the only interactive tab. Shows the current staged batch (title, content pillar, proposed publish time, type), with Approve &amp; Schedule and Edit Before Approve buttons, plus a table of videos that already carry a real YouTube schedule.
-4. Analytics — best times to post (from vidIQ subscriber-activity sampling), a view-velocity note, top 10 videos by views, and "who else your audience watches." Refreshed daily.
-5. Next Batch's Content — the CEO agent's picks: Shorts (one per content pillar) + an optional long-form idea + 1-2 backups, each with hook, storyline, the lesson/point, the real vidIQ evidence behind picking it, and a no-repeat/originality check against everything already published.
-6. Competitors — breakout Shorts from other channels in the customer's niche, via vidIQ's outlier search. Not the customer's own channel — what's working for others right now.
-7. Automation Status — the same honesty checklist as Overview, in more detail, including what's explicitly not built yet (§7 below).
+  .metrics{ display:grid; grid-template-columns:repeat(auto-fit,minmax(152px,1fr)); gap:12px; margin-bottom:20px; }
+  .mcard{ background:linear-gradient(160deg,#FFFFFF,var(--panel2)); border:1px solid var(--goldline); border-radius:14px; padding:14px 16px; position:relative; overflow:hidden; box-shadow:0 3px 14px rgba(201,151,46,.08), inset 0 1px 0 #fff; }
+  .mcard .lab{ font-size:11px; color:var(--ink-muted); margin-bottom:7px; font-weight:700; letter-spacing:.02em; }
+  .mcard .val{ font-family:Georgia,serif; font-size:23px; font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .mcard .delta{ font-size:11px; color:var(--ok); font-weight:700; margin-top:3px; }
+  .mcard .delta.muted{ color:var(--ink-dim); font-weight:600; }
 
-4. The database — how "Approve &amp; Schedule" actually works
-The artifact has a tiny document database attached to it. It holds one meaningful document:
-Path: data/pending_batch
-Access rule: readable by anyone who can view the page, writable only by the owner and the scheduled tasks acting with the owner's authority.
+  .section{ background:linear-gradient(160deg,#FFFFFF,#FFFCF3); border:1px solid var(--goldline); border-radius:16px; padding:18px 20px; margin-bottom:16px; box-shadow:0 3px 16px rgba(201,151,46,.06); }
+  .section h2{ font-family:Georgia,serif; font-weight:700; font-size:15.5px; margin:0 0 14px; color:var(--ink); display:flex; align-items:center; gap:8px; }
 
-Shape, each cycle:
-{
-  "status": "pending" | "approved" | "scheduled",
-  "weekOf": "...",
-  "stagedAt": "...",
-  "approvedAt": "...",
-  "scheduledAt": "...",
-  "note": "...",
-  "videos": [
-    { "videoId": "...", "title": "...", "playlist": "...", "videoType": "Short", "proposedPublishAt": "..." }
-  ]
-}
+  .pipeline-row{ display:flex; align-items:stretch; gap:8px; overflow-x:auto; padding-bottom:2px; }
+  .pstep{ flex:1; min-width:118px; background:var(--panel2); border:1px solid var(--goldline); border-radius:12px; padding:12px 10px; text-align:center; font-size:11.5px; font-weight:700; color:var(--ink-muted); }
+  .pstep .ic{ font-size:19px; margin-bottom:5px; }
+  .arrow{ align-self:center; color:var(--gold); font-size:16px; opacity:.8; }
+  .loop-banner{ margin-top:12px; background:#FBF0D4; color:#8A5E12; text-align:center; border-radius:999px; padding:8px 12px; font-size:11.5px; font-weight:700; border:1px solid var(--goldline); }
 
-Lifecycle, every cycle:
-1. The Publishing Manager task writes it with status: "pending" and the proposed videos (titles/pillars/times already finalized, nothing applied to YouTube yet).
-2. The customer opens the Approvals tab. The page subscribes to the document live and renders it. They click Approve &amp; Schedule (optionally after Edit Before Approve). This writes status: "approved" back — nothing else happens yet.
-3. The hourly task reads the document, sees status: "approved", and for each video calls vidIQ to set privacyStatus: "private" + a real publishAt timestamp on the actual YouTube video. It flips the document to status: "scheduled".
-4. From there, YouTube itself auto-publishes each video natively at its scheduled time.
+  .agrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  @media (max-width:920px){ .agrid{ grid-template-columns:repeat(2,1fr); } }
+  .acard{ border:1px solid var(--goldline); border-radius:14px; padding:14px 15px; background:#FFFFFF; box-shadow:0 2px 10px rgba(201,151,46,.06); }
+  .acard .top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:7px; }
+  .acard .name{ font-size:13px; font-weight:800; color:var(--ink); }
+  .acard .ic{ font-size:18px; }
+  .acard .desc{ font-size:11.5px; color:var(--ink-muted); line-height:1.5; }
+  .badge2{ font-size:9.5px; font-weight:800; padding:3px 8px; border-radius:999px; white-space:nowrap; text-transform:uppercase; letter-spacing:.03em; }
+  .badge2.on{ background:#DCFCE7; color:#15803D; }
+  .badge2.wait{ background:#FEF3C7; color:#B45309; }
 
-Engineering gotcha worth keeping in the build instructions: on this platform, a live document snapshot's .data is a method, not a plain field (snap.data(), not snap.data). A naive snap.data || snap check will always be truthy (a function reference is always truthy) and silently read the function itself instead of the real content — the dashboard then shows "no batch pending" even when the data is correct. Read it with a small helper that checks for the method form, the plain-property form, and a bare snapshot, so this can't silently misfire.
+  .layout2{ display:grid; grid-template-columns:1.6fr 1fr; gap:16px; }
+  @media (max-width:860px){ .layout2{ grid-template-columns:1fr; } }
 
-5. The scheduled tasks — job and default schedule
-5 scheduled tasks, each a standing prompt that fires a fresh Claude session on a cron schedule, with the vidIQ, Claude Artifacts, and Claude Docs connectors attached. Defaults below — the customer can shift the days/times to match their own upload rhythm during setup.
+  .vlist-item{ display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); align-items:center; }
+  .vlist-item:last-child{ border-bottom:none; }
+  .vlist-item .vt{ font-size:12.5px; font-weight:700; color:var(--ink); line-height:1.3; }
+  .vlist-item .vs{ font-size:11px; color:var(--ink-muted); margin-top:2px; }
+  .vlist-item .vv{ font-size:11px; color:var(--ok); font-weight:700; margin-top:2px; }
 
-# | Job | Default schedule | What it does
-1 | CEO batch selection | Weekly, the day before the customer's usual upload window | Runs real vidIQ research (outliers, rising keywords) across the channel's content pillars, checks a learnings log of how prior picks performed, rejects any idea repeating a past storyline, and picks the next batch (Shorts, one per pillar + optional long-form + backups). Writes a report and syncs picks onto the dashboard's content tab.
-2 | Batch finalization | The night before/after the customer's upload window | Finds the customer's new uploads (private drafts with no schedule yet), confirms each one's real subject against its thumbnail/preview (never assumes upload order = content order), writes keyword-seeded titles/descriptions/tags via vidIQ, proposes a publish schedule, stages the batch into the dashboard's database as status: "pending". Never sets anything live on YouTube itself.
-3 | Batch approval → scheduling | Hourly, during the customer's approval window | Checks the database. If approved, calls vidIQ to set each video's native YouTube schedule, then marks the batch status: "scheduled" and notifies the customer with final dates. Does nothing if there's nothing new.
-4 | Daily analytics refresh | Daily, early morning in the customer's timezone | Pulls real vidIQ subscriber-activity and performance-trend data, edits the dashboard's analytics data in place with honestly-worded, non-invented numbers.
-5 | Weekly broader research sweep | Weekly | Channel stats, outliers, keyword research, audience insights, title/thumbnail patterns that worked — feeding a running checklist ahead of the next finalization pass.
+  .actioncheck{ display:flex; align-items:flex-start; gap:9px; font-size:12.5px; padding:7px 0; color:var(--ink-muted); }
+  .actioncheck input{ margin-top:3px; accent-color:var(--gold); }
 
-Honesty note to carry into the build: these tasks run on the customer's own Claude plan usage. If a tab looks stale, the first thing to check is whether its feeding task actually ran (a usage-limit or plan issue stops the task, not a bug in the logic).
+  .chart-wrap{ height:150px; }
+  .autogrid{ display:grid; grid-template-columns:1fr 1fr; gap:4px 24px; font-size:12.5px; }
+  .autogrid.full{ grid-template-columns:1fr; }
+  .autorow{ display:flex; align-items:center; gap:8px; padding:6px 0; color:var(--ink-muted); }
+  .ok{ color:var(--ok); } .pending{ color:var(--warn); } .off{ color:var(--bad); }
 
-6. The "7 agents" — what's real vs. conceptual
-Agent 1 — CEO / Growth = Scheduled task #1
-Agent 2 — Research &amp; Audience = Folded into tasks #1 and #4
-Agent 3 — Editorial &amp; Story = A scoped check inside task #1 — protects the channel's content pillars/brand voice and blocks repeated storylines. Not a separate task.
-Agent 4 — SEO &amp; Packaging = Scheduled task #2
-Agent 5 — Analytics = Not scheduled — on-demand only
-Agent 6 — Monetization &amp; Compliance = Not scheduled — on-demand only
-Agent 7 — YouTube Publishing Manager = Scheduled tasks #2 and #3 together
+  .empty-state{ text-align:center; padding:50px 20px; color:var(--ink-dim); }
+  .empty-state .big{ font-size:30px; margin-bottom:10px; }
 
-7. What is explicitly NOT built (Option 1)
-- Draft-upload queue / full video or transcript analysis — no step watches or transcribes the actual video file. Finalization works from the thumbnail/preview and upload metadata only, and must never assume upload order matches content order.
-- Agent 5 (Analytics) and Agent 6 (Monetization &amp; Compliance) as scheduled tasks — on-demand roles only.
-- Thumbnail creation/editing — stays with the customer (and/or their own AI), by design, as creative ownership.
-- Content creation itself — Option 1 is metadata/scheduling/analytics automation only.
-- Any payment, purchase, or credential-entry action — none of this ever touches money or logs into anything with a password; everything goes through the customer's own already-authorized vidIQ connector.
+  .stepper{ display:flex; align-items:center; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
+  .stepcircle{ width:26px; height:26px; border-radius:50%; background:var(--panel2); border:1px solid var(--goldline); color:var(--ink-dim); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; }
+  .stepcircle.done{ background:var(--ok); border-color:var(--ok); color:#F0FDF4; }
+  .steplabel{ font-size:12px; font-weight:700; color:var(--ink-muted); }
 
-8. Where everything lives
-- Dashboard: a Claude artifact, created fresh for the customer during setup.
-- Dashboard's raw code: a self-contained HTML file — hand it to the customer's AI to build from this guide, or to any developer later if they ever want it rebuilt outside Claude.
-- Scheduled tasks: live in the customer's own Claude account scheduler, not inside the dashboard.
-- Longer-running notes/history: a running note inside a Claude Project the customer sets up, appended after each cycle.
-- vidIQ connection: the customer's own standing authorized connector, holding their own YouTube OAuth. Every task calls through it rather than touching YouTube directly.
+  table.vtable{ width:100%; border-collapse:collapse; font-size:12.5px; }
+  .vtable th{ text-align:left; color:var(--ink-muted); font-size:11px; font-weight:700; padding:7px 8px; border-bottom:1px solid var(--goldline); }
+  .vtable td{ padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:top; color:var(--ink-muted); }
+  .tagchip{ display:inline-block; background:var(--panel2); border:1px solid var(--goldline); color:var(--ink-muted); font-size:10px; padding:2px 7px; border-radius:999px; margin:1px; }
 
-9. Quick glossary
-- Artifact — a webpage Claude builds, hosts, and gives a shareable link to. The dashboard is one.
-- Scheduled task / "routine" — a saved prompt that fires automatically on a timer, running as its own fresh Claude session each time.
-- Connector / MCP — the authorized bridge letting a Claude session act on an outside service (here: vidIQ, which holds the YouTube OAuth).
-- publishAt / native scheduling — a standard YouTube feature: a video set to private with a future timestamp auto-flips to public at that time, with zero further action needed.
-- The dashboard's database — a small, real, live key-value store attached to the artifact, used for the one data/pending_batch document that carries the current approval state.
+  .btn-primary{ background:linear-gradient(90deg,var(--gold2),var(--gold)); color:#2A1F08; border:none; border-radius:10px; padding:10px 18px; font-size:13px; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(201,151,46,.3); }
+  .btn-primary:disabled{ opacity:.5; cursor:default; box-shadow:none; }
+  .btn-secondary{ background:#FFFFFF; color:var(--ink); border:1px solid var(--goldline); border-radius:10px; padding:10px 18px; font-size:13px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; text-decoration:none; }
+  .edit-dt{ font-size:12px; padding:5px 7px; border:1px solid var(--goldline); border-radius:6px; background:#FFFFFF; color:var(--ink); }
+
+  .window-card{ display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:12.5px; }
+  .window-card:last-child{ border-bottom:none; }
+  .window-rank{ width:22px; height:22px; border-radius:50%; background:linear-gradient(160deg,#FFF6DD,#FCE8B5); border:1px solid var(--goldline); color:#8A5E12; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .window-txt b{ color:var(--ink); }
+  .freshness{ font-size:10.5px; color:var(--ink-dim); margin-top:10px; }
+
+  .content-card{ border:1px solid var(--goldline); border-radius:14px; padding:14px 16px; background:#FFFFFF; margin-bottom:12px; box-shadow:0 2px 10px rgba(201,151,46,.06); }
+  .cc-head{ display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap; }
+  .cc-type{ font-size:10.5px; font-weight:800; color:var(--ink-dim); text-transform:uppercase; letter-spacing:.03em; }
+  .cc-title{ font-family:Georgia,serif; font-weight:700; font-size:15px; color:var(--ink); margin-bottom:4px; }
+  .cc-hook{ font-style:italic; color:var(--ink-muted); font-size:12.5px; margin-bottom:8px; }
+  .cc-story{ font-size:12.5px; color:var(--ink); line-height:1.6; margin-bottom:8px; }
+  .cc-lesson, .cc-evidence, .cc-originality{ font-size:11.5px; color:var(--ink-muted); line-height:1.6; margin-bottom:4px; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class="ytd" id="ytd-root"&gt;
+  &lt;div class="side"&gt;
+    &lt;div class="brand"&gt;&lt;span class="feather"&gt;🦚&lt;/span&gt;&lt;span class="btxt"&gt;{{CHANNEL_NAME}}&lt;small&gt;Growth Command Center&lt;/small&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;div class="nav"&gt;
+      &lt;div class="navitem active" data-view="overview"&gt;&lt;span class="ic"&gt;🏠&lt;/span&gt;Overview&lt;/div&gt;
+      &lt;div class="navitem" data-view="agents"&gt;&lt;span class="ic"&gt;🤖&lt;/span&gt;AI Agents&lt;/div&gt;
+      &lt;div class="navitem" data-view="approvals"&gt;&lt;span class="ic"&gt;✅&lt;/span&gt;Video Approvals&lt;/div&gt;
+      &lt;div class="navitem" data-view="analytics"&gt;&lt;span class="ic"&gt;📈&lt;/span&gt;Analytics&lt;/div&gt;
+      &lt;div class="navitem" data-view="content"&gt;&lt;span class="ic"&gt;📝&lt;/span&gt;Next Week's Content&lt;/div&gt;
+      &lt;div class="navitem" data-view="competitors"&gt;&lt;span class="ic"&gt;🔍&lt;/span&gt;Competitors&lt;/div&gt;
+      &lt;div class="navitem" data-view="automation"&gt;&lt;span class="ic"&gt;⚙️&lt;/span&gt;Automation Status&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="side-foot"&gt;vidIQ-powered · 7 active agents&lt;br&gt;{{CHANNEL_ID}}&lt;/div&gt;
+    &lt;svg class="side-deco" viewBox="0 0 224 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true"&gt;
+      &lt;g opacity="0.16" fill="#C9972E"&gt;
+        &lt;path d="M112 30 L92 95 L132 95 Z"/&gt;
+        &lt;path d="M112 10 L100 40 L124 40 Z"/&gt;
+        &lt;circle cx="112" cy="18" r="6"/&gt;
+        &lt;rect x="70" y="95" width="84" height="14" rx="2"/&gt;
+        &lt;rect x="60" y="109" width="104" height="10" rx="2"/&gt;
+      &lt;/g&gt;
+      &lt;g transform="translate(0,150)"&gt;
+        &lt;ellipse cx="40" cy="78" rx="70" ry="26" fill="#F3D27A" opacity="0.5"/&gt;
+        &lt;g fill="#D4A62B" opacity="0.9"&gt;
+          &lt;path d="M20 78 C20 50 45 40 45 40 C45 40 70 50 70 78 Z"/&gt;
+          &lt;path d="M0 78 C0 55 20 44 20 44 C20 44 40 55 40 78 Z" opacity="0.85"/&gt;
+          &lt;path d="M40 78 C40 55 60 44 60 44 C60 44 80 55 80 78 Z" opacity="0.85"/&gt;
+          &lt;path d="M-14 80 C-14 62 2 54 2 54 C2 54 18 62 18 80 Z" opacity="0.7"/&gt;
+          &lt;path d="M62 80 C62 62 78 54 78 54 C78 54 94 62 94 80 Z" opacity="0.7"/&gt;
+        &lt;/g&gt;
+        &lt;g fill="#E88A8A" opacity="0.6"&gt;
+          &lt;circle cx="40" cy="42" r="4"/&gt;
+          &lt;circle cx="20" cy="46" r="3"/&gt;
+          &lt;circle cx="60" cy="46" r="3"/&gt;
+        &lt;/g&gt;
+        &lt;path d="M-20 94 Q40 70 100 94 L100 100 L-20 100 Z" fill="#E8B84B" opacity="0.35"/&gt;
+      &lt;/g&gt;
+    &lt;/svg&gt;
+  &lt;/div&gt;
+
+  &lt;div class="main"&gt;
+
+    &lt;section id="view-overview"&gt;
+      &lt;div class="topbar"&gt;
+        &lt;div&gt;&lt;h1&gt;Growth Command Center&lt;/h1&gt;&lt;div class="sub"&gt;{{CHANNEL_NAME}} — vidIQ-powered, refreshed automatically a few times a day&lt;/div&gt;&lt;/div&gt;
+        &lt;span class="pill green"&gt;&lt;span class="dotlive"&gt;&lt;/span&gt;7 of 7 agents active&lt;/span&gt;
+      &lt;/div&gt;
+
+      &lt;div class="metrics"&gt;
+        &lt;div class="mcard"&gt;&lt;div class="lab"&gt;Subscribers&lt;/div&gt;&lt;div class="val" id="m-subs"&gt;—&lt;/div&gt;&lt;/div&gt;
+        &lt;div class="mcard"&gt;&lt;div class="lab"&gt;Total views&lt;/div&gt;&lt;div class="val" id="m-views"&gt;—&lt;/div&gt;&lt;/div&gt;
+        &lt;div class="mcard"&gt;&lt;div class="lab"&gt;Videos&lt;/div&gt;&lt;div class="val" id="m-videos"&gt;—&lt;/div&gt;&lt;/div&gt;
+        &lt;div class="mcard"&gt;&lt;div class="lab"&gt;Views gained (recent)&lt;/div&gt;&lt;div class="val" id="m-viewsgained"&gt;—&lt;/div&gt;&lt;div class="delta" id="m-subsgained"&gt;—&lt;/div&gt;&lt;/div&gt;
+        &lt;div class="mcard"&gt;&lt;div class="lab"&gt;YPP progress — subs&lt;/div&gt;&lt;div class="val" id="m-ypp"&gt;—&lt;/div&gt;&lt;div class="delta muted"&gt;of 1,000 needed&lt;/div&gt;&lt;/div&gt;
+        &lt;div class="mcard"&gt;&lt;div class="lab"&gt;vidIQ credits left&lt;/div&gt;&lt;div class="val" id="m-credits"&gt;—&lt;/div&gt;&lt;div class="delta muted" id="m-creditscap"&gt;—&lt;/div&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class="section"&gt;
+        &lt;h2&gt;⚡ How the agents work together&lt;/h2&gt;
+        &lt;div class="pipeline-row"&gt;
+          &lt;div class="pstep"&gt;&lt;div class="ic"&gt;🎬&lt;/div&gt;You create &amp;amp; upload (Sat–Sun)&lt;/div&gt;
+          &lt;div class="arrow"&gt;→&lt;/div&gt;
+          &lt;div class="pstep"&gt;&lt;div class="ic"&gt;🌙&lt;/div&gt;Sun night: finalize metadata&lt;/div&gt;
+          &lt;div class="arrow"&gt;→&lt;/div&gt;
+          &lt;div class="pstep"&gt;&lt;div class="ic"&gt;📋&lt;/div&gt;Batch staged, proposed dates&lt;/div&gt;
+          &lt;div class="arrow"&gt;→&lt;/div&gt;
+          &lt;div class="pstep"&gt;&lt;div class="ic"&gt;✅&lt;/div&gt;You click Approve on this dashboard&lt;/div&gt;
+          &lt;div class="arrow"&gt;→&lt;/div&gt;
+          &lt;div class="pstep"&gt;&lt;div class="ic"&gt;🗓️&lt;/div&gt;Agents set native schedule&lt;/div&gt;
+          &lt;div class="arrow"&gt;→&lt;/div&gt;
+          &lt;div class="pstep"&gt;&lt;div class="ic"&gt;📈&lt;/div&gt;YouTube auto-publishes Mon–Sat&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="loop-banner"&gt;🔁 One click, right here — nothing to type in chat. Research, writing, QA, tagging, scheduling and publishing are all agents.&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class="layout2"&gt;
+        &lt;div class="section"&gt;
+          &lt;h2&gt;🤖 Your 7 AI agents&lt;/h2&gt;
+          &lt;div class="agrid" id="agents-grid"&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div&gt;
+          &lt;div class="section"&gt;
+            &lt;h2&gt;🏆 Breaking out in your niche&lt;/h2&gt;
+            &lt;div id="competitors-preview"&gt;&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class="section"&gt;
+            &lt;h2&gt;☑️ Suggested next actions&lt;/h2&gt;
+            &lt;div id="actions-list"&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class="layout2"&gt;
+        &lt;div class="section"&gt;
+          &lt;h2&gt;📈 Channel growth trend&lt;/h2&gt;
+          &lt;div class="chart-wrap"&gt;&lt;svg id="growth-chart" width="100%" height="150" viewBox="0 0 520 150" preserveAspectRatio="none" role="img" aria-label="Views over the recent tracked days"&gt;&lt;/svg&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="section"&gt;
+          &lt;h2&gt;⚙️ Automation — honest, not all-green&lt;/h2&gt;
+          &lt;div class="autogrid"&gt;
+            &lt;div class="autorow"&gt;&lt;span class="ok"&gt;✔&lt;/span&gt; vidIQ data connection — ON (cached, refreshed on schedule)&lt;/div&gt;
+            &lt;div class="autorow"&gt;&lt;span class="ok"&gt;✔&lt;/span&gt; YouTube OAuth (read+write via vidIQ) — DONE&lt;/div&gt;
+            &lt;div class="autorow"&gt;&lt;span class="ok"&gt;✔&lt;/span&gt; Weekly metadata finalization (Sun night) — ON&lt;/div&gt;
+            &lt;div class="autorow"&gt;&lt;span class="ok"&gt;✔&lt;/span&gt; One-click Approve &amp;amp; Schedule, on this dashboard — ON&lt;/div&gt;
+            &lt;div class="autorow"&gt;&lt;span class="pending"&gt;◐&lt;/span&gt; Draft-upload queue (full video/transcript analysis) — NOT BUILT&lt;/div&gt;
+            &lt;div class="autorow"&gt;&lt;span class="pending"&gt;◐&lt;/span&gt; Daily analytics refresh — ON, 6:12 AM IST&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;section id="view-agents" hidden&gt;
+      &lt;div class="topbar"&gt;&lt;div&gt;&lt;h1&gt;AI Agents&lt;/h1&gt;&lt;div class="sub"&gt;Roles, duties and live status — 7 active, matching the final weekly-batch spec&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;div class="section"&gt;&lt;div class="agrid" id="agents-grid-full"&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;section id="view-approvals" hidden&gt;
+      &lt;div class="topbar"&gt;&lt;div&gt;&lt;h1&gt;Weekly Batch Approval&lt;/h1&gt;&lt;div class="sub"&gt;This week's 5 Shorts + 1 long-form, finalized and staged — approve right here&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;div class="stepper"&gt;
+        &lt;div class="stepcircle done"&gt;1&lt;/div&gt;&lt;div class="steplabel"&gt;Friday: ideas picked&lt;/div&gt;
+        &lt;div class="stepcircle done"&gt;2&lt;/div&gt;&lt;div class="steplabel"&gt;You upload Sat–Sun&lt;/div&gt;
+        &lt;div class="stepcircle" id="step3"&gt;3&lt;/div&gt;&lt;div class="steplabel"&gt;Sun night: metadata finalized&lt;/div&gt;
+        &lt;div class="stepcircle" id="step4"&gt;4&lt;/div&gt;&lt;div class="steplabel"&gt;You approve → scheduled&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class="section"&gt;&lt;h2&gt;📦 This week's batch&lt;/h2&gt;&lt;div id="approval-panel" style="color:var(--ink-dim);"&gt;Loading…&lt;/div&gt;&lt;/div&gt;
+      &lt;div class="section"&gt;
+        &lt;h2&gt;🏷️ Currently scheduled on YouTube&lt;/h2&gt;
+        &lt;div style="overflow-x:auto;"&gt;&lt;table class="vtable"&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Title&lt;/th&gt;&lt;th&gt;Scheduled publish (IST)&lt;/th&gt;&lt;th&gt;Tags&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id="scheduled-table"&gt;&lt;tr&gt;&lt;td colspan="3" style="color:var(--ink-dim);"&gt;Loading…&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
+        &lt;div style="font-size:10.5px;color:var(--ink-dim);margin-top:8px;"&gt;Videos that already carry a native YouTube schedule from a prior approved batch.&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;section id="view-analytics" hidden&gt;
+      &lt;div class="topbar"&gt;
+        &lt;div&gt;&lt;h1&gt;Analytics&lt;/h1&gt;&lt;div class="sub"&gt;Refreshed automatically once a day, 6:12 AM IST — not re-fetched on every page view&lt;/div&gt;&lt;/div&gt;
+        &lt;span class="pill amber" id="analytics-freshness"&gt;&lt;span class="dotlive"&gt;&lt;/span&gt;—&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class="layout2"&gt;
+        &lt;div class="section"&gt;
+          &lt;h2&gt;🕐 Best times to post (IST)&lt;/h2&gt;
+          &lt;div id="best-windows"&gt;&lt;/div&gt;
+          &lt;div class="freshness"&gt;From sampled subscriber activity — a signal, not a guarantee. Sharpens as your audience grows.&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="section"&gt;
+          &lt;h2&gt;📊 View-velocity after publish&lt;/h2&gt;
+          &lt;div id="velocity-note" style="font-size:12.5px;color:var(--ink-muted);line-height:1.6;"&gt;—&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class="section"&gt;
+        &lt;h2&gt;🎬 Top videos — last 28 days&lt;/h2&gt;
+        &lt;div style="overflow-x:auto;"&gt;&lt;table class="vtable"&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Video&lt;/th&gt;&lt;th&gt;Views&lt;/th&gt;&lt;th&gt;Engaged views&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id="top-videos-table"&gt;&lt;tr&gt;&lt;td colspan="3" style="color:var(--ink-dim);"&gt;Loading…&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class="section"&gt;
+        &lt;h2&gt;👥 Who your audience also watches&lt;/h2&gt;
+        &lt;div id="audience-also" style="font-size:12.5px;color:var(--ink-muted);line-height:1.6;"&gt;—&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;section id="view-content" hidden&gt;
+      &lt;div class="topbar"&gt;
+        &lt;div&gt;&lt;h1&gt;Next Week's Content&lt;/h1&gt;&lt;div class="sub"&gt;5 Shorts (one per playlist) + 1 long-form + 2 backups, built from this week's competitor outliers, keyword research and the no-repeat check against all 22 published videos. Refreshed every Friday by the CEO agent.&lt;/div&gt;&lt;/div&gt;
+        &lt;span class="pill amber" id="content-freshness"&gt;&lt;span class="dotlive"&gt;&lt;/span&gt;—&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class="section"&gt;&lt;h2&gt;🎬 5 Shorts — one per playlist&lt;/h2&gt;&lt;div id="content-shorts"&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;div class="section"&gt;&lt;h2&gt;🎞️ 1 long-form pick&lt;/h2&gt;&lt;div id="content-longform"&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;div class="section"&gt;&lt;h2&gt;🔁 2 backups — in reserve only&lt;/h2&gt;&lt;div id="content-backups"&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;section id="view-competitors" hidden&gt;
+      &lt;div class="topbar"&gt;&lt;div&gt;&lt;h1&gt;Competitor Intelligence&lt;/h1&gt;&lt;div class="sub"&gt;Breakout Shorts in your niche, via vidIQ outlier search (cached, refreshed on schedule)&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;div class="section"&gt;&lt;div id="competitors-full"&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;section id="view-automation" hidden&gt;
+      &lt;div class="topbar"&gt;&lt;div&gt;&lt;h1&gt;Automation Status&lt;/h1&gt;&lt;div class="sub"&gt;What's actually wired up vs. what's still manual&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;div class="section"&gt;
+        &lt;div class="autogrid full"&gt;
+          &lt;div class="autorow"&gt;&lt;span class="ok"&gt;✔&lt;/span&gt; vidIQ data connection — ON (2,000 credits/mo, included in Boost; dashboard reads a cached snapshot, refreshed on a schedule — not a live call per page view)&lt;/div&gt;
+          &lt;div class="autorow"&gt;&lt;span class="ok"&gt;✔&lt;/span&gt; YouTube OAuth (read+write via vidIQ) — DONE&lt;/div&gt;
+          &lt;div class="autorow"&gt;&lt;span class="ok"&gt;✔&lt;/span&gt; Friday CEO batch selection — ON, runs 10:30 AM IST Fridays&lt;/div&gt;
+          &lt;div class="autorow"&gt;&lt;span class="ok"&gt;✔&lt;/span&gt; Sunday overnight metadata finalization — ON, runs 7:20 PM IST Sundays&lt;/div&gt;
+          &lt;div class="autorow"&gt;&lt;span class="ok"&gt;✔&lt;/span&gt; One-click Approve &amp;amp; Schedule, on this dashboard — ON (writes here; an hourly agent check applies it to YouTube within about an hour)&lt;/div&gt;
+          &lt;div class="autorow"&gt;&lt;span class="ok"&gt;✔&lt;/span&gt; Native YouTube scheduled publish — ON (vidIQ sets privacyStatus=private + publishAt; YouTube itself goes public at that time)&lt;/div&gt;
+          &lt;div class="autorow"&gt;&lt;span class="ok"&gt;✔&lt;/span&gt; Daily analytics + dashboard-card refresh — ON, 6:12 AM IST&lt;/div&gt;
+          &lt;div class="autorow"&gt;&lt;span class="pending"&gt;◐&lt;/span&gt; Draft-upload queue + full transcript/story analysis (Agent 3) — NOT BUILT YET&lt;/div&gt;
+          &lt;div class="autorow"&gt;&lt;span class="pending"&gt;◐&lt;/span&gt; Agent 5 (Analytics) / Agent 6 (Monetization &amp;amp; Compliance) scheduled tasks — on-demand only, not scheduled yet&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+(function () {
+  /* ---- embedded cached data (refreshed by scheduled task, not on page view) ---- */
+  var CHANNEL_STATS = {"currentStats":{"subscribers":0,"views":0,"videos":0},"growth":{"subscribersGained":0,"viewsGained":0,"videosPublished":0},"dailyStats":[]};
+  var VIDIQ_CREDITS = {"totalCredits":0,"renewableCredits":0,"maxRenewableCredits":0,"addOnCredits":0,"renewableResetsAt":null};
+  var COMPETITOR_OUTLIERS = [];
+  var SCHEDULED_VIDEOS = [];
+  var TOP_VIDEOS = [];
+  var ANALYTICS_DAILY = {
+    "refreshedAtIST": null,
+    "performanceNote": "Not refreshed yet — this fills in automatically once the daily analytics task has run against your channel.",
+    "bestWindow1Day": null, "bestWindow1Start": null, "bestWindow1End": null, "bestWindow1Score": null,
+    "bestWindow2Day": null, "bestWindow2Start": null, "bestWindow2End": null, "bestWindow2Score": null,
+    "bestWindow3Day": null, "bestWindow3Start": null, "bestWindow3End": null, "bestWindow3Score": null,
+    "audienceAlsoWatches": "Not enough data yet."
+  };
+  var CONTENT_SUGGESTIONS = {
+    "weekOf": null,
+    "generatedAt": null,
+    "shorts": [],
+    "backups": []
+  };
+
+  function fmtNum(v) { return v == null ? '—' : Number(v).toLocaleString(); }
+  function tdText(text) { var td = document.createElement('td'); td.textContent = text; return td; }
+  function fmtIST(iso) {
+    if (!iso) return '—';
+    try { return new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) + ' IST'; }
+    catch (e) { return iso; }
+  }
+
+  /* ---- top metric cards ---- */
+  var cs = CHANNEL_STATS.currentStats, gr = CHANNEL_STATS.growth;
+  document.getElementById('m-subs').textContent = fmtNum(cs.subscribers);
+  document.getElementById('m-views').textContent = fmtNum(cs.views);
+  document.getElementById('m-videos').textContent = fmtNum(cs.videos);
+  document.getElementById('m-viewsgained').textContent = fmtNum(gr.viewsGained);
+  document.getElementById('m-subsgained').textContent = gr.subscribersGained != null ? ('+' + fmtNum(gr.subscribersGained) + ' subs') : '—';
+  document.getElementById('m-ypp').textContent = fmtNum(cs.subscribers) + ' (' + (cs.subscribers / 1000 * 100).toFixed(1) + '%)';
+  document.getElementById('m-credits').textContent = fmtNum(VIDIQ_CREDITS.renewableCredits);
+  document.getElementById('m-creditscap').textContent = 'of ' + fmtNum(VIDIQ_CREDITS.maxRenewableCredits) + ' renewable this cycle';
+
+  /* ---- growth chart ---- */
+  (function () {
+    var svg = document.getElementById('growth-chart');
+    var daily = CHANNEL_STATS.dailyStats || [];
+    if (!daily.length) return;
+    var w = 520, h = 150, pad = 30;
+    var maxViews = Math.max.apply(null, daily.map(function (d) { return d.views; }));
+    var areaPts = daily.map(function (d, i) {
+      var x = pad + (daily.length &gt; 1 ? (i / (daily.length - 1)) * (w - 2 * pad) : 0);
+      var y = h - pad - (maxViews ? (d.views / maxViews) * (h - 2 * pad) : 0);
+      return x + ',' + y;
+    });
+    var area = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    area.setAttribute('points', (pad + ',' + (h - pad)) + ' ' + areaPts.join(' ') + ' ' + (w - pad) + ',' + (h - pad));
+    area.setAttribute('fill', 'rgba(201,151,46,.12)');
+    svg.appendChild(area);
+    var poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    poly.setAttribute('points', areaPts.join(' ')); poly.setAttribute('fill', 'none'); poly.setAttribute('stroke', '#C9972E'); poly.setAttribute('stroke-width', '2.5');
+    svg.appendChild(poly);
+    daily.forEach(function (d, i) {
+      var x = pad + (daily.length &gt; 1 ? (i / (daily.length - 1)) * (w - 2 * pad) : 0);
+      var y = h - pad - (maxViews ? (d.views / maxViews) * (h - 2 * pad) : 0);
+      var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 4); c.setAttribute('fill', '#E8B84B'); c.setAttribute('stroke', '#FFFFFF'); c.setAttribute('stroke-width', '1.5');
+      var lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      lbl.setAttribute('x', x); lbl.setAttribute('y', h - 8); lbl.setAttribute('font-size', 10); lbl.setAttribute('fill', '#8A7550'); lbl.setAttribute('text-anchor', 'middle');
+      lbl.textContent = (d.date || '').slice(5);
+      svg.appendChild(c); svg.appendChild(lbl);
+    });
+  })();
+
+  /* ---- agents ---- */
+  var AGENTS = [
+    { ic:"👑", name:"Agent 1 — CEO / Growth", status:"on", statusLabel:"Active", desc:"Picks next week's 5 Shorts + 1 long-form every Friday by 8 PM." },
+    { ic:"🔎", name:"Agent 2 — Research &amp; Audience", status:"on", statusLabel:"Active (vidIQ)", desc:"Competitor tracking, keyword research, audience insights, Mon–Thu." },
+    { ic:"🎬", name:"Agent 3 — Editorial &amp; Story", status:"on", statusLabel:"Active (scoped)", desc:"Protects your channel's values and blocks repeated storylines — runs inside Friday's selection." },
+    { ic:"✏️", name:"Agent 4 — SEO &amp; Packaging", status:"on", statusLabel:"Active (vidIQ)", desc:"Titles, descriptions, tags, hashtags — finalized every Sunday night." },
+    { ic:"📊", name:"Agent 5 — Analytics", status:"wait", statusLabel:"On-demand only", desc:"Performance checkpoints, one controlled experiment at a time. No scheduled task yet." },
+    { ic:"🛡️", name:"Agent 6 — Monetization &amp; Compliance", status:"wait", statusLabel:"On-demand only", desc:"YPP eligibility tracking, copyright/compliance checks. No scheduled task yet." },
+    { ic:"📤", name:"Agent 7 — YouTube Publishing Manager", status:"on", statusLabel:"Active (vidIQ)", desc:"Finalizes metadata Sunday night, sets native schedule once you approve." }
+  ];
+  function agentCard(a) {
+    var card = document.createElement('div'); card.className = 'acard';
+    var top = document.createElement('div'); top.className = 'top';
+    var ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = a.ic;
+    var badge = document.createElement('span'); badge.className = 'badge2 ' + a.status; badge.textContent = a.statusLabel;
+    top.appendChild(ic); top.appendChild(badge);
+    var name = document.createElement('div'); name.className = 'name'; name.textContent = a.name;
+    var desc = document.createElement('div'); desc.className = 'desc'; desc.textContent = a.desc;
+    card.appendChild(top); card.appendChild(name); card.appendChild(desc);
+    return card;
+  }
+  document.getElementById('agents-grid').replaceChildren.apply(document.getElementById('agents-grid'), AGENTS.map(agentCard));
+  document.getElementById('agents-grid-full').replaceChildren.apply(document.getElementById('agents-grid-full'), AGENTS.map(agentCard));
+
+  var ACTIONS = [
+    "Try a numbered-list hook: a \"7 lessons from X\" format often breaks out for small channels in a given niche",
+    "Keep Shorts in the 18–30s range once you know your own best-performing clip length",
+    "Test a narrative-question hook once you have enough published videos to see what lands",
+    "Check the Analytics tab's best-time-to-post windows before scheduling next week's batch"
+  ];
+  document.getElementById("actions-list").replaceChildren.apply(
+    document.getElementById("actions-list"),
+    ACTIONS.map(function (a, i) {
+      var label = document.createElement('label'); label.className = 'actioncheck';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.setAttribute('data-idx', i);
+      label.appendChild(cb); label.appendChild(document.createTextNode(a));
+      return label;
+    })
+  );
+
+  /* ---- nav ---- */
+  var views = ["overview", "agents", "approvals", "analytics", "content", "competitors", "automation"];
+  document.querySelectorAll('.navitem[data-view]').forEach(function (item) {
+    item.addEventListener('click', function () {
+      var target = item.getAttribute('data-view');
+      views.forEach(function (v) { document.getElementById('view-' + v).hidden = (v !== target); });
+      document.querySelectorAll('.navitem[data-view]').forEach(function (n) { n.classList.remove('active'); });
+      item.classList.add('active');
+    });
+  });
+
+  /* ---- competitors ---- */
+  function competitorCard(c) {
+    var row = document.createElement('div'); row.className = 'vlist-item';
+    if (c.thumb) { var img = document.createElement('img'); img.src = c.thumb; img.style.cssText='width:60px;height:44px;object-fit:cover;border-radius:7px;border:1px solid var(--goldline);background:var(--panel2);'; row.appendChild(img); }
+    var mid = document.createElement('div');
+    var vt = document.createElement('div'); vt.className = 'vt'; vt.textContent = c.title || '—'; mid.appendChild(vt);
+    var vs = document.createElement('div'); vs.className = 'vs'; vs.textContent = c.channel || ''; mid.appendChild(vs);
+    var vv = document.createElement('div'); vv.className = 'vv';
+    vv.textContent = (c.views ? Number(c.views).toLocaleString() + ' views' : '') + (c.breakout ? ' · ' + Number(c.breakout).toFixed(1) + 'x breakout' : '');
+    mid.appendChild(vv);
+    row.appendChild(mid);
+    return row;
+  }
+  document.getElementById('competitors-preview').replaceChildren.apply(document.getElementById('competitors-preview'), COMPETITOR_OUTLIERS.slice(0,3).map(competitorCard));
+  var compFull = document.getElementById('competitors-full');
+  compFull.replaceChildren.apply(compFull, COMPETITOR_OUTLIERS.map(competitorCard));
+  var compNote = document.createElement('div'); compNote.style.cssText = 'font-size:10.5px;color:var(--ink-dim);margin-top:8px;';
+  compNote.textContent = 'vidIQ outlier search, this niche\u2019s Shorts \u2014 not your own channel. Cached, refreshed on a schedule.';
+  compFull.appendChild(compNote);
+
+  /* ---- scheduled videos table ---- */
+  (function () {
+    var tbody = document.getElementById('scheduled-table'); tbody.replaceChildren();
+    if (!SCHEDULED_VIDEOS.length) { var tr1 = document.createElement('tr'); var td1=document.createElement('td'); td1.colSpan=3; td1.style.color='var(--ink-dim)'; td1.textContent='No actively scheduled videos right now.'; tr1.appendChild(td1); tbody.appendChild(tr1); return; }
+    SCHEDULED_VIDEOS.forEach(function (r) {
+      var tr = document.createElement('tr');
+      tr.appendChild(tdText(r.title));
+      tr.appendChild(tdText(fmtIST(r.scheduledPublishAt)));
+      var tagsTd = document.createElement('td');
+      (r.tags || []).slice(0, 8).forEach(function (t) { var chip = document.createElement('span'); chip.className = 'tagchip'; chip.textContent = t; tagsTd.appendChild(chip); });
+      tr.appendChild(tagsTd);
+      tbody.appendChild(tr);
+    });
+  })();
+
+  /* ---- top videos table ---- */
+  (function () {
+    var tbody = document.getElementById('top-videos-table'); tbody.replaceChildren();
+    if (!TOP_VIDEOS.length) { var tr0=document.createElement('tr'); var td0=document.createElement('td'); td0.colSpan=3; td0.style.color='var(--ink-dim)'; td0.textContent='No data yet.'; tr0.appendChild(td0); tbody.appendChild(tr0); return; }
+    TOP_VIDEOS.slice(0, 10).forEach(function (r) {
+      var tr = document.createElement('tr');
+      var titleTd = document.createElement('td');
+      if (r.video) {
+        var a = document.createElement('a'); a.href = 'https://youtu.be/' + r.video; a.target = '_blank';
+        a.style.cssText = 'color:var(--ink);font-weight:700;text-decoration:none;';
+        a.textContent = r.title || r.video;
+        titleTd.appendChild(a);
+      } else {
+        titleTd.textContent = r.title || '—';
+      }
+      tr.appendChild(titleTd);
+      tr.appendChild(tdText(fmtNum(r.views)));
+      tr.appendChild(tdText(fmtNum(r.engagedViews)));
+      tbody.appendChild(tr);
+    });
+  })();
+
+  /* ---- analytics tab ---- */
+  document.querySelector('#analytics-freshness').lastChild.textContent = ' ' + (ANALYTICS_DAILY.refreshedAtIST || 'Not refreshed yet');
+  (function () {
+    var el = document.getElementById('best-windows'); el.replaceChildren();
+    var row = ANALYTICS_DAILY;
+    [[1, row.bestWindow1Day, row.bestWindow1Start, row.bestWindow1End, row.bestWindow1Score],
+     [2, row.bestWindow2Day, row.bestWindow2Start, row.bestWindow2End, row.bestWindow2Score],
+     [3, row.bestWindow3Day, row.bestWindow3Start, row.bestWindow3End, row.bestWindow3Score]].forEach(function (w) {
+      if (!w[1]) return;
+      var card = document.createElement('div'); card.className = 'window-card';
+      var rank = document.createElement('div'); rank.className = 'window-rank'; rank.textContent = '#' + w[0];
+      var txt = document.createElement('div'); txt.className = 'window-txt';
+      var b = document.createElement('b'); b.textContent = w[1] + ' ' + w[2] + ':00–' + w[3] + ':00 IST';
+      txt.appendChild(b); txt.appendChild(document.createTextNode(' · activity score ' + w[4]));
+      card.appendChild(rank); card.appendChild(txt); el.appendChild(card);
+    });
+  })();
+  document.getElementById('velocity-note').textContent = ANALYTICS_DAILY.performanceNote || '—';
+  document.getElementById('audience-also').textContent = ANALYTICS_DAILY.audienceAlsoWatches || '—';
+
+  /* ---- next week's content suggestions tab ---- */
+  (function () {
+    var cs = CONTENT_SUGGESTIONS; if (!cs) return;
+    var fr = document.getElementById('content-freshness');
+    if (fr) fr.lastChild.textContent = ' Week of ' + (cs.weekOf || '—') + ' · generated ' + (cs.generatedAt || '—');
+    function field(tag, cls, text) { var el = document.createElement(tag); el.className = cls; el.textContent = text; return el; }
+    function labeled(tag, cls, label, text) { var el = document.createElement(tag); el.className = cls; var b = document.createElement('b'); b.textContent = label + ' '; el.appendChild(b); el.appendChild(document.createTextNode(text || '—')); return el; }
+    function contentCard(c, typeLabel) {
+      var card = document.createElement('div'); card.className = 'content-card';
+      var head = document.createElement('div'); head.className = 'cc-head';
+      var chip = document.createElement('span'); chip.className = 'tagchip'; chip.textContent = c.playlist || '';
+      var type = document.createElement('span'); type.className = 'cc-type'; type.textContent = typeLabel;
+      head.appendChild(chip); head.appendChild(type); card.appendChild(head);
+      card.appendChild(field('div', 'cc-title', c.title || ''));
+      card.appendChild(field('div', 'cc-hook', '“' + (c.hook || '') + '”'));
+      card.appendChild(field('div', 'cc-story', c.storyline || ''));
+      card.appendChild(labeled('div', 'cc-lesson', "The lesson:", c.lesson));
+      card.appendChild(labeled('div', 'cc-evidence', 'Evidence:', c.evidence));
+      card.appendChild(labeled('div', 'cc-originality', 'Originality check:', c.originality));
+      return card;
+    }
+    var shortsEl = document.getElementById('content-shorts');
+    if (shortsEl) shortsEl.replaceChildren.apply(shortsEl, (cs.shorts || []).map(function (c) { return contentCard(c, 'Short'); }));
+    var lfEl = document.getElementById('content-longform');
+    if (lfEl &amp;&amp; cs.longForm) lfEl.replaceChildren(contentCard(cs.longForm, 'Long-form'));
+    var bkEl = document.getElementById('content-backups');
+    if (bkEl) bkEl.replaceChildren.apply(bkEl, (cs.backups || []).map(function (c) { return contentCard(c, 'Backup'); }));
+  })();
+
+  /* ---- weekly batch approval (writes/reads this artifact's own database, if available) ---- */
+  var PENDING_PATH = 'data/pending_batch';
+  var SEED_PENDING_BATCH = null;
+  function toLocalInputValue(iso) {
+    if (!iso) return '';
+    try { var d = new Date(iso); var p = function (n) { return String(n).padStart(2, '0'); };
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+    } catch (e) { return ''; }
+  }
+  var editMode = false;
+  var root = document.getElementById('approval-panel');
+  function renderApproval(docData, ref) {
+    root.replaceChildren();
+    if (!docData || !docData.videos || !docData.videos.length) {
+      var es = document.createElement('div'); es.className = 'empty-state';
+      var big = document.createElement('div'); big.className = 'big'; big.textContent = '📭';
+      es.appendChild(big); es.appendChild(document.createTextNode('No batch pending approval right now — check back Sunday night.'));
+      root.appendChild(es); return;
+    }
+    var statusLabel = docData.status === 'scheduled' ? '✅ Scheduled — YouTube will publish as planned'
+      : docData.status === 'approved' ? '⏳ Approved — applying the schedule, usually within the hour'
+      : '🕐 Finalized, awaiting your approval';
+    var pill = document.createElement('div'); pill.className = 'pill ' + (docData.status === 'pending' ? 'amber' : 'green'); pill.style.marginBottom = '12px'; pill.textContent = statusLabel;
+    root.appendChild(pill);
+    if (docData.note) { var noteEl = document.createElement('div'); noteEl.style.cssText = 'font-size:11px;color:var(--ink-dim);margin-bottom:10px;'; noteEl.textContent = docData.note; root.appendChild(noteEl); }
+    var table = document.createElement('table'); table.className = 'vtable';
+    var thead = document.createElement('thead'); var htr = document.createElement('tr');
+    ['Title', 'Playlist', 'Proposed publish (IST)', 'Type'].forEach(function (h) { var th = document.createElement('th'); th.textContent = h; htr.appendChild(th); });
+    thead.appendChild(htr); table.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    docData.videos.forEach(function (v, i) {
+      var tr = document.createElement('tr');
+      tr.appendChild(tdText(v.title));
+      tr.appendChild(tdText(v.playlist || ''));
+      var dtTd = document.createElement('td');
+      if (editMode) { var inp = document.createElement('input'); inp.type = 'datetime-local'; inp.className = 'edit-dt'; inp.setAttribute('data-idx', i); inp.value = toLocalInputValue(v.proposedPublishAt); dtTd.appendChild(inp); }
+      else { dtTd.textContent = fmtIST(v.proposedPublishAt); }
+      tr.appendChild(dtTd);
+      tr.appendChild(tdText(v.videoType || ''));
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody); root.appendChild(table);
+    var actions = document.createElement('div'); actions.style.cssText = 'margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;';
+    var approveBtn = document.createElement('button'); approveBtn.className = 'btn-primary'; approveBtn.textContent = '✔ Approve &amp; Schedule';
+    if (docData.status !== 'pending') approveBtn.disabled = true;
+    approveBtn.onclick = function () {
+      approveBtn.disabled = true; approveBtn.textContent = 'Approving…';
+      var videosToSave = docData.videos;
+      if (editMode) {
+        videosToSave = docData.videos.map(function (v, i) {
+          var input = root.querySelector('.edit-dt[data-idx="' + i + '"]');
+          if (input &amp;&amp; input.value) { try { return Object.assign({}, v, { proposedPublishAt: new Date(input.value).toISOString() }); } catch (e) { return v; } }
+          return v;
+        });
+      }
+      ref.update({ status: 'approved', approvedAt: new Date().toISOString(), videos: videosToSave }).catch(function () {
+        approveBtn.disabled = false; approveBtn.textContent = '✔ Approve &amp; Schedule'; alert("Couldn't save your approval — please try again.");
+      });
+    };
+    var editBtn = document.createElement('button'); editBtn.className = 'btn-secondary'; editBtn.textContent = '✎ Edit Before Approve';
+    editBtn.onclick = function () { editMode = !editMode; renderApproval(docData, ref); };
+    actions.appendChild(approveBtn); actions.appendChild(editBtn);
+    if (docData.reportUrl) { var a = document.createElement('a'); a.href = docData.reportUrl; a.target = '_blank'; a.className = 'btn-secondary'; a.textContent = '👁 View Full Analysis'; actions.appendChild(a); }
+    root.appendChild(actions);
+  }
+  if (typeof claude === 'undefined') {
+    root.textContent = 'This view needs the dashboard database.';
+  } else {
+    claude.use('db').then(function (db) {
+      if (!db) { root.textContent = 'This view needs the dashboard database — reopen from claude.ai.'; return; }
+      var ref = db.doc(PENDING_PATH);
+      /* IMPORTANT: this page must NEVER write to this document on its own except via the explicit
+         Approve button click below. An earlier version auto-seeded sample data whenever a read looked
+         empty, including a transient empty snapshot on a fresh page load — which silently clobbered a
+         real 'approved' batch back to 'pending' more than once. The weekly scheduled task is the only
+         thing that should ever create this document; the dashboard only ever reads and, on explicit
+         click, updates it. If the doc is genuinely missing, show the empty state and nothing else. */
+      /* onSnapshot is the proven path for real data (this is how it worked before any of today's edits).
+         A ref.get() call was tried here instead and silently returned nothing usable, which is what caused
+         the last regression — removed. The remaining real risk is onSnapshot's very first callback
+         sometimes arriving with a transient/placeholder empty payload before the real one syncs in. Fix:
+         never show the empty state immediately from an empty payload — wait briefly for a real one first,
+         and once real data has ever been shown, never regress back to the empty state again. */
+      /* FIX (2026-11-29): the real bug. This db capability's snapshots expose data as a METHOD
+         (snap.data()), not a plain property, matching the Firestore-style get/set/onSnapshot API
+         this platform documents. The old code did `snap.data || snap` — since a function reference
+         is truthy, `data` became the function itself, so `data.videos` was always undefined and the
+         page fell into the empty-state branch on every single read, no matter what was really in the
+         document (confirmed correct via direct db_get the whole time). extractData() below handles
+         the method form, the plain-property form, and a snapshot that IS the data with no wrapper. */
+      function extractData(snap) {
+        if (!snap) return null;
+        if (snap.exists === false) return null;
+        if (typeof snap.data === 'function') { try { return snap.data(); } catch (e) { return null; } }
+        if (snap.data &amp;&amp; typeof snap.data === 'object') return snap.data;
+        if (snap.videos) return snap;
+        return null;
+      }
+      var shownReal = false, emptyTimer = null;
+      function handleSnap(snap) {
+        var data = extractData(snap);
+        if (data &amp;&amp; data.videos &amp;&amp; data.videos.length) {
+          shownReal = true;
+          if (emptyTimer) { clearTimeout(emptyTimer); emptyTimer = null; }
+          renderApproval(data, ref);
+        } else if (!shownReal &amp;&amp; !emptyTimer) {
+          emptyTimer = setTimeout(function () { if (!shownReal) { renderApproval(null, ref); } }, 10000);
+        }
+      }
+      if (typeof ref.onSnapshot === 'function') { ref.onSnapshot(handleSnap); }
+      else if (typeof ref.get === 'function') { ref.get().then(handleSnap).catch(function () { root.textContent = "Could not load this week's batch right now."; }); }
+      else { root.textContent = "Could not load this week's batch right now."; }
+    }).catch(function () { root.textContent = "Could not load this week's batch right now."; });
+  }
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+
+&lt;/body&gt;&lt;/html&gt;
 </pre>
       <button class="download-btn" data-target="code-block" data-filename="youtube-automation-builder-code-guide.txt">⬇ Download the Code Guide (.txt)</button>
     </div>
