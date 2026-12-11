@@ -17,7 +17,7 @@
   *{box-sizing:border-box; margin:0; padding:0;}
   body{background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.6; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;}
   a{color:var(--gold1);}
-  .card{max-width:440px; width:100%; background:linear-gradient(165deg, rgba(255,215,130,.08), rgba(255,215,130,.02)), var(--panel); border:1px solid var(--panel-edge); border-radius:var(--radius); padding:32px;}
+  .card{position:relative; z-index:2; max-width:440px; width:100%; background:linear-gradient(165deg, rgba(255,215,130,.08), rgba(255,215,130,.02)), var(--panel); border:1px solid var(--panel-edge); border-radius:var(--radius); padding:32px;}
   .brand{font-weight:800; font-size:18px; display:flex; align-items:center; gap:8px; margin-bottom:22px; text-decoration:none; color:inherit;}
   .brand .dot{width:8px;height:8px;border-radius:50%;background:var(--gold2);}
   h1{font-size:22px; margin-bottom:6px; font-weight:800;}
@@ -31,9 +31,19 @@
   .foot{text-align:center; font-size:13px; color:var(--muted); margin-top:18px;}
   .foot-row{display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-top:4px;}
   .foot-row a{cursor:pointer;}
+
+  #fx-canvas{position:fixed; inset:0; z-index:0; width:100%; height:100%; pointer-events:none;}
+  .glow-field{position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(1000px 650px at 80% -10%, rgba(242,181,68,.16), transparent 60%),
+      radial-gradient(800px 600px at 0% 30%, rgba(255,233,168,.06), transparent 60%),
+      radial-gradient(900px 700px at 50% 120%, rgba(168,115,28,.14), transparent 60%);
+  }
 </style>
 </head>
 <body>
+<canvas id="fx-canvas"></canvas>
+<div class="glow-field" aria-hidden="true"></div>
 <div class="card">
   <a href="index.html" class="brand"><span class="dot"></span>FreedomStack</a>
 
@@ -52,6 +62,86 @@
   </form>
   <p class="foot">New here? <a href="signup.html">Create a free account</a></p>
 </div>
+
+<script>
+(function(){
+  var reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var canvas=document.getElementById('fx-canvas');
+  if(!canvas || reduceMotion) return;
+  var ctx=canvas.getContext('2d');
+  var W,H,DPR=Math.min(devicePixelRatio||1,2);
+  var particles=[], mouse={x:-9999,y:-9999,active:false};
+  var palette=['rgba(242,181,68,','rgba(255,233,168,','rgba(168,115,28,'];
+
+  function resize(){
+    W=innerWidth; H=innerHeight;
+    canvas.width=W*DPR; canvas.height=H*DPR;
+    canvas.style.width=W+'px'; canvas.style.height=H+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    var count=Math.min(140, Math.max(30, Math.floor((W*H)/14000)));
+    particles=[];
+    for(var i=0;i<count;i++){
+      particles.push({
+        x:Math.random()*W, y:Math.random()*H,
+        vx:(Math.random()-.5)*0.25, vy:(Math.random()-.5)*0.25,
+        r:Math.random()*1.6+0.6,
+        c:palette[i%palette.length]
+      });
+    }
+  }
+  window.addEventListener('resize', resize);
+  window.addEventListener('mousemove', function(e){ mouse.x=e.clientX; mouse.y=e.clientY; mouse.active=true; });
+  window.addEventListener('mouseleave', function(){ mouse.active=false; });
+
+  function step(){
+    ctx.clearRect(0,0,W,H);
+    for(var i=0;i<particles.length;i++){
+      var p=particles[i];
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0||p.x>W) p.vx*=-1;
+      if(p.y<0||p.y>H) p.vy*=-1;
+
+      if(mouse.active){
+        var dx=p.x-mouse.x, dy=p.y-mouse.y, dist=Math.sqrt(dx*dx+dy*dy), rad=140;
+        if(dist<rad && dist>0.01){
+          var force=(rad-dist)/rad*0.6;
+          p.x += (dx/dist)*force; p.y += (dy/dist)*force;
+        }
+      }
+
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=p.c+'0.9)';
+      ctx.fill();
+
+      for(var j=i+1;j<particles.length;j++){
+        var q=particles[j];
+        var ddx=p.x-q.x, ddy=p.y-q.y, d=Math.sqrt(ddx*ddx+ddy*ddy);
+        if(d<110){
+          ctx.beginPath();
+          ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y);
+          ctx.strokeStyle=p.c+(0.14*(1-d/110))+')';
+          ctx.lineWidth=1;
+          ctx.stroke();
+        }
+      }
+      if(mouse.active){
+        var mdx=p.x-mouse.x, mdy=p.y-mouse.y, mdist=Math.sqrt(mdx*mdx+mdy*mdy);
+        if(mdist<170){
+          ctx.beginPath();
+          ctx.moveTo(p.x,p.y); ctx.lineTo(mouse.x,mouse.y);
+          ctx.strokeStyle=p.c+(0.28*(1-mdist/170))+')';
+          ctx.lineWidth=1;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(step);
+  }
+  resize();
+  step();
+})();
+</script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
