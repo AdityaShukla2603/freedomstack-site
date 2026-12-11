@@ -279,18 +279,66 @@
   .rcard-cta:hover{transform:translateY(-2px); box-shadow:0 14px 34px rgba(242,181,68,.5);}
   .rcard-cta .arrow-circle{width:25px; height:25px; flex:none; border-radius:50%; border:1px solid rgba(26,19,4,.4); color:#1a1304; display:flex; align-items:center; justify-content:center; font-size:12px; line-height:1;}
 
-  /* "What's inside" product showcase: teaser video on one side, the
-     product's own flip card (standalone, no carousel) on the other, with
-     a one-line hook and a link through to that product's full demo. */
-  .pshowcase{display:grid; grid-template-columns:1.15fr 1fr; gap:44px; align-items:center; max-width:1040px; margin:0 auto 64px;}
-  .pshowcase:last-child{margin-bottom:0;}
-  .pshowcase-media{aspect-ratio:16/9; overflow:hidden; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:14px; text-align:center; padding:16px;}
-  .pshowcase-media video{width:100%; height:100%; object-fit:cover; display:block;}
-  .pshowcase-card{display:flex; flex-direction:column; align-items:center; text-align:center;}
-  .pshowcase-hook{margin:24px 0 18px; font-size:17px; font-weight:700; line-height:1.5; max-width:380px;}
-  @media (max-width:860px){
-    .pshowcase{grid-template-columns:1fr; gap:28px;}
+  /* "What's inside" product demos: each product (Career Choice, YouTube
+     Automation, Trading Automation) gets its own clearly bordered, self-
+     contained section — a video panel on one side (styled like a real
+     player even before a real file is dropped in) and, on the other, that
+     product's own flip card with its neighbours peeking at the edges and a
+     row of purely decorative dots underneath, same as a standard "product
+     demo" showcase block. A hook line + CTA sit centered below, spanning
+     the full section, linking through to that product's full demo. */
+  .pshowcase-section{
+    max-width:1100px; margin:0 auto 56px; padding:44px clamp(20px,4vw,56px) 48px; border-radius:28px;
+    background:linear-gradient(165deg, rgba(255,215,130,.05), rgba(255,215,130,.015)), var(--panel);
+    border:1px solid var(--panel-edge);
   }
+  .pshowcase-section:last-child{margin-bottom:0;}
+  .pshowcase-head{text-align:center; max-width:620px; margin:0 auto 36px;}
+  .pshowcase-eyebrow{display:flex; align-items:center; gap:14px; justify-content:center; font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--gold2); margin-bottom:14px;}
+  .pshowcase-eyebrow::before, .pshowcase-eyebrow::after{content:""; width:28px; height:1px; background:linear-gradient(90deg, transparent, rgba(242,181,68,.6));}
+  .pshowcase-eyebrow::after{background:linear-gradient(90deg, rgba(242,181,68,.6), transparent);}
+  .pshowcase-head h3{font-size:clamp(22px,3.4vw,30px); font-weight:800; margin-bottom:10px; letter-spacing:-.01em;}
+  .pshowcase-head .section-sub{margin:0;}
+  .pshowcase .gold{background:linear-gradient(100deg,var(--gold1),var(--gold2) 60%,var(--gold3)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+
+  .pshowcase-body{display:grid; grid-template-columns:1.15fr 1fr; gap:44px; align-items:center;}
+  @media (max-width:860px){ .pshowcase-body{grid-template-columns:1fr; gap:32px;} }
+
+  /* the video panel: looks like a real player (art + play button + a fake
+     control bar) so it reads as "a video goes here", not an empty box */
+  .pshowcase-media{position:relative; aspect-ratio:16/9; border-radius:18px; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end;
+    background:linear-gradient(165deg, rgba(255,215,130,.08), rgba(255,215,130,.02)), var(--panel); border:1px solid var(--panel-edge);
+  }
+  .pshowcase-media video{width:100%; height:100%; object-fit:cover; display:block; position:absolute; inset:0;}
+  .pshowcase-media-art{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;}
+  .pshowcase-media-art .rcard-icon-stage{height:62%; width:62%; margin-bottom:0;}
+  .pshowcase-play{position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:2; width:60px; height:60px; border-radius:50%; border:none;
+    background:rgba(11,8,6,.55); backdrop-filter:blur(6px); color:#fff; font-size:20px; display:flex; align-items:center; justify-content:center;
+    cursor:default; box-shadow:0 0 0 1px rgba(255,255,255,.22) inset, 0 10px 26px rgba(0,0,0,.4);
+  }
+  .pshowcase-controls{position:relative; z-index:2; display:flex; align-items:center; gap:12px; padding:10px 16px;
+    background:linear-gradient(0deg, rgba(0,0,0,.6), transparent); font-size:12px; color:rgba(255,255,255,.75);
+  }
+  .pshowcase-controls .pm-bar{flex:1; height:3px; border-radius:3px; background:rgba(255,255,255,.2);}
+  .pshowcase-controls .pm-icons{display:flex; gap:10px; font-size:12px; letter-spacing:.02em;}
+
+  /* the card column: this product's own flip card, center stage, with a
+     faded sliver of the other two modules' cards peeking at either edge */
+  .pshowcase-cardcol{display:flex; flex-direction:column; align-items:center;}
+  .pshowcase-cardwrap{position:relative; display:flex; align-items:center; justify-content:center; height:clamp(370px,80vw,440px); width:100%;}
+  .pshowcase-peek{width:64px; height:76%; border-radius:16px; border:1px solid var(--panel-edge); background:rgba(255,255,255,.025);
+    display:flex; align-items:center; justify-content:center; opacity:.35; filter:saturate(.6) brightness(.7); flex:none; z-index:0;
+  }
+  .pshowcase-peek.left{margin-right:-30px;}
+  .pshowcase-peek.right{margin-left:-30px;}
+  .pshowcase-peek img{width:32px; height:32px; object-fit:contain; opacity:.85;}
+  .pshowcase-cardwrap .rcard.solo{z-index:1; flex:none;}
+  .pshowcase-dots{display:flex; gap:8px; justify-content:center; margin-top:20px;}
+  .pshowcase-dots .dot{width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.18);}
+  .pshowcase-dots .dot.active{background:linear-gradient(100deg,var(--gold1),var(--gold2)); width:22px; border-radius:4px;}
+
+  .pshowcase-footer{text-align:center; margin-top:34px;}
+  .pshowcase-hook{font-size:19px; font-weight:800; line-height:1.5; max-width:520px; margin:0 auto 18px;}
 
   /* A single product card shown on its own (not in the old carousel ring):
      same glass/shine/flip look, just laid out in normal flow and centered. */
