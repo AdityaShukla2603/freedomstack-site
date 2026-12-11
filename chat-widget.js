@@ -208,6 +208,17 @@
     'display:flex;align-items:center;justify-content:center;transition:transform .2s;}',
     '#fsChatBubble:hover{transform:scale(1.07);}',
     '#fsChatBubble img{width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(0,0,0,.55));}',
+    '#fsChatTeaser{position:fixed;bottom:108px;right:14px;z-index:9998;max-width:200px;',
+    'background:linear-gradient(165deg,rgba(255,215,130,.1),rgba(255,215,130,.03)),#120d07;',
+    'border:1px solid rgba(255,215,130,.22);border-radius:14px 14px 4px 14px;',
+    'padding:10px 13px;color:#f7f1e3;font-size:12.5px;line-height:1.4;font-weight:600;',
+    'box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transform:translateY(8px) scale(.96);',
+    'pointer-events:none;transition:opacity .35s ease,transform .35s ease;',
+    'font-family:\'Segoe UI\',system-ui,-apple-system,sans-serif;}',
+    '#fsChatTeaser.show{opacity:1;transform:translateY(0) scale(1);}',
+    '#fsChatTeaser::after{content:"";position:absolute;bottom:-6px;right:22px;width:12px;height:12px;',
+    'background:#120d07;border-right:1px solid rgba(255,215,130,.22);border-bottom:1px solid rgba(255,215,130,.22);',
+    'transform:rotate(45deg);}',
     '#fsChatPanel{position:fixed;bottom:90px;right:22px;width:340px;max-width:calc(100vw - 32px);height:460px;',
     'max-height:calc(100vh - 120px);background:#0b0806;border:1px solid rgba(255,215,130,.16);border-radius:16px;',
     'box-shadow:0 20px 60px rgba(0,0,0,.6);z-index:9999;display:none;flex-direction:column;overflow:hidden;',
@@ -243,6 +254,10 @@
   bubble.setAttribute('aria-label','Chat with FreedomStack support');
   bubble.innerHTML = '<img src="img/genie-icon.png" alt="" />';
 
+  var teaser = document.createElement('div');
+  teaser.id = 'fsChatTeaser';
+  teaser.textContent = "Happy to see you here, let's chat?";
+
   var panel = document.createElement('div');
   panel.id = 'fsChatPanel';
   panel.innerHTML =
@@ -254,7 +269,13 @@
     '<div id="fsChatFooter">Can\'t find it here? <a id="fsRaiseTicket" href="#">Raise a ticket / email us →</a></div>';
 
   document.body.appendChild(bubble);
+  document.body.appendChild(teaser);
   document.body.appendChild(panel);
+
+  // Show the "let's chat?" teaser a moment after load, hide it once the
+  // visitor opens the chat (or dismisses it by clicking it directly).
+  var teaserTimer = setTimeout(function(){ teaser.classList.add('show'); }, 1800);
+  teaser.addEventListener('click', function(){ teaser.classList.remove('show'); bubble.click(); });
 
   var body = panel.querySelector('#fsChatBody');
   var form = panel.querySelector('#fsChatForm');
@@ -292,6 +313,8 @@
   }
 
   bubble.addEventListener('click', function(){
+    clearTimeout(teaserTimer);
+    teaser.classList.remove('show');
     var isOpen = panel.classList.contains('open');
     if (isOpen){ panel.classList.remove('open'); } else { openPanel(); input.focus(); }
   });
