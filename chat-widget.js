@@ -155,6 +155,58 @@
   // agent support" loses to "what does trading agent do" on a raw score tie.
   var PRODUCT_WORDS = { trading:1, agent:1, career:1, choice:1, youtube:1, automation:1, builder:1, bundle:1 };
 
+  // Genie v2 — human-style conversational backend (Gemini Flash via a
+  // Supabase Edge Function). KB entries still do all the fact-grounding —
+  // this just lets Genie phrase things naturally, ask its own follow-up
+  // questions, and act like a sales rep instead of a lookup table. If the
+  // call fails for any reason (key not set yet, network, rate limit), Genie
+  // falls straight back to the old keyword-matched canned answer below —
+  // never a silent/broken chat.
+  var GENIE_API = 'https://oxcwfvavvkfhitlbqeyi.supabase.co/functions/v1/genie-chat';
+  var history = []; // [{role:'user'|'bot', content:'...'}]
+
+  function bestMatches(query, n){
+    var qTokens = tokenize(query);
+    if (!qTokens.length) return [];
+    var scored = [];
+    KB.forEach(function(entry){
+      var kWords = {};
+      entry.k.forEach(function(phrase){
+        tokenize(phrase).forEach(function(w){ kWords[stem(w)] = true; });
+      });
+      var haySet = {};
+      tokenize(entry.q + " " + entry.k.join(" ") + " " + (entry.product || "")).forEach(function(w){ haySet[stem(w)] = true; });
+      var score = 0;
+      qTokens.forEach(function(t){
+        var s = stem(t);
+        if (kWords[s]) score += PRODUCT_WORDS[s] ? 2 : 3;
+        else if (haySet[s]) score += 1;
+      });
+      if (score > 0) scored.push({ entry: entry, score: score });
+    });
+    scored.sort(function(a,b){ return b.score - a.score; });
+    return scored.slice(0, n || 3).map(function(s){ return s.entry; });
+  }
+
+  function askGenie(text, onReply, onFail){
+    var matches = bestMatches(text, 3);
+    var payload = {
+      messages: history.concat([{ role: 'user', content: text }]).slice(-10),
+      kb: matches.map(function(m){ return { q: m.q, a: m.a }; })
+    };
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 9000);
+    fetch(GENIE_API, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(r){ return r.json(); }).then(function(data){
+      clearTimeout(timer);
+      if (data && data.reply) onReply(data.reply); else onFail();
+    }).catch(function(){ clearTimeout(timer); onFail(); });
+  }
+
   function bestMatch(query){
     var qTokens = tokenize(query);
     if (!qTokens.length) return null;
@@ -245,7 +297,13 @@
     'border-radius:999px;padding:0 16px;cursor:pointer;font-size:13px;}',
     '#fsChatFooter{text-align:center;font-size:11px;color:#8a7d64;padding:0 10px 10px;}',
     '#fsChatFooter a{color:#f2b544;text-decoration:none;}',
-    '#fsChatFooter a:hover{text-decoration:underline;}'
+    '#fsChatFooter a:hover{text-decoration:underline;}',
+    '.fsTyping{display:flex;gap:4px;align-items:center;padding:11px 14px;}',
+    '.fsTyping span{width:6px;height:6px;border-radius:50%;background:#f2b544;opacity:.5;',
+    'animation:fsBlink 1.2s infinite ease-in-out;}',
+    '.fsTyping span:nth-child(2){animation-delay:.2s;}',
+    '.fsTyping span:nth-child(3){animation-delay:.4s;}',
+    '@keyframes fsBlink{0%,80%,100%{opacity:.3;transform:translateY(0);}40%{opacity:1;transform:translateY(-3px);}}'
   ].join('');
   document.head.appendChild(css);
 
@@ -333,17 +391,37 @@
     window.location.href = buildTicketUrl();
   });
 
+  function typingIndicator(){
+    var div = document.createElement('div');
+    div.className = 'fsMsg bot fsTyping';
+    div.innerHTML = '<span></span><span></span><span></span>';
+    body.appendChild(div);
+    body.scrollTop = body.scrollHeight;
+    return div;
+  }
+
   function handleQuery(text){
     lastQuestion = text;
     addMsg(text, 'user');
-    var match = bestMatch(text);
-    setTimeout(function(){
+    var typing = typingIndicator();
+
+    askGenie(text, function(reply){
+      typing.remove();
+      addMsg(reply, 'bot');
+      history.push({ role: 'user', content: text });
+      history.push({ role: 'bot', content: reply });
+    }, function(){
+      // Genie's conversational backend isn't reachable (not deployed yet,
+      // key not configured, offline, or rate-limited) — fall back to the
+      // original instant keyword-matched answer so the widget still works.
+      typing.remove();
+      var match = bestMatch(text);
       if (match){
         addMsg(match.a, 'bot');
       } else {
         addMsg(fallbackMsg(text), 'bot');
       }
-    }, 260);
+    });
   }
 
   form.addEventListener('submit', function(e){
