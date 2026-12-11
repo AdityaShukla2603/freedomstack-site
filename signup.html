@@ -78,6 +78,7 @@
     <h1>Confirm your email</h1>
     <p class="sub" id="sent-sub">We sent a confirmation link to your inbox. Click it once to activate your account — after that, you'll just log in with your email and password.</p>
     <p class="resend">Didn't get it? <a id="resend-link">Send it again</a></p>
+    <p class="error" id="resend-msg" style="color:var(--muted);"></p>
   </div>
 </div>
 
@@ -241,7 +242,25 @@ document.getElementById('details-form').addEventListener('submit', function(e){
 
 document.getElementById('resend-link').addEventListener('click', function(){
   if (!state.email) return;
-  supabase.auth.resend({ type:'signup', email: state.email, options:{ emailRedirectTo: window.location.origin + '/my-account.html' } });
+  var msgEl = document.getElementById('resend-msg');
+  msgEl.style.display = 'block';
+  msgEl.style.color = 'var(--muted)';
+  msgEl.textContent = 'Sending…';
+  supabase.auth.resend({ type:'signup', email: state.email, options:{ emailRedirectTo: window.location.origin + '/my-account.html' } }).then(function(res){
+    if (res.error){
+      var msg = (res.error.message || '').toLowerCase();
+      msgEl.style.color = '#ff8a8a';
+      msgEl.textContent = msg.indexOf('rate limit') !== -1
+        ? 'Too many emails sent in a short time — please wait a few minutes and try again.'
+        : 'Could not resend. Please try again.';
+      return;
+    }
+    msgEl.style.color = 'var(--muted)';
+    msgEl.textContent = 'Sent! Check your inbox.';
+  }).catch(function(){
+    msgEl.style.color = '#ff8a8a';
+    msgEl.textContent = 'Something went wrong. Please try again in a moment.';
+  });
 });
 </script>
 </body>

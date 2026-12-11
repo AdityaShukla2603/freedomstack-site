@@ -204,12 +204,19 @@ document.getElementById('forgot-link').addEventListener('click', function(){
   clearError('login-error');
   supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/reset-password.html' }).then(function(res){
     if (res.error){
-      showError('login-error', 'Could not send a reset link. Please try again.');
+      var msg = (res.error.message || '').toLowerCase();
+      if (msg.indexOf('rate limit') !== -1){
+        showError('login-error', 'Too many emails sent in a short time — please wait a few minutes and try again.');
+      } else {
+        showError('login-error', 'Could not send a reset link. Please try again.');
+      }
       return;
     }
     showError('login-error', '');
     document.getElementById('login-error').style.display = 'none';
     alert('If an account exists for ' + email + ', a password reset link has been sent.');
+  }).catch(function(){
+    showError('login-error', 'Something went wrong. Please try again in a moment.');
   });
 });
 </script>
