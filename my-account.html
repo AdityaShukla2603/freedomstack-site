@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account — FreedomStack</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --bg:#040302; --bg2:#0b0806;
+    --panel:rgba(20,16,10,.7); --panel-edge:rgba(255,215,130,.16);
+    --text:#f7f1e3; --muted:#b9ac8e;
+    --gold1:#ffe9a8; --gold2:#f2b544; --gold3:#a8731c;
+    --border:rgba(255,215,130,.14); --radius:16px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.6; min-height:100vh;}
+  a{color:var(--gold1);}
+  .wrap{max-width:760px; margin:0 auto; padding:0 24px;}
+  header{padding:22px 0; border-bottom:1px solid var(--border);}
+  .brand{font-weight:800; font-size:18px; display:flex; align-items:center; gap:8px;}
+  .brand .dot{width:8px;height:8px;border-radius:50%;background:var(--gold2);}
+  .page-head{padding:40px 0 8px;}
+  h1{font-size:28px; font-weight:800; margin-bottom:6px;}
+  .sub{color:var(--muted); font-size:15px;}
+  section{padding:24px 0;}
+  .glass{background:linear-gradient(165deg, rgba(255,215,130,.07), rgba(255,215,130,.02)), var(--panel); border:1px solid var(--panel-edge); border-radius:var(--radius); padding:26px; margin-bottom:20px;}
+  .glass h2{font-size:16px; margin-bottom:16px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted);}
+  .kv{display:grid; grid-template-columns:140px 1fr; gap:10px 16px; font-size:15px;}
+  .kv b{color:var(--muted); font-weight:600;}
+  .purchase-row{display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--border);}
+  .purchase-row:last-child{border-bottom:none;}
+  .purchase-name{font-weight:700;}
+  .purchase-date{font-size:12.5px; color:var(--muted);}
+  .purchase-link{background:linear-gradient(100deg,var(--gold1),var(--gold2) 60%,var(--gold3)); color:#1a1304; border:none; padding:8px 16px; border-radius:999px; font-weight:800; font-size:13px; text-decoration:none;}
+  .empty{color:var(--muted); font-size:14px; text-align:center; padding:20px 0;}
+  .btn-ghost{background:transparent; color:var(--gold1); border:1px solid var(--border); padding:10px 20px; border-radius:999px; font-weight:700; font-size:14px; cursor:pointer;}
+  .btn-ghost:hover{border-color:var(--gold2);}
+  .loading, .signedout{text-align:center; padding:80px 24px; color:var(--muted);}
+  footer{border-top:1px solid var(--border); padding:28px 0; text-align:center; color:var(--muted); font-size:13px;}
+</style>
+</head>
+<body>
+<header><div class="wrap brand"><a href="index.html" style="color:inherit; text-decoration:none; display:flex; align-items:center; gap:8px;"><span class="dot"></span>FreedomStack</a></div></header>
+
+<div id="app">
+  <div class="loading" id="loading-state">Loading your account…</div>
+
+  <div class="signedout" id="signedout-state" style="display:none;">
+    <p style="margin-bottom:16px;">You're not logged in.</p>
+    <a href="login.html" class="purchase-link" style="padding:12px 24px;">Log In</a>
+  </div>
+
+  <div id="account-state" style="display:none;">
+    <div class="wrap">
+      <div class="page-head">
+        <h1>My Account</h1>
+        <p class="sub">Your details, and everything you've purchased from FreedomStack.</p>
+      </div>
+
+      <section>
+        <div class="glass">
+          <h2>Profile</h2>
+          <div class="kv">
+            <b>Name</b><span id="acc-name">—</span>
+            <b>Email</b><span id="acc-email">—</span>
+          </div>
+        </div>
+
+        <div class="glass">
+          <h2>Your Purchases</h2>
+          <div id="purchases-list">
+            <p class="empty">Loading…</p>
+          </div>
+        </div>
+
+        <div style="text-align:center;">
+          <button class="btn-ghost" id="logout-btn">Log out</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<footer>&copy; 2026 FreedomStack. <a href="index.html">Back to home</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var SUPABASE_URL = "https://oxcwfvavvkfhitlbqeyi.supabase.co";
+var SUPABASE_KEY = "sb_publishable_voPj2AaLFE2g_1Oo6Joyhw_69R-80Eb";
+var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function showSignedOut(){
+  document.getElementById('loading-state').style.display = 'none';
+  document.getElementById('signedout-state').style.display = 'block';
+}
+
+function showAccount(user){
+  document.getElementById('loading-state').style.display = 'none';
+  document.getElementById('account-state').style.display = 'block';
+  document.getElementById('acc-email').textContent = user.email || '—';
+
+  supabase.from('profiles').select('full_name').eq('id', user.id).single()
+    .then(function(res){
+      document.getElementById('acc-name').textContent = (res.data && res.data.full_name) || '—';
+    });
+
+  supabase.from('purchases').select('product, purchased_at, download_url').eq('profile_id', user.id)
+    .then(function(res){
+      var list = document.getElementById('purchases-list');
+      if (res.error || !res.data || !res.data.length){
+        list.innerHTML = '<p class="empty">No purchases linked to this account yet. Bought something with a different email? <a href="mailto:support@freedomstack.in">Let us know</a> and we\'ll link it.</p>';
+        return;
+      }
+      var html = '';
+      res.data.forEach(function(p){
+        var date = p.purchased_at ? new Date(p.purchased_at).toLocaleDateString() : '';
+        html += '<div class="purchase-row"><div><div class="purchase-name">' + p.product +
+          '</div><div class="purchase-date">' + date + '</div></div>' +
+          (p.download_url ? '<a class="purchase-link" href="' + p.download_url + '">Open</a>' : '') + '</div>';
+      });
+      list.innerHTML = html;
+    });
+}
+
+supabase.auth.getSession().then(function(res){
+  var session = res.data && res.data.session;
+  if (session && session.user){
+    showAccount(session.user);
+  } else {
+    showSignedOut();
+  }
+});
+
+supabase.auth.onAuthStateChange(function(event, session){
+  if (session && session.user){
+    showAccount(session.user);
+  }
+});
+
+document.getElementById('logout-btn').addEventListener('click', function(){
+  supabase.auth.signOut().then(function(){
+    window.location.href = 'index.html';
+  });
+});
+</script>
+</body>
+</html>

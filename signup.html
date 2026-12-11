@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up — FreedomStack</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#040302; --bg2:#0b0806;
+    --panel:rgba(20,16,10,.7); --panel-edge:rgba(255,215,130,.16);
+    --text:#f7f1e3; --muted:#b9ac8e;
+    --gold1:#ffe9a8; --gold2:#f2b544; --gold3:#a8731c;
+    --border:rgba(255,215,130,.14); --radius:16px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.6; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;}
+  a{color:var(--gold1);}
+  .card{max-width:440px; width:100%; background:linear-gradient(165deg, rgba(255,215,130,.08), rgba(255,215,130,.02)), var(--panel); border:1px solid var(--panel-edge); border-radius:var(--radius); padding:32px;}
+  .brand{font-weight:800; font-size:18px; display:flex; align-items:center; gap:8px; margin-bottom:22px; text-decoration:none; color:inherit;}
+  .brand .dot{width:8px;height:8px;border-radius:50%;background:var(--gold2);}
+  h1{font-size:22px; margin-bottom:6px; font-weight:800;}
+  .sub{color:var(--muted); font-size:14px; margin-bottom:22px;}
+  .field{display:block; font-size:13px; color:var(--muted); margin-bottom:14px;}
+  .field input{display:block; width:100%; margin-top:6px; background:rgba(0,0,0,.35); border:1px solid var(--border); border-radius:8px; padding:11px 12px; color:var(--text); font-size:14px; font-family:inherit;}
+  .field input:focus{outline:none; border-color:var(--gold2);}
+  .hint{font-size:12px; color:var(--muted); margin-top:4px; display:block;}
+  .error{color:#ff8a8a; font-size:13px; margin:10px 0; display:none;}
+  .btn{width:100%; background:linear-gradient(100deg,var(--gold1),var(--gold2) 60%,var(--gold3)); color:#1a1304; border:none; padding:13px 20px; border-radius:999px; font-weight:800; font-size:15px; cursor:pointer; margin-top:6px;}
+  .btn:disabled{opacity:.6; cursor:default;}
+  .foot{text-align:center; font-size:13px; color:var(--muted); margin-top:18px;}
+  .step{display:none;}
+  .step.active{display:block;}
+  .resend{font-size:13px; color:var(--muted); text-align:center; margin-top:14px;}
+  .resend a{cursor:pointer;}
+  .icon-mail{font-size:38px; text-align:center; margin-bottom:14px;}
+</style>
+</head>
+<body>
+<div class="card">
+  <a href="index.html" class="brand"><span class="dot"></span>FreedomStack</a>
+
+  <!-- Step 1: details -->
+  <div class="step active" id="step-details">
+    <h1>Create your free account</h1>
+    <p class="sub">Get product updates, new launches, and see your purchases in one place.</p>
+    <form id="details-form" novalidate>
+      <label class="field">Full Name
+        <input type="text" id="su-name" autocomplete="name" required>
+      </label>
+      <label class="field">Email Address
+        <input type="email" id="su-email" autocomplete="email" required>
+        <span class="hint">We'll email you a link to finish creating your account — no password needed.</span>
+      </label>
+      <p class="error" id="details-error"></p>
+      <button type="submit" class="btn" id="details-submit">Send me the link</button>
+    </form>
+    <p class="foot">Already have an account? <a href="login.html">Log in</a></p>
+  </div>
+
+  <!-- Step 2: check your email -->
+  <div class="step" id="step-sent">
+    <div class="icon-mail">📬</div>
+    <h1>Check your email</h1>
+    <p class="sub" id="sent-sub">We sent a link to your inbox. Click it to finish creating your account.</p>
+    <p class="resend">Didn't get it? <a id="resend-link">Send it again</a></p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var SUPABASE_URL = "https://oxcwfvavvkfhitlbqeyi.supabase.co";
+var SUPABASE_KEY = "sb_publishable_voPj2AaLFE2g_1Oo6Joyhw_69R-80Eb";
+var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+var state = { name:"", email:"" };
+
+function showStep(id){
+  document.querySelectorAll('.step').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+}
+function showError(elId, msg){
+  var el = document.getElementById(elId);
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function clearError(elId){
+  document.getElementById(elId).style.display = 'none';
+}
+
+function sendLink(name, email, btn){
+  return supabase.auth.signInWithOtp({
+    email: email,
+    options: {
+      shouldCreateUser: true,
+      data: name ? { full_name: name } : undefined,
+      emailRedirectTo: window.location.origin + '/my-account.html'
+    }
+  });
+}
+
+document.getElementById('details-form').addEventListener('submit', function(e){
+  e.preventDefault();
+  clearError('details-error');
+  var name = document.getElementById('su-name').value.trim();
+  var email = document.getElementById('su-email').value.trim();
+  if (!name || !email){
+    showError('details-error', 'Please fill in both fields.');
+    return;
+  }
+  state = { name:name, email:email };
+  var btn = document.getElementById('details-submit');
+  btn.disabled = true; btn.textContent = 'Sending…';
+  sendLink(name, email, btn).then(function(res){
+    btn.disabled = false; btn.textContent = 'Send me the link';
+    if (res.error){
+      showError('details-error', res.error.message || 'Could not send the link. Please try again.');
+      return;
+    }
+    document.getElementById('sent-sub').textContent = 'We sent a link to ' + email + '. Click it to finish creating your account.';
+    showStep('step-sent');
+  }).catch(function(){
+    btn.disabled = false; btn.textContent = 'Send me the link';
+    showError('details-error', 'Something went wrong. Please try again in a moment.');
+  });
+});
+
+document.getElementById('resend-link').addEventListener('click', function(){
+  if (!state.email) return;
+  sendLink(state.name, state.email);
+});
+</script>
+</body>
+</html>
