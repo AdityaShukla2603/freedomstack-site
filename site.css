@@ -298,12 +298,16 @@
       inset 0 1px 0 rgba(255,255,255,.22),
       inset 0 -1px 0 rgba(0,0,0,.3),
       0 20px 44px -20px rgba(0,0,0,.6),
-      0 0 0 1px rgba(242,181,68,.05);
+      0 0 0 1px rgba(242,181,68,.05),
+      0 0 0 1px rgba(242,181,68,.3),
+      0 34px 70px -32px rgba(242,181,68,.42);
     overflow:hidden; box-sizing:border-box;
   }
   /* the same thin top highlight + top-left radial sheen the navbar pill
      uses — makes the glass actually read as glass against this section's
-     mostly-flat surroundings, not just a blur with no visible light */
+     mostly-flat surroundings, not just a blur with no visible light — plus
+     the same gold halo + looping diagonal shimmer the flip-cards have,
+     so the whole box reads as "lit up" the same way the card does. */
   .pshowcase-section::before{
     content:""; position:absolute; z-index:1; top:0; left:10%; right:10%; height:1px;
     background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
@@ -311,7 +315,19 @@
   }
   .pshowcase-section::after{
     content:""; position:absolute; z-index:1; inset:0; border-radius:inherit; pointer-events:none;
-    background:radial-gradient(120% 140% at 15% -30%, rgba(255,255,255,.12), transparent 55%);
+    background:
+      radial-gradient(120% 140% at 15% -30%, rgba(255,255,255,.12), transparent 55%),
+      linear-gradient(115deg, transparent 40%, rgba(255,255,255,.4) 50%, transparent 60%);
+    background-size:100% 100%, 220% 220%;
+    mix-blend-mode:overlay;
+    animation:pshowcaseShimmer 4.5s ease-in-out infinite;
+  }
+  @keyframes pshowcaseShimmer{
+    0%{background-position:0 0, -120% -120%;}
+    55%,100%{background-position:0 0, 120% 120%;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .pshowcase-section::after{animation:none;}
   }
   .pshowcase-section > *{position:relative; z-index:2;}
   .pshowcase-section:last-child{margin-bottom:0;}
