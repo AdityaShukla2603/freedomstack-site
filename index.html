@@ -92,6 +92,10 @@
     <div class="section-sub">Every module below is live today. No waitlists — buy once, and your AI builds all of it inside your own chat.</div>
 
     <div class="pshowcase-section">
+      <span class="liquid-sheen" aria-hidden="true"></span>
+      <span class="liquid-sparkle" style="width:5px;height:5px; top:15%; left:10%; animation-delay:.3s;" aria-hidden="true"></span>
+      <span class="liquid-sparkle" style="width:3px;height:3px; top:70%; left:38%; animation-delay:1.8s;" aria-hidden="true"></span>
+      <span class="liquid-sparkle" style="width:4px;height:4px; top:40%; left:88%; animation-delay:2.6s;" aria-hidden="true"></span>
       <div class="pshowcase-head">
         <div class="pshowcase-eyebrow">Product demo</div>
         <h3>See <span class="gold">Career Choice</span> in Action</h3>
@@ -99,18 +103,12 @@
       </div>
       <div class="pshowcase-body">
         <div class="pshowcase-media">
-          <!-- Replace this whole block with the real demo video once it's ready, e.g.:
-          <video controls poster="career-choice-teaser-poster.jpg" style="width:100%;height:100%;object-fit:cover;display:block;">
+          <video id="ccTeaserVideo" loop playsinline muted style="width:100%; height:100%; object-fit:cover; display:block;">
             <source src="career-choice-teaser.mp4" type="video/mp4">
           </video>
-          -->
-          <div class="pshowcase-media-art"><div class="rcard-icon-stage"><div class="rcard-ring" aria-hidden="true"></div><img src="icon-career-choice.png" alt="" class="rcard-icon-img"></div></div>
-          <button type="button" class="pshowcase-play" tabindex="-1" aria-hidden="true">▶</button>
-          <div class="pshowcase-controls">
-            <span class="pm-time">0:00 / 0:00</span>
-            <div class="pm-bar"></div>
-            <span class="pm-icons">CC 🔊 ⚙ ⛶</span>
-          </div>
+          <button id="ccTeaserMuteBtn" type="button" aria-label="Unmute video" title="Unmute" style="position:absolute; right:10px; bottom:10px; width:28px; height:28px; border-radius:50%; border:none; background:rgba(0,0,0,.55); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; backdrop-filter:blur(4px); z-index:2; padding:0;">
+            <svg id="ccTeaserMuteIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"></svg>
+          </button>
         </div>
         <div class="pshowcase-cardcol">
           <div class="pshowcase-cardwrap">
@@ -142,6 +140,10 @@
     </div>
 
     <div class="pshowcase-section">
+      <span class="liquid-sheen" aria-hidden="true"></span>
+      <span class="liquid-sparkle" style="width:5px;height:5px; top:20%; left:14%; animation-delay:.9s;" aria-hidden="true"></span>
+      <span class="liquid-sparkle" style="width:3px;height:3px; top:65%; left:44%; animation-delay:2.3s;" aria-hidden="true"></span>
+      <span class="liquid-sparkle" style="width:4px;height:4px; top:35%; left:82%; animation-delay:3.1s;" aria-hidden="true"></span>
       <div class="pshowcase-head">
         <div class="pshowcase-eyebrow">Product demo</div>
         <h3>See <span class="gold">YouTube Automation</span> in Action</h3>
@@ -192,6 +194,10 @@
     </div>
 
     <div class="pshowcase-section">
+      <span class="liquid-sheen" aria-hidden="true"></span>
+      <span class="liquid-sparkle" style="width:5px;height:5px; top:25%; left:18%; animation-delay:1.5s;" aria-hidden="true"></span>
+      <span class="liquid-sparkle" style="width:3px;height:3px; top:60%; left:50%; animation-delay:.6s;" aria-hidden="true"></span>
+      <span class="liquid-sparkle" style="width:4px;height:4px; top:30%; left:76%; animation-delay:3.4s;" aria-hidden="true"></span>
       <div class="pshowcase-head">
         <div class="pshowcase-eyebrow">Product demo</div>
         <h3>See <span class="gold">Trading Automation</span> in Action</h3>
@@ -946,41 +952,41 @@ function openYoutubeAutomation(e){ openDetailOverlay('youtube-automation-detail'
 function closeYoutubeAutomation(){ closeDetailOverlay('youtube-automation-detail'); }
 function backFromYoutubeAutomation(){ backFromDetailOverlay('youtube-automation-detail'); }
 (function(){
-  var howVideo=document.getElementById('howVideo');
-  var muteBtn=document.getElementById('howVideoMuteBtn');
-  var muteIcon=document.getElementById('howVideoMuteIcon');
-  if(howVideo){
-    // The loop itself never stops — scrolling away or tab-switching only
-    // ever changes whether sound is on, never pause/reset playback.
+  // Shared by every "plays itself, unmutes on arrival" video on the page
+  // (How it works, and each product's teaser clip): muted and looping the
+  // instant it's ready, sound turns on the moment its section is actually
+  // in view (no click anywhere else on the page required first), and it
+  // restarts from frame one every time that section is (re-)reached.
+  function initScrollSoundVideo(video, muteBtn, muteIcon){
+    if(!video) return;
     var inView=false;
-    var userWantsMuted=false; // flips only when the mute/unmute button is pressed
+    var userWantsMuted=false; // flips only when this video's own mute/unmute button is pressed
 
     var ICON_MUTED='<path d="M5 9v6h4l5 5V4L9 9H5z"/><path d="M16.3 8.3l1.4 1.4L19.6 7.8l1.4 1.4-1.9 1.9 1.9 1.9-1.4 1.4-1.9-1.9-1.9 1.9-1.4-1.4 1.9-1.9-1.9-1.9 1.4-1.4z"/>';
     var ICON_SOUND='<path d="M5 9v6h4l5 5V4L9 9H5z"/><path d="M16.5 8.5a5 5 0 010 7"/><path d="M19 6a8.5 8.5 0 010 12"/>';
     function updateIcon(){
       if(!muteIcon) return;
-      muteIcon.innerHTML = howVideo.muted ? ICON_MUTED : ICON_SOUND;
+      muteIcon.innerHTML = video.muted ? ICON_MUTED : ICON_SOUND;
       if(muteBtn){
-        muteBtn.setAttribute('aria-label', howVideo.muted ? 'Unmute video' : 'Mute video');
-        muteBtn.title = howVideo.muted ? 'Unmute' : 'Mute';
+        muteBtn.setAttribute('aria-label', video.muted ? 'Unmute video' : 'Mute video');
+        muteBtn.title = video.muted ? 'Unmute' : 'Mute';
       }
     }
 
     function applySound(){
-      // Try for sound the instant the section is in view — no click
-      // anywhere else on the page required first. Only two things ever
-      // keep it muted: the visitor pressed the mute button, or the
+      // Try for sound the instant the section is in view. Only two things
+      // ever keep it muted: the visitor pressed the mute button, or the
       // section isn't in view right now. (A browser can still silently
       // block the very first unmuted attempt on a fresh visit before any
       // interaction at all — that's the browser's own autoplay policy,
       // not something this code waits on deliberately; the moment it
       // allows it, this will play with sound with no extra click needed.)
       var wantMuted = userWantsMuted || !inView;
-      if(howVideo.muted !== wantMuted){
-        howVideo.muted = wantMuted;
-        var p=howVideo.play();
+      if(video.muted !== wantMuted){
+        video.muted = wantMuted;
+        var p=video.play();
         if(p && p.catch) p.catch(function(){
-          if(!wantMuted) howVideo.muted=true; // blocked — retry next time it's in view
+          if(!wantMuted) video.muted=true; // blocked — retry next time it's in view
           updateIcon();
         });
       }
@@ -988,9 +994,9 @@ function backFromYoutubeAutomation(){ backFromDetailOverlay('youtube-automation-
     }
 
     function ensurePlaying(){
-      if(howVideo.paused){
-        var p=howVideo.play();
-        if(p && p.catch) p.catch(function(){ howVideo.muted=true; updateIcon(); howVideo.play().catch(function(){}); });
+      if(video.paused){
+        var p=video.play();
+        if(p && p.catch) p.catch(function(){ video.muted=true; updateIcon(); video.play().catch(function(){}); });
       }
     }
 
@@ -1003,16 +1009,16 @@ function backFromYoutubeAutomation(){ backFromDetailOverlay('youtube-automation-
           var wasInView=inView;
           inView = e.isIntersecting;
           if(inView && !wasInView){
-            // Every time someone reaches this section — a nav-bar click to
-            // "How it works", or just scrolling to it — restart the clip
-            // from the top so it always plays the full loop from frame one.
-            howVideo.currentTime = 0;
+            // Every time someone reaches this section — a nav-bar click, or
+            // just scrolling to it — restart the clip from the top so it
+            // always plays the full loop from frame one.
+            video.currentTime = 0;
           }
           applySound();
           ensurePlaying();
         });
       }, {threshold:0.5});
-      vio.observe(howVideo);
+      vio.observe(video);
     } else {
       inView = true;
       applySound();
@@ -1030,6 +1036,9 @@ function backFromYoutubeAutomation(){ backFromDetailOverlay('youtube-automation-
       });
     }
   }
+
+  initScrollSoundVideo(document.getElementById('howVideo'), document.getElementById('howVideoMuteBtn'), document.getElementById('howVideoMuteIcon'));
+  initScrollSoundVideo(document.getElementById('ccTeaserVideo'), document.getElementById('ccTeaserMuteBtn'), document.getElementById('ccTeaserMuteIcon'));
 
   var glow=document.getElementById('cursorGlow');
   var gx=innerWidth/2, gy=innerHeight/2, mx=gx, my=gy;
