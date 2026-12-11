@@ -1,0 +1,292 @@
+FREEDOMSTACK — ABOUT, PRICING, REFUND & CANCELLATION, TERMS & CONDITIONS, PRIVACY POLICY
+(Consolidated from the live site — freedomstack.in — for reference/review)
+=========================================================================
+
+
+=========================================================
+1. ABOUT
+=========================================================
+The Story Behind FreedomStack
+Aditya Shukla — Founder, FreedomStack
+
+Built from a real struggle. Designed to give you freedom.
+
+FreedomStack wasn't born in a boardroom. It began with a problem I was
+facing myself.
+
+As a Learning & Development professional navigating my next career move,
+I found myself juggling countless job portals, rewriting applications and
+struggling to keep track of everything.
+
+I knew there had to be a better way. So, I built one.
+
+What started as a personal AI-powered career dashboard evolved into
+FreedomStack — a growing ecosystem of intelligent tools designed to
+simplify everyday challenges.
+
+From managing your career with Career Choice, to creating content with
+Youtube Automation Builder and developing paper-trading discipline with
+Trading Agent, every product is built around one belief: technology should
+give you more freedom, not more work.
+
+Your AI account. Your data. Your control. No additional FreedomStack
+subscription. No separate app to install.
+
+Buy once. Keep evolving. All future updates to your purchased product will
+always remain free. And this is just the beginning — more innovative
+FreedomStack products are on the way.
+
+Contact us
+----------
+Support / general questions: support@freedomstack.in — or reply directly
+to your Razorpay payment receipt email. We read every message ourselves.
+
+Grievance Officer (as required under Indian IT Rules, 2021):
+Aditya Shukla — support@freedomstack.in
+We acknowledge every complaint within 48 hours and resolve it within 30 days.
+
+Business address:
+FreedomStack — operated by Aditya Shukla, Bengaluru, Karnataka 560092, India
+
+
+=========================================================
+2. PRICING
+=========================================================
+Simple pricing. One-time payment. No subscription. Buy a single module, or
+get all three cheaper as a bundle.
+
+"We'd rather earn your trust than fool you with a fake 'discount' — these
+prices are honest, straightforward, and exactly what you'll ever pay."
+
+--- Career Choice — ₹349 one-time (Live now) ---
+Get your individual Career Choice dashboard — new job sections, tracker,
+interviews and much more
+  - Approved batch-apply to company sites
+  - Runs inside your own ChatGPT/Claude — your data never leaves your chat
+
+--- Youtube Automation Builder — ₹249 one-time (Live now) ---
+Get your individual Youtube Automation Builder dashboard
+  - Metadata, scheduling, analytics — all automatic
+  - Approval gate — nothing publishes without you
+  - Fully-automatic content creation shipping free, soon
+
+--- Trading Agent — ₹149 one-time (Live now) ---
+Get your individual Trading Agent dashboard
+  - Paper-trades live market data — no backtested history
+  - 1% risk rule, hard stop-loss on every trade, built in
+  - Analysis for your own decision — not financial advice
+
+--- Freedom Stack Bundle — ₹549 one-time (Best value — save ₹198) ---
+Get a master dashboard integrated with all 3 product dashboards — Career
+Choice + Youtube Automation Builder + Trading Agent
+  - Every future module shipped free, forever, no re-purchase
+  - One payment, one setup prompt for everything
+
+
+=========================================================
+3. REFUND & CANCELLATION POLICY
+=========================================================
+Last updated: December 2026 — FreedomStack, operated by Aditya Shukla
+
+Digital product — delivery is instant
+---------------------------------------
+Since this is a digital product, delivery is instant — you'll get access
+right after payment confirmation, along with a welcome kit sent to the
+email address you provided at checkout.
+
+Cancellation
+------------
+Because access is granted instantly upon payment, orders cannot be
+cancelled once payment is completed. If you change your mind before
+completing payment, simply close the checkout page — you won't be charged.
+
+When we DO refund
+------------------
+If something isn't working — a prompt, a file, access — let us know with
+screenshots or links so we can see exactly what's going wrong. We'll try to
+fix it first, within 7–14 working days. If we're unable to resolve it in
+that window, we'll issue a refund.
+
+When we DON'T refund
+----------------------
+  - Change of mind after you've received and used the product.
+  - Dissatisfaction with results, where the product and its instructions
+    worked as described (see Terms & Conditions on results).
+  - Requests made without giving us a chance to fix a reported issue first.
+  - Requests made outside a reasonable time window after purchase (15 days).
+
+How to request a refund
+------------------------
+Email support@freedomstack.in with your order details, a description of
+the issue, and screenshots or links showing the problem. We respond to
+every request within 48 hours.
+
+Refund timeline
+----------------
+Once a refund is approved, it's processed back to your original payment
+method via Razorpay. Depending on your bank, this can take 5–10 business
+days to reflect in your account after we initiate it.
+
+
+=========================================================
+4. TERMS & CONDITIONS
+=========================================================
+Last updated: December 2026 — FreedomStack, operated by Aditya Shukla
+
+Introduction
+------------
+These Terms & Conditions govern your use of freedomstack.in and any
+product you purchase from us. By purchasing or using any FreedomStack
+product, you agree to these terms.
+
+Eligibility
+-----------
+Our products are intended for individuals 18 years of age or older, or for
+use by a business on behalf of such an individual.
+
+What you're buying
+--------------------
+FreedomStack products are digital, ready-to-use AI systems (prompts,
+instructions, and setup guides) designed to run inside your own ChatGPT or
+Claude account. We do not host your data or run the system on our
+servers — everything runs inside the AI account you already own.
+
+No guarantee of specific results
+-----------------------------------
+We provide you a researched process and reliable sources to make taking
+action easy — that part is on us. What you do with it, and the results you
+get, are in your hands. We can't promise a specific outcome, but we do
+promise to give you everything you need to give it a real shot.
+
+Your responsibilities
+------------------------
+  - You are responsible for having an active ChatGPT or Claude account to
+    use the product.
+  - You agree not to resell, redistribute, or share the product or its
+    contents with anyone who hasn't purchased it.
+  - You agree to use the product for lawful purposes only.
+
+Intellectual property
+------------------------
+All content, prompts, instructions, and materials provided as part of a
+FreedomStack product remain the intellectual property of FreedomStack /
+Aditya Shukla. Your purchase grants you a personal, non-transferable
+license to use the product — it does not transfer ownership of that
+content to you.
+
+Pricing and payment
+----------------------
+All prices are listed in Indian Rupees (INR) unless stated otherwise.
+Payments are processed securely through Razorpay. We reserve the right to
+change prices at any time, though a price change will never affect a
+purchase you've already made.
+
+Prohibited use
+----------------
+You may not use FreedomStack products to build a competing commercial
+product, to train or fine-tune another AI model on our content, or to
+engage in any activity that violates applicable law.
+
+Limitation of liability
+---------------------------
+FreedomStack and its operator are not liable for any indirect, incidental,
+or consequential damages arising from your use of our products, including
+but not limited to lost profits, lost opportunities, or outcomes from
+actions you take using the product.
+
+Governing law
+---------------
+These terms are governed by the laws of India, and any disputes will be
+subject to the jurisdiction of the courts in Bengaluru, Karnataka.
+
+Changes to these terms
+--------------------------
+We may update these Terms & Conditions from time to time. Continued use of
+our website or products after an update constitutes acceptance of the
+revised terms.
+
+
+=========================================================
+5. PRIVACY POLICY
+=========================================================
+Last updated: December 2026 — FreedomStack, operated by Aditya Shukla
+
+Introduction
+------------
+This Privacy Policy explains what information FreedomStack ("we", "us",
+"our") collects when you visit freedomstack.in or purchase one of our
+digital products, and how that information is used, stored, and protected.
+By using this website or purchasing a product, you agree to the practices
+described here.
+
+What we collect
+-------------------
+When you complete a purchase, we collect your Full Name, Email, Phone
+Number and the Product Purchased, along with your consent to receive it.
+We also use this to send you free updates on these products in the
+future, as promised at checkout.
+
+We do not collect or store any payment information ourselves — card
+numbers, UPI IDs, or bank details are never seen or held by FreedomStack.
+All payments are processed directly and securely by Razorpay, our payment
+partner.
+
+How we use your information
+-------------------------------
+  - To deliver the product you purchased and grant you access to it.
+  - To send you your welcome kit and any free updates to the product you
+    bought.
+  - To respond to support requests, refund requests, or grievances you
+    raise with us.
+  - To meet legal and accounting record-keeping requirements.
+We do not sell, rent, or trade your personal information to any third
+party for marketing purposes.
+
+Cookies and tracking
+------------------------
+This website does not use analytics cookies, advertising trackers, or
+third-party tracking scripts. Only essential technical data (such as
+standard web server logs) may be recorded for security and performance
+purposes.
+
+How your data is stored
+---------------------------
+Purchase details you submit are recorded in a private, access-restricted
+spreadsheet used only by FreedomStack's operator for order fulfilment and
+support. We take reasonable technical and organizational measures to
+protect this data from unauthorized access, alteration, or disclosure.
+
+Data sharing
+---------------
+We share your information only where necessary to operate the business —
+for example, with Razorpay to process your payment, or with email/
+communication tools used to deliver your product and updates. We do not
+share your data with advertisers or data brokers.
+
+Your rights
+--------------
+You can request a copy of the personal data we hold about you, ask us to
+correct inaccurate details, or ask us to delete your data (subject to what
+we are legally required to retain for accounting purposes) by writing to
+us at the email below.
+
+Children's privacy
+----------------------
+Our products and website are intended for users who are 18 years of age
+or older. We do not knowingly collect personal information from children.
+
+Changes to this policy
+---------------------------
+We may update this Privacy Policy from time to time to reflect changes in
+our practices or for legal reasons. The "Last updated" date at the top of
+this page will always reflect the latest version.
+
+
+=========================================================
+CONTACT (same across all pages)
+=========================================================
+Aditya Shukla
+Email: support@freedomstack.in
+FreedomStack — operated by Aditya Shukla, Bengaluru, Karnataka 560092, India
+Grievance Officer: Aditya Shukla — complaints acknowledged within 48 hours,
+resolved within 30 days.

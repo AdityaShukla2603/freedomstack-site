@@ -1,0 +1,121 @@
+FREEDOMSTACK — HOW THE "PROMPT + CODE" MECHANISM ACTUALLY WORKS
+(Plain-English explainer, side note — not customer-facing copy)
+=================================================================
+
+THE GENERAL MECHANISM (same shape for all 4 products)
+-------------------------------------------------------
+1. You buy a product → you land on its delivery page → you get a unique
+   build PROMPT (a long block of text), plus a Setup Guide and a Code Guide.
+2. You open a brand-new chat in your OWN ChatGPT or Claude account (this is
+   why a paid plan matters for some products — see below) and paste the
+   prompt in as your first message.
+3. The prompt is written as a set of instructions TO the AI, not to you.
+   It tells the AI: who it's building this for, what questions to ask you
+   first (resume? channel handle? broker details?), what to build, and
+   in what order.
+4. The AI asks you those setup questions one at a time, inside that same
+   chat. You answer in plain language — nothing technical.
+5. As you answer, the AI actually WRITES the system live in that chat:
+   code, config files, a dashboard app (as a Claude/ChatGPT "artifact" or
+   canvas), and wires up whichever outside connections that product needs
+   (Composio, vidIQ, Telegram, a cloud server).
+6. Once built, you're left with a working dashboard you open from that same
+   chat (or a pinned link to it) — that's the thing you actually use day to
+   day, not the original prompt.
+7. Updates later: we send you a small "update prompt." You paste it into
+   the SAME chat (so it has the context of what it already built) and it
+   patches the system in place. No reinstall, no rebuilding from scratch.
+
+This is why there's no app to download and no server of ours involved for
+most of it — the AI in YOUR account is doing the actual building, using YOUR
+compute/account, on YOUR data. We only sell you the instructions.
+
+-----------------------------------------------------------------
+PRODUCT 1 — CAREER CHOICE (₹349)
+-----------------------------------------------------------------
+Requires: Claude Pro+ or ChatGPT Plus+ (needs "scheduled tasks," a paid-tier
+feature). Plus a Composio account (free tier fine) and a Telegram account.
+
+Setup flow:
+  - Paste the build prompt → AI asks for your resume (pasted or uploaded in
+    that same chat) and a few preferences (roles, locations, seniority).
+  - AI builds a 10-tab dashboard app (Home, Your move, Auto-applied, Tracker,
+    Outreach, Emails, Profiles, Switch, Earn, Upskill) as a live artifact.
+  - AI wires up a Scheduled Task (the AI platform's own daily-trigger
+    feature) so the system re-runs itself every morning without you
+    reopening the chat.
+  - AI connects Composio so it can read your email inbox (for reply
+    detection) and send you Telegram pings.
+
+Daily mechanism once live:
+  - Each morning, the scheduled task silently "wakes" the same chat.
+  - It searches for fresh job postings, scores each one against your resume,
+    and for the ones worth applying to, generates a tailored resume + cover
+    message per job.
+  - It checks your inbox for recruiter replies and preps interview notes
+    when relevant.
+  - Only for a company-site batch YOU explicitly approved beforehand does
+    it actually submit an application. Everything else surfaces as a link
+    for you to click yourself.
+  - Everything lands in the dashboard tabs; nothing is sent anywhere
+    without passing through your own account.
+
+-----------------------------------------------------------------
+PRODUCT 2 — TRADING AGENT (₹149)   [internal codename: PaperPilot]
+-----------------------------------------------------------------
+Requires: NO paid AI plan — genuinely works on a free ChatGPT/Claude
+account, because the AI chat is only used ONCE, during setup, to generate
+code. What actually runs day to day lives on YOUR OWN cloud server, not
+inside the AI chat.
+
+Setup flow:
+  - Paste the build prompt in a free-tier chat → AI asks a few questions
+    (which broker — FYERS is the one fully wired today — your API
+    preferences) then WRITES the actual Python/server code for a 15-agent
+    research-and-paper-trading system, in that chat.
+  - You copy that generated code onto your own AWS Lightsail server
+    (Ubuntu 24.04, 2GB RAM, Mumbai region — about $10–12/month, paid by
+    you directly to AWS, separate from the ₹149).
+  - The server runs the 15 agents on its own: reading market news, scanning
+    for setups, backtesting strategies, and paper-trading every trading day
+    using real market data but no real money.
+  - A Telegram bot is the daily interface — one tap (/login before 9:15 AM)
+    and the server runs unattended for the rest of the day.
+
+Why this one is different: once the server's running, you never need to
+go back to the ChatGPT/Claude chat again — it's not involved in daily
+operation at all, which is also why a free account is enough.
+
+-----------------------------------------------------------------
+PRODUCT 3 — YOUTUBE AUTOMATION BUILDER (₹249)   [internal: LLWK engine]
+-----------------------------------------------------------------
+Requires: Claude Pro+ or ChatGPT Plus+ (same "scheduled tasks" dependency
+as Career Choice — there's no server of its own). Also requires a vidIQ
+account to connect your channel (free tier is enough to start).
+
+Setup flow:
+  - Paste the build prompt → AI asks for your channel handle/vidIQ
+    connection and your content pillars/niche.
+  - AI builds a dashboard (artifact) plus a 7-agent roster (2 of which are
+    on-demand/manual-trigger only, the rest run on schedule).
+  - AI wires a weekly Scheduled Task.
+
+Weekly mechanism once live:
+  - Once a week, the scheduled task wakes the system: it researches trends
+    via the vidIQ connector, plans 5 Shorts + 1 long-form video for that
+    week, writes SEO packaging (titles, descriptions, tags) for each, and
+    stages the whole batch on the dashboard with a schedule.
+  - Nothing goes live on your actual channel until YOU approve that week's
+    batch on the dashboard — there's a hard approval gate, no silent
+    auto-publish.
+  - Filming/producing the actual videos is still on you — this plans and
+    packages, it doesn't record for you.
+
+-----------------------------------------------------------------
+THE BUNDLE (₹549 — all three)
+-----------------------------------------------------------------
+No separate mechanism — it's the same three build prompts above, delivered
+together, with one combined license. You still go through each product's
+own setup (resume for Career Choice, broker for Trading Agent, channel for
+Youtube Builder) because they're three genuinely separate systems running
+in three separate places (your AI account twice, your own server once).
