@@ -16,30 +16,86 @@
     --border:rgba(255,215,130,.14); --radius:16px;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
-  body{background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.6; min-height:100vh;}
+  body{
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(242,181,68,.10), transparent 60%),
+      radial-gradient(700px 420px at 100% 10%, rgba(242,181,68,.07), transparent 60%),
+      var(--bg);
+    color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.6; min-height:100vh;
+  }
   a{color:var(--gold1);}
-  .wrap{max-width:760px; margin:0 auto; padding:0 24px;}
+  .wrap{max-width:860px; margin:0 auto; padding:0 24px;}
   header{padding:22px 0; border-bottom:1px solid var(--border);}
   .brand{font-weight:800; font-size:18px; display:flex; align-items:center; gap:8px;}
   .brand .dot{width:8px;height:8px;border-radius:50%;background:var(--gold2);}
-  .page-head{padding:40px 0 8px;}
-  h1{font-size:28px; font-weight:800; margin-bottom:6px;}
+  .page-head{padding:44px 0 10px;}
+  .page-head .eyebrow{display:inline-block; font-size:11.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--gold2); background:rgba(242,181,68,.12); border:1px solid rgba(242,181,68,.3); padding:5px 12px; border-radius:999px; margin-bottom:14px;}
+  h1{font-size:30px; font-weight:800; margin-bottom:6px; letter-spacing:-.01em;}
+  h1 span{background:linear-gradient(100deg,var(--gold1),var(--gold2)); -webkit-background-clip:text; background-clip:text; color:transparent;}
   .sub{color:var(--muted); font-size:15px;}
-  section{padding:24px 0;}
-  .glass{background:linear-gradient(165deg, rgba(255,215,130,.07), rgba(255,215,130,.02)), var(--panel); border:1px solid var(--panel-edge); border-radius:var(--radius); padding:26px; margin-bottom:20px;}
-  .glass h2{font-size:16px; margin-bottom:16px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted);}
-  .kv{display:grid; grid-template-columns:140px 1fr; gap:10px 16px; font-size:15px;}
+  section{padding:20px 0;}
+  .section-label{font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700; margin:0 0 14px 2px;}
+
+  .glass{
+    background:linear-gradient(165deg, rgba(255,215,130,.07), rgba(255,215,130,.02)), var(--panel);
+    border:1px solid var(--panel-edge); border-radius:var(--radius); padding:26px; margin-bottom:20px;
+    position:relative; overflow:hidden; transition:border-color .25s ease, transform .25s ease, box-shadow .25s ease;
+  }
+  .glass h2{font-size:16px; margin-bottom:16px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); display:flex; align-items:center; gap:10px;}
+
+  .kv{display:grid; grid-template-columns:110px 1fr; gap:12px 16px; font-size:15px;}
   .kv b{color:var(--muted); font-weight:600;}
-  .purchase-row{display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--border);}
+  .kv span{word-break:break-word; overflow-wrap:anywhere; min-width:0;}
+
+  .purchase-row{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--border);}
   .purchase-row:last-child{border-bottom:none;}
   .purchase-name{font-weight:700;}
   .purchase-date{font-size:12.5px; color:var(--muted);}
-  .purchase-link{background:linear-gradient(100deg,var(--gold1),var(--gold2) 60%,var(--gold3)); color:#1a1304; border:none; padding:8px 16px; border-radius:999px; font-weight:800; font-size:13px; text-decoration:none;}
-  .empty{color:var(--muted); font-size:14px; text-align:center; padding:20px 0;}
+  .purchase-link{background:linear-gradient(100deg,var(--gold1),var(--gold2) 60%,var(--gold3)); color:#1a1304; border:none; padding:8px 16px; border-radius:999px; font-weight:800; font-size:13px; text-decoration:none; white-space:nowrap;}
+  .empty{color:var(--muted); font-size:14px; text-align:center; padding:20px 0; line-height:1.7;}
   .btn-ghost{background:transparent; color:var(--gold1); border:1px solid var(--border); padding:10px 20px; border-radius:999px; font-weight:700; font-size:14px; cursor:pointer;}
   .btn-ghost:hover{border-color:var(--gold2);}
   .loading, .signedout{text-align:center; padding:80px 24px; color:var(--muted);}
   footer{border-top:1px solid var(--border); padding:28px 0; text-align:center; color:var(--muted); font-size:13px;}
+
+  /* Explore products */
+  .explore-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:16px;}
+  .explore-card{
+    background:linear-gradient(165deg, rgba(255,215,130,.08), rgba(255,215,130,.015)), var(--panel);
+    border:1px solid var(--panel-edge); border-radius:14px; padding:20px; text-align:left;
+    display:flex; flex-direction:column; gap:10px; transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .explore-card:hover{transform:translateY(-4px); border-color:rgba(242,181,68,.5); box-shadow:0 20px 40px -18px rgba(242,181,68,.35);}
+  .explore-icon{width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; background:linear-gradient(135deg, rgba(242,181,68,.25), rgba(242,181,68,.05)); border:1px solid rgba(242,181,68,.3);}
+  .explore-card h3{font-size:16px; font-weight:800;}
+  .explore-card p{font-size:13px; color:var(--muted); flex:1;}
+  .explore-card a{
+    align-self:flex-start; margin-top:4px; font-size:13px; font-weight:800; color:#1a1304;
+    background:linear-gradient(100deg,var(--gold1),var(--gold2) 60%,var(--gold3)); padding:8px 16px; border-radius:999px; text-decoration:none;
+  }
+  .owned-pill{display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:var(--gold1); background:rgba(242,181,68,.12); border:1px solid rgba(242,181,68,.3); padding:5px 12px; border-radius:999px; align-self:flex-start;}
+
+  /* Talk to Us */
+  .thread{display:flex; flex-direction:column; gap:10px; margin-bottom:16px; max-height:320px; overflow-y:auto; padding-right:4px;}
+  .bubble{max-width:82%; padding:11px 15px; border-radius:14px; font-size:14px; line-height:1.55;}
+  .bubble.me{align-self:flex-end; background:linear-gradient(100deg, rgba(242,181,68,.28), rgba(242,181,68,.14)); border:1px solid rgba(242,181,68,.35); border-bottom-right-radius:4px;}
+  .bubble.agent{align-self:flex-start; background:rgba(255,255,255,.04); border:1px solid var(--border); border-bottom-left-radius:4px;}
+  .bubble .meta{display:block; font-size:10.5px; color:var(--muted); margin-top:5px;}
+  .talk-form{display:flex; flex-direction:column; gap:10px;}
+  .talk-form textarea{
+    width:100%; min-height:88px; resize:vertical; background:rgba(0,0,0,.35); border:1px solid var(--border); border-radius:10px;
+    padding:12px 14px; color:var(--text); font-size:14px; font-family:inherit;
+  }
+  .talk-form textarea:focus{outline:none; border-color:var(--gold2);}
+  .talk-form .row{display:flex; justify-content:space-between; align-items:center; gap:10px;}
+  .send-btn{background:linear-gradient(100deg,var(--gold1),var(--gold2) 60%,var(--gold3)); color:#1a1304; border:none; padding:11px 22px; border-radius:999px; font-weight:800; font-size:14px; cursor:pointer; white-space:nowrap;}
+  .send-btn:disabled{opacity:.6; cursor:default;}
+  .talk-hint{font-size:12px; color:var(--muted);}
+
+  @media (max-width:760px){
+    .explore-grid{grid-template-columns:1fr;}
+    .kv{grid-template-columns:90px 1fr;}
+  }
 </style>
 </head>
 <body>
@@ -56,8 +112,9 @@
   <div id="account-state" style="display:none;">
     <div class="wrap">
       <div class="page-head">
-        <h1>My Account</h1>
-        <p class="sub">Your details, and everything you've purchased from FreedomStack.</p>
+        <span class="eyebrow">My Account</span>
+        <h1>Welcome back<span id="acc-greet-name"></span>.</h1>
+        <p class="sub">Your details, what you own, and a direct line to us — all in one place.</p>
       </div>
 
       <section>
@@ -75,11 +132,34 @@
             <p class="empty">Loading…</p>
           </div>
         </div>
+      </section>
 
-        <div style="text-align:center;">
-          <button class="btn-ghost" id="logout-btn">Log out</button>
+      <section>
+        <p class="section-label">Products to Explore</p>
+        <div class="explore-grid" id="explore-grid">
+          <!-- filled in by script -->
         </div>
       </section>
+
+      <section>
+        <div class="glass">
+          <h2>Talk to Us</h2>
+          <div class="thread" id="talk-thread">
+            <p class="empty" id="talk-empty">No messages yet — ask us anything about your account, a product, or an order, and we'll reply right here.</p>
+          </div>
+          <form class="talk-form" id="talk-form">
+            <textarea id="talk-input" placeholder="Type your message…" maxlength="2000" required></textarea>
+            <div class="row">
+              <span class="talk-hint" id="talk-hint">We typically reply within 48 hours.</span>
+              <button type="submit" class="send-btn" id="talk-send">Send</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <div style="text-align:center; margin-top:8px;">
+        <button class="btn-ghost" id="logout-btn">Log out</button>
+      </div>
     </div>
   </div>
 </div>
@@ -92,9 +172,65 @@ var SUPABASE_URL = "https://oxcwfvavvkfhitlbqeyi.supabase.co";
 var SUPABASE_KEY = "sb_publishable_voPj2AaLFE2g_1Oo6Joyhw_69R-80Eb";
 var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+var PRODUCTS = [
+  { key:"Career Choice",         icon:"💼", blurb:"An AI job-hunt system that finds roles, tailors your CV and tracks every application for you.", detail:"career-choice-detail" },
+  { key:"Youtube Automation Builder", icon:"▶️", blurb:"Turn your ideas into a structured, repeatable content engine for your channel.", detail:"youtube-automation-detail" },
+  { key:"Trading Agent",         icon:"📈", blurb:"A disciplined, systematic paper-trading approach for NSE/BSE, built and run by your own AI.", detail:"trading-automation-detail" }
+];
+
 function showSignedOut(){
   document.getElementById('loading-state').style.display = 'none';
   document.getElementById('signedout-state').style.display = 'block';
+}
+
+function renderExplore(ownedProducts){
+  var grid = document.getElementById('explore-grid');
+  var owned = (ownedProducts || []).map(function(p){ return (p || '').toLowerCase(); });
+  var html = '';
+  PRODUCTS.forEach(function(p){
+    var isOwned = owned.indexOf(p.key.toLowerCase()) !== -1;
+    html += '<div class="explore-card">' +
+      '<div class="explore-icon">' + p.icon + '</div>' +
+      '<h3>' + p.key + '</h3>' +
+      '<p>' + p.blurb + '</p>' +
+      (isOwned
+        ? '<span class="owned-pill">✓ You own this</span>'
+        : '<a href="index.html#' + p.detail + '">Explore &rarr;</a>') +
+      '</div>';
+  });
+  grid.innerHTML = html;
+}
+
+function renderThread(messages, userId){
+  var thread = document.getElementById('talk-thread');
+  var empty = document.getElementById('talk-empty');
+  if (!messages || !messages.length){
+    return; // leave the empty-state message in place
+  }
+  if (empty) empty.remove();
+  var html = '';
+  messages.forEach(function(m){
+    var when = m.created_at ? new Date(m.created_at).toLocaleString() : '';
+    var cls = m.sender === 'agent' ? 'agent' : 'me';
+    html += '<div class="bubble ' + cls + '">' + escapeHtml(m.message) + '<span class="meta">' + (m.sender === 'agent' ? 'FreedomStack' : 'You') + ' · ' + when + '</span></div>';
+  });
+  thread.insertAdjacentHTML('beforeend', html);
+  thread.scrollTop = thread.scrollHeight;
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+  });
+}
+
+function loadThread(userId){
+  supabase.from('support_messages').select('sender, message, created_at').eq('profile_id', userId).order('created_at', { ascending:true })
+    .then(function(res){
+      if (res.error) return;
+      renderThread(res.data, userId);
+    })
+    .catch(function(){ /* leave the empty-state message in place */ });
 }
 
 function showAccount(user){
@@ -104,16 +240,22 @@ function showAccount(user){
 
   supabase.from('profiles').select('full_name').eq('id', user.id).single()
     .then(function(res){
-      document.getElementById('acc-name').textContent = (res.data && res.data.full_name) || '—';
-    });
+      var name = (res.data && res.data.full_name) || '';
+      document.getElementById('acc-name').textContent = name || '—';
+      document.getElementById('acc-greet-name').textContent = name ? ', ' + name.split(' ')[0] : '';
+    })
+    .catch(function(){ /* keep the "—" placeholder */ });
 
+  var ownedProducts = [];
   supabase.from('purchases').select('product, purchased_at, download_url').eq('profile_id', user.id)
     .then(function(res){
       var list = document.getElementById('purchases-list');
       if (res.error || !res.data || !res.data.length){
         list.innerHTML = '<p class="empty">No purchases linked to this account yet. Bought something with a different email? <a href="mailto:support@freedomstack.in">Let us know</a> and we\'ll link it.</p>';
+        renderExplore([]);
         return;
       }
+      ownedProducts = res.data.map(function(p){ return p.product; });
       var html = '';
       res.data.forEach(function(p){
         var date = p.purchased_at ? new Date(p.purchased_at).toLocaleDateString() : '';
@@ -122,7 +264,38 @@ function showAccount(user){
           (p.download_url ? '<a class="purchase-link" href="' + p.download_url + '">Open</a>' : '') + '</div>';
       });
       list.innerHTML = html;
+      renderExplore(ownedProducts);
+    })
+    .catch(function(){
+      document.getElementById('purchases-list').innerHTML = '<p class="empty">Couldn\'t load your purchases right now. Try refreshing the page.</p>';
+      renderExplore([]);
     });
+
+  loadThread(user.id);
+
+  document.getElementById('talk-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var input = document.getElementById('talk-input');
+    var text = input.value.trim();
+    if (!text) return;
+    var btn = document.getElementById('talk-send');
+    btn.disabled = true; btn.textContent = 'Sending…';
+    supabase.from('support_messages').insert({ profile_id: user.id, sender:'user', message:text })
+      .then(function(res){
+        btn.disabled = false; btn.textContent = 'Send';
+        if (res.error){
+          document.getElementById('talk-hint').textContent = 'Could not send — please try again.';
+          return;
+        }
+        input.value = '';
+        document.getElementById('talk-hint').textContent = 'We typically reply within 48 hours.';
+        renderThread([{ sender:'user', message:text, created_at:new Date().toISOString() }], user.id);
+      })
+      .catch(function(){
+        btn.disabled = false; btn.textContent = 'Send';
+        document.getElementById('talk-hint').textContent = 'Could not send — please try again.';
+      });
+  });
 }
 
 supabase.auth.getSession().then(function(res){

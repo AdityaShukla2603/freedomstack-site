@@ -57,6 +57,7 @@
     <div class="icon-mail">📬</div>
     <h1>Check your email</h1>
     <p class="sub" id="sent-sub">We sent a link to your inbox. Click it to log in.</p>
+    <p class="sub" style="margin-top:-10px; font-size:12.5px;">It may open in a new tab — once it does, this page will move on by itself.</p>
     <p class="resend">Didn't get it? <a id="resend-link">Send it again</a></p>
   </div>
 </div>
@@ -66,6 +67,16 @@
 var SUPABASE_URL = "https://oxcwfvavvkfhitlbqeyi.supabase.co";
 var SUPABASE_KEY = "sb_publishable_voPj2AaLFE2g_1Oo6Joyhw_69R-80Eb";
 var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// If a session already exists (or appears — e.g. the user clicked the
+// magic-link in a different tab, which Supabase syncs back to this one),
+// jump straight to My Account instead of sitting on this form.
+supabase.auth.getSession().then(function(res){
+  if (res.data && res.data.session){ window.location.replace('my-account.html'); }
+});
+supabase.auth.onAuthStateChange(function(event, session){
+  if (session && session.user){ window.location.replace('my-account.html'); }
+});
 
 var email = "";
 

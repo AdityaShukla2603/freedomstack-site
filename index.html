@@ -34,6 +34,7 @@
       <a href="#pricing">Pricing</a>
       <a href="faq.html">FAQ</a>
       <a href="about.html">About</a>
+      <a href="signup.html" id="navAuthBtn">Log In / Sign Up</a>
     </div>
     <a href="#roadmap" class="cta-btn">Explore Products</a>
     <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu" aria-expanded="false">
@@ -809,7 +810,13 @@ window.addEventListener('popstate', closeAllDetailOverlays);
 (function(){
   var detailIds = ['career-choice-detail','trading-automation-detail','youtube-automation-detail'];
   var h = location.hash ? location.hash.slice(1) : '';
-  if(h && detailIds.indexOf(h) === -1 && !document.getElementById(h)){
+  if (h && detailIds.indexOf(h) !== -1){
+    // Arrived with a direct link to one of the product detail overlays
+    // (e.g. from My Account's "Explore" cards) — open it straight away.
+    // Deferred one tick so it runs after the Lenis setup below this IIFE,
+    // which openDetailOverlay() relies on to pause smooth-scrolling.
+    setTimeout(function(){ openDetailOverlay(h); }, 0);
+  } else if(h && !document.getElementById(h)){
     history.replaceState(null, '', location.pathname + location.search);
     window.scrollTo(0, 0);
   } else if(!h){
@@ -1438,6 +1445,19 @@ function backFromYoutubeAutomation(){ backFromDetailOverlay('youtube-automation-
 </script>
 
 <script src="chat-widget.js" defer></script>
+<script>
+// Swap the nav's auth pill to "My Account" if this browser already has a
+// FreedomStack session — a cheap localStorage check, no network call.
+(function(){
+  try{
+    var raw = localStorage.getItem('sb-oxcwfvavvkfhitlbqeyi-auth-token');
+    if (raw){
+      var btn = document.getElementById('navAuthBtn');
+      if (btn){ btn.textContent = 'My Account'; btn.setAttribute('href', 'my-account.html'); }
+    }
+  } catch(e){}
+})();
+</script>
 
 </body>
 </html>
