@@ -759,7 +759,18 @@ function openDetailOverlay(id, e){
   if(!el) return;
   el.classList.add('open');
   el.scrollTop=0;
+  // This page's real scrolling element is <html>, not <body> — setting
+  // overflow:hidden on body alone never actually blocked the background
+  // from scrolling. Lock both.
+  document.documentElement.style.overflow='hidden';
   document.body.style.overflow='hidden';
+  // The homepage uses Lenis for smooth-scrolling, which intercepts every
+  // wheel event globally, and even its own stop() still swallows each one
+  // (preventDefault + return) instead of releasing it back to the browser.
+  // So fully tear it down here (see __fsStopLenis above) rather than just
+  // pausing it — otherwise neither the overlay nor the page behind it could
+  // scroll at all.
+  if (window.__fsStopLenis) window.__fsStopLenis();
   if(location.hash!=='#'+id){
     history.pushState({detail:id}, '', '#'+id);
   }
@@ -768,7 +779,9 @@ function closeDetailOverlay(id){
   var el=document.getElementById(id);
   if(!el) return;
   el.classList.remove('open');
+  document.documentElement.style.overflow='';
   document.body.style.overflow='';
+  if (window.__fsStartLenis) window.__fsStartLenis();
 }
 function backFromDetailOverlay(id){
   if(location.hash==='#'+id){
@@ -1370,9 +1383,37 @@ function backFromYoutubeAutomation(){ backFromDetailOverlay('youtube-automation-
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (typeof Lenis === 'undefined') return;
   document.documentElement.style.scrollBehavior = 'auto';
-  var lenis = new Lenis({ duration: 1.1, smoothWheel: true, syncTouch: false });
-  function raf(time){ lenis.raf(time); requestAnimationFrame(raf); }
-  requestAnimationFrame(raf);
+  var rafId = null;
+
+  function startLenis(){
+    // Idempotent: closeDetailOverlay() is called once per overlay id on
+    // back/popstate even when only one of the three was actually open, so
+    // this can be asked to "start" several times in a row — never create a
+    // second instance (and leak its raf loop) while one is already running.
+    if (window.__fsLenis) return;
+    var lenis = new Lenis({ duration: 1.1, smoothWheel: true, syncTouch: false });
+    window.__fsLenis = lenis;
+    function raf(time){ lenis.raf(time); rafId = requestAnimationFrame(raf); }
+    rafId = requestAnimationFrame(raf);
+  }
+
+  // The product detail overlays call this to let native scrolling work again.
+  // Lenis's own stop() isn't enough: its wheel handler still runs while
+  // stopped and swallows every wheel event (preventDefault + return) instead
+  // of handing control back to the browser, so neither the overlay nor the
+  // page behind it could scroll at all. destroy() fully removes its
+  // listeners so native scroll (the overlay's own overflow-y:auto) works,
+  // and startLenis() above recreates it cleanly once the overlay closes.
+  window.__fsStopLenis = function(){
+    if (window.__fsLenis){
+      if (rafId) cancelAnimationFrame(rafId);
+      window.__fsLenis.destroy();
+      window.__fsLenis = null;
+    }
+  };
+  window.__fsStartLenis = startLenis;
+
+  startLenis();
   document.addEventListener('click', function(e){
     var a = e.target.closest('a[href^="#"]');
     if (!a) return;
@@ -1381,7 +1422,7 @@ function backFromYoutubeAutomation(){ backFromDetailOverlay('youtube-automation-
     var target = document.querySelector(id);
     if (!target) return;
     e.preventDefault();
-    lenis.scrollTo(target, { offset: -100 });
+    if (window.__fsLenis) window.__fsLenis.scrollTo(target, { offset: -100 });
   });
 })();
 </script>

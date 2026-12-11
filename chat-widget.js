@@ -133,11 +133,17 @@
     EXT_READY = true;
   }).catch(function(){ /* extended KB unavailable — hand-written KB above still answers */ });
 
-  var STOPWORDS = ("the a an is it to of for and or do does my your i you can will in on at with what how when why who does's don't need "+
-    "about this that these those").split(" ");
+  var STOPWORDS = ("the a an is it to of for and or do does my your i you can will in on at with what how when why who which does's don't need "+
+    "about this that these those any me we they both so if then than not no only").split(" ");
 
   function tokenize(s){
     return (s.toLowerCase().match(/[a-z0-9]+/g) || []).filter(function(w){ return w.length > 1 && STOPWORDS.indexOf(w) === -1; });
+  }
+
+  // Very light stemming so "refund"/"refunds", "product"/"products" etc. count
+  // as the same word — queries are user-typed and plurals shouldn't cost a match.
+  function stem(w){
+    return (w.length > 3 && w.charAt(w.length - 1) === 's') ? w.slice(0, -1) : w;
   }
 
   function bestMatch(query){
@@ -145,11 +151,24 @@
     if (!qTokens.length) return null;
     var best = null, bestScore = 0;
     KB.forEach(function(entry){
-      var hay = tokenize(entry.q + " " + entry.k.join(" ") + " " + (entry.product || ""));
+      // Build a de-duplicated set of whole (stemmed) words from the keyword
+      // phrases, instead of looping per-phrase. A phrase that repeats
+      // "trading agent" across several wordings must NOT get to count that
+      // match multiple times — that's what let a generic description entry
+      // out-score a specific one (e.g. "which broker..." losing to "what
+      // does X do"). A single confident keyword hit (+3) is enough on its
+      // own to clear the match threshold below.
+      var kWords = {};
+      entry.k.forEach(function(phrase){
+        tokenize(phrase).forEach(function(w){ kWords[stem(w)] = true; });
+      });
+      var haySet = {};
+      tokenize(entry.q + " " + entry.k.join(" ") + " " + (entry.product || "")).forEach(function(w){ haySet[stem(w)] = true; });
       var score = 0;
       qTokens.forEach(function(t){
-        entry.k.forEach(function(phrase){ if (phrase.indexOf(t) !== -1) score += 2; });
-        if (hay.indexOf(t) !== -1) score += 1;
+        var s = stem(t);
+        if (kWords[s]) score += 3;       // whole-word hit in the keyword list — once per token, however many phrases repeat it
+        else if (haySet[s]) score += 1;  // weaker fallback: appears anywhere in q/k/product
       });
       if (score > bestScore){ bestScore = score; best = entry; }
     });
