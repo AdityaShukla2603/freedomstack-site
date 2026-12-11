@@ -890,7 +890,14 @@ function backFromYoutubeAutomation(){ backFromDetailOverlay('youtube-automation-
     if('IntersectionObserver' in window){
       var vio=new IntersectionObserver(function(entries){
         entries.forEach(function(e){
+          var wasInView=inView;
           inView = e.isIntersecting;
+          if(inView && !wasInView){
+            // Every time someone reaches this section — a nav-bar click to
+            // "How it works", or just scrolling to it — restart the clip
+            // from the top so it always plays the full loop from frame one.
+            howVideo.currentTime = 0;
+          }
           applySound();
           ensurePlaying();
         });
