@@ -90,9 +90,18 @@
   <div class="wrap">
     <div class="section-title">What's inside FreedomStack</div>
     <div class="section-sub">Every module below is live today. No waitlists — buy once, and your AI builds all of it inside your own chat.</div>
-    <div class="wstage" id="roadmapStage">
-      <div class="wtrack" id="roadmapTrack">
-        <div class="rcard live" data-i="0">
+
+    <div class="pshowcase">
+      <div class="pshowcase-media glass">
+        <!-- Replace this block with the real teaser, e.g.:
+        <video autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover;display:block;">
+          <source src="career-choice-teaser.mp4" type="video/mp4">
+        </video>
+        -->
+        ▶ 50–60s teaser goes here — drop in career-choice-teaser.mp4
+      </div>
+      <div class="pshowcase-card">
+        <div class="rcard live solo" data-i="0">
           <div class="rcard-inner">
             <div class="rcard-face front glass">
               <div class="badge"><span class="badge-dot"></span>Live now</div>
@@ -107,7 +116,22 @@
             </div>
           </div>
         </div>
-        <div class="rcard live" data-i="1">
+        <p class="pshowcase-hook">Your AI career copilot — finds jobs, tailors your CV, and tracks every application for you.</p>
+        <button type="button" class="cta-btn" onclick="openDetailOverlayAt('career-choice-detail','career-choice-demo',event)">Watch Full Product Demo</button>
+      </div>
+    </div>
+
+    <div class="pshowcase">
+      <div class="pshowcase-media glass">
+        <!-- Replace this block with the real teaser, e.g.:
+        <video autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover;display:block;">
+          <source src="youtube-automation-teaser.mp4" type="video/mp4">
+        </video>
+        -->
+        ▶ 50–60s teaser goes here — drop in youtube-automation-teaser.mp4
+      </div>
+      <div class="pshowcase-card">
+        <div class="rcard live solo" data-i="1">
           <div class="rcard-inner">
             <div class="rcard-face front glass">
               <div class="badge"><span class="badge-dot"></span>Live now</div>
@@ -122,7 +146,22 @@
             </div>
           </div>
         </div>
-        <div class="rcard live" data-i="2">
+        <p class="pshowcase-hook">Your AI YouTube Automation Builder — scripts, edits and plans your next upload, every single week.</p>
+        <button type="button" class="cta-btn" onclick="openDetailOverlayAt('youtube-automation-detail','youtube-automation-demo',event)">Watch Full Product Demo</button>
+      </div>
+    </div>
+
+    <div class="pshowcase">
+      <div class="pshowcase-media glass">
+        <!-- Replace this block with the real teaser, e.g.:
+        <video autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover;display:block;">
+          <source src="trading-automation-teaser.mp4" type="video/mp4">
+        </video>
+        -->
+        ▶ 50–60s teaser goes here — drop in trading-automation-teaser.mp4
+      </div>
+      <div class="pshowcase-card">
+        <div class="rcard live solo" data-i="2">
           <div class="rcard-inner">
             <div class="rcard-face front glass">
               <div class="badge"><span class="badge-dot"></span>Live now</div>
@@ -137,12 +176,10 @@
             </div>
           </div>
         </div>
+        <p class="pshowcase-hook">Your AI trading co-pilot — 50+ strategies tested live on the real market, every single day.</p>
+        <button type="button" class="cta-btn" onclick="openDetailOverlayAt('trading-automation-detail','trading-automation-demo',event)">Watch Full Product Demo</button>
       </div>
-      <div class="wnav-btn wnav-prev" id="roadmapPrev">‹</div>
-      <div class="wnav-btn wnav-next" id="roadmapNext">›</div>
     </div>
-    <div class="wdots" id="roadmapDots"></div>
-    <div class="whint">Reaches the center and flips on its own · hover to pause · drag or use the arrows</div>
   </div>
 </section>
 
@@ -231,7 +268,7 @@
     </div>
   </div>
 
-  <div class="wrap" id="demo" style="margin-top:56px;">
+  <div class="wrap" id="career-choice-demo" style="margin-top:56px;">
     <div class="section-title">See Career Choice in action</div>
     <div class="section-sub">Every feature above, shown inside the real dashboard.</div>
     <div class="glass" style="max-width:780px; margin:0 auto; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:14px;">
@@ -530,6 +567,19 @@
     <div class="glass" style="max-width:900px; margin:28px auto 0; padding:24px 28px; text-align:left; border-color:rgba(255,215,130,.3);">
       <div style="font-size:12px; color:var(--gold2); font-weight:800; letter-spacing:.04em; margin-bottom:8px;">⚠️ ONE RULE IN BOTH OPTIONS</div>
       <p style="font-size:14px; color:var(--text); line-height:1.65; margin:0;">Content creation and the final check always stay in your hands. Fully automating that away would cost you the one thing that actually protects your channel: the chance to look at what's about to go out under your name. So whether you're on Option 1 (you create) or Option 2 (it's created for you), review and upload is a deliberate human step, never a skipped one — watch it, make any changes you want on your own system, then approve it. It's a small step, but it's what keeps you in control as the owner, keeps you compliant with YouTube's own policies, and protects the channel's growth long-term.</p>
+    </div>
+  </div>
+
+  <div class="wrap" id="youtube-automation-demo" style="margin-top:56px;">
+    <div class="section-title">See YouTube Automation in action</div>
+    <div class="section-sub">Every feature above, shown inside the real dashboard.</div>
+    <div class="glass" style="max-width:780px; margin:0 auto; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:14px;">
+      <!-- Replace this block with your real embed, e.g.:
+      <video controls loop playsinline poster="thumbnail.jpg" style="width:100%;height:100%;border-radius:16px; object-fit:cover;">
+        <source src="youtube-automation-demo-full.mp4" type="video/mp4">
+      </video>
+      -->
+      ▶ Full product demo goes here — drop in youtube-automation-demo-full.mp4
     </div>
   </div>
 
@@ -1193,56 +1243,40 @@ function backFromYoutubeAutomation(){ backFromDetailOverlay('youtube-automation-
 </script>
 
 <script>
+// Each "What's inside" product block now shows a single standalone flip
+// card (no more carousel/rotation) — but keeps the same shiny-glass look,
+// the cursor-tracking ring glow, and the automatic flip-to-back-and-back
+// sequence the old carousel cards had. One independent instance per card.
 (function(){
-  var stage = document.getElementById('roadmapStage');
-  if(!stage) return;
-  var track = document.getElementById('roadmapTrack');
-  var cards = Array.prototype.slice.call(track.querySelectorAll('.rcard'));
-  var n = cards.length;
-  var current = 0;
-  var radius = 320;
-  var dotsWrap = document.getElementById('roadmapDots');
-
-  cards.forEach(function(_, i){
-    var d = document.createElement('div');
-    d.className = 'wdot' + (i===0?' active':'');
-    d.addEventListener('click', function(){ userInteract(); goTo(i); });
-    dotsWrap.appendChild(d);
-  });
-  var dotEls = dotsWrap.children;
-
-  function updateRadius(){
-    var w = stage.getBoundingClientRect().width;
-    radius = Math.max(160, Math.min(320, w * 0.34));
-  }
-
-  function layout(){
-    cards.forEach(function(card, i){
-      var angle = ((i - current) / n) * Math.PI * 2;
-      var x = Math.sin(angle) * radius;
-      var z = Math.cos(angle) * radius - radius;
-      var scale = (z + radius*2) / (radius*2);
-      scale = 0.55 + scale*0.45;
-      var rotY = angle * (180/Math.PI) * -1;
-      var opacity = Math.max(0.2, Math.min(1, 0.3 + scale*0.7));
-      card.style.transform = 'translate(-50%,-50%) translateX('+x+'px) translateZ('+z+'px) rotateY('+rotY+'deg) scale('+scale+')';
-      card.style.zIndex = Math.round(z);
-      card.style.opacity = opacity;
-      card.style.filter = i===current ? 'none' : 'blur(2px) saturate(.7) brightness(.75)';
-      card.classList.toggle('is-current-hover', false);
-      if(i!==current) card.classList.remove('flipped');
-    });
-    Array.prototype.forEach.call(dotEls, function(d,i){ d.className = 'wdot' + (i===current?' active':''); });
-  }
-
-  function goTo(i){ current = ((i % n) + n) % n; layout(); restartAutoSequence(); }
-
-  document.getElementById('roadmapNext').addEventListener('click', function(){ userInteract(); goTo(current+1); });
-  document.getElementById('roadmapPrev').addEventListener('click', function(){ userInteract(); goTo(current-1); });
-
-  // cursor glow + magnetic ring, per card
-  cards.forEach(function(card, ci){
+  function initSoloFlipCard(card){
     var ring = card.querySelector('.rcard-ring');
+    var AUTO_FLIP_DELAY = 1500;   // time showing the front before flipping to reveal the back
+    var AUTO_UNFLIP_DELAY = 4200; // time showing the back before flipping to front again
+    var AUTO_CYCLE_DELAY = 5000;  // total time between the start of one flip and the next
+    var autoTimers = [];
+    var autoplayActive = false;
+    var paused = false;
+
+    function clearAutoTimers(){ autoTimers.forEach(clearTimeout); autoTimers = []; }
+
+    function scheduleAutoSequence(){
+      clearAutoTimers();
+      if(!autoplayActive || paused) return;
+      autoTimers.push(setTimeout(function(){
+        if(!autoplayActive || paused) return;
+        card.classList.add('flipped');
+        autoTimers.push(setTimeout(function(){
+          if(!autoplayActive || paused) return;
+          card.classList.remove('flipped');
+          autoTimers.push(setTimeout(function(){
+            if(!autoplayActive || paused) return;
+            scheduleAutoSequence();
+          }, AUTO_CYCLE_DELAY - AUTO_UNFLIP_DELAY));
+        }, AUTO_UNFLIP_DELAY - AUTO_FLIP_DELAY));
+      }, AUTO_FLIP_DELAY));
+    }
+
+    // cursor glow + magnetic ring
     card.addEventListener('mousemove', function(e){
       var r = card.getBoundingClientRect();
       var mx = ((e.clientX - r.left) / r.width) * 100;
@@ -1254,107 +1288,52 @@ function backFromYoutubeAutomation(){ backFromDetailOverlay('youtube-automation-
         ring.style.transform = 'rotate(-10deg) translate('+(rx*8)+'px,'+(ry*5)+'px)';
       }
     });
+    card.addEventListener('mouseenter', function(){
+      card.classList.add('is-current-hover');
+      paused = true; clearAutoTimers();
+    });
     card.addEventListener('mouseleave', function(){
+      card.classList.remove('is-current-hover');
       if(ring) ring.style.transform = 'rotate(-10deg)';
+      paused = false; scheduleAutoSequence();
     });
     card.addEventListener('click', function(e){
-      if(didDrag){ didDrag=false; return; }
       if(e.target.closest('.rcard-cta')) return;
-      userInteract();
-      if(ci !== current){ goTo(ci); return; }
+      paused = true; clearAutoTimers();
       card.classList.toggle('flipped');
+      clearTimeout(card.__resumeTimer);
+      card.__resumeTimer = setTimeout(function(){ paused = false; scheduleAutoSequence(); }, 4500);
     });
-  });
 
-  // drag to rotate
-  var dragging=false, startX=0, startCurrent=0, didDrag=false;
-  stage.addEventListener('mousedown', function(e){ dragging=true; didDrag=false; startX=e.clientX; startCurrent=current; });
-  window.addEventListener('mousemove', function(e){
-    if(!dragging) return;
-    var dx = e.clientX - startX;
-    if(Math.abs(dx) > 12) didDrag = true;
-    if(Math.abs(dx) > 70){ userInteract(); goTo(startCurrent + (dx<0?1:-1)); dragging=false; }
-  });
-  window.addEventListener('mouseup', function(){ dragging=false; });
-
-  var touchStartX = null;
-  stage.addEventListener('touchstart', function(e){ touchStartX = e.touches[0].clientX; }, {passive:true});
-  stage.addEventListener('touchend', function(e){
-    if(touchStartX===null) return;
-    var dx = e.changedTouches[0].clientX - touchStartX;
-    if(Math.abs(dx) > 40){ userInteract(); goTo(current + (dx<0?1:-1)); }
-    touchStartX = null;
-  }, {passive:true});
-
-  // ---- automatic sequence: rotate to center, flip, show CTA, flip back, rotate on ----
-  var AUTO_FLIP_DELAY = 1500;   // time centered before flipping to reveal the back
-  var AUTO_UNFLIP_DELAY = 4200; // time showing the back before flipping to front again
-  var AUTO_ROTATE_DELAY = 5000; // time before advancing to the next card
-  var autoTimers = [];
-  var autoplayActive = false;
-  var paused = false;
-
-  function clearAutoTimers(){ autoTimers.forEach(clearTimeout); autoTimers = []; }
-
-  function scheduleAutoSequence(){
-    clearAutoTimers();
-    if(!autoplayActive || paused) return;
-    autoTimers.push(setTimeout(function(){
-      if(!autoplayActive || paused) return;
-      cards[current].classList.add('flipped');
-      autoTimers.push(setTimeout(function(){
-        if(!autoplayActive || paused) return;
-        cards[current].classList.remove('flipped');
-        autoTimers.push(setTimeout(function(){
-          if(!autoplayActive || paused) return;
-          goTo(current+1);
-        }, AUTO_ROTATE_DELAY - AUTO_UNFLIP_DELAY));
-      }, AUTO_UNFLIP_DELAY - AUTO_FLIP_DELAY));
-    }, AUTO_FLIP_DELAY));
+    if('IntersectionObserver' in window){
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          if(entry.isIntersecting){
+            if(!autoplayActive){ autoplayActive = true; scheduleAutoSequence(); }
+          } else {
+            autoplayActive = false; clearAutoTimers(); card.classList.remove('flipped');
+          }
+        });
+      }, {threshold:0.4});
+      io.observe(card);
+    } else {
+      autoplayActive = true;
+      scheduleAutoSequence();
+    }
   }
 
-  function restartAutoSequence(){ if(autoplayActive && !paused) scheduleAutoSequence(); }
-
-  function userInteract(){
-    // a manual action pauses the automatic loop briefly so the person can look around
-    paused = true;
-    clearAutoTimers();
-    cards[current].classList.remove('flipped');
-    clearTimeout(window.__roadmapResumeTimer);
-    window.__roadmapResumeTimer = setTimeout(function(){ paused = false; scheduleAutoSequence(); }, 4500);
-  }
-
-  stage.addEventListener('mouseenter', function(){
-    stage.classList.add('has-hover');
-    cards[current].classList.add('is-current-hover');
-    paused = true; clearAutoTimers();
-  });
-  stage.addEventListener('mouseleave', function(){
-    stage.classList.remove('has-hover');
-    cards.forEach(function(c){ c.classList.remove('is-current-hover'); });
-    paused = false; scheduleAutoSequence();
-  });
-
-  updateRadius();
-  layout();
-  window.addEventListener('resize', function(){ updateRadius(); layout(); });
-
-  if('IntersectionObserver' in window){
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(entry){
-        if(entry.isIntersecting){
-          if(!autoplayActive){ autoplayActive = true; scheduleAutoSequence(); }
-        } else {
-          autoplayActive = false; clearAutoTimers();
-        }
-      });
-    }, {threshold:0.4});
-    io.observe(stage);
-  } else {
-    autoplayActive = true;
-    scheduleAutoSequence();
-  }
+  Array.prototype.forEach.call(document.querySelectorAll('.rcard.solo'), initSoloFlipCard);
 })();
+
+// Opens a product's detail overlay already scrolled to one of its inner
+// sections (here, its full-demo block) instead of landing at the top.
+function openDetailOverlayAt(overlayId, anchorId, e){
+  openDetailOverlay(overlayId, e);
+  setTimeout(function(){
+    var target = document.getElementById(anchorId);
+    if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+  }, 30);
+}
 </script>
 
 <script>
