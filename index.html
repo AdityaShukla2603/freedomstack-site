@@ -151,18 +151,12 @@
       </div>
       <div class="pshowcase-body">
         <div class="pshowcase-media">
-          <!-- Replace this whole block with the real demo video once it's ready, e.g.:
-          <video controls poster="youtube-automation-teaser-poster.jpg" style="width:100%;height:100%;object-fit:cover;display:block;">
+          <video id="ytTeaserVideo" loop playsinline muted style="width:100%; height:100%; object-fit:cover; display:block;">
             <source src="youtube-automation-teaser.mp4" type="video/mp4">
           </video>
-          -->
-          <div class="pshowcase-media-art"><div class="rcard-icon-stage"><div class="rcard-ring" aria-hidden="true"></div><img src="icon-youtube-builder.png" alt="" class="rcard-icon-img"></div></div>
-          <button type="button" class="pshowcase-play" tabindex="-1" aria-hidden="true">▶</button>
-          <div class="pshowcase-controls">
-            <span class="pm-time">0:00 / 0:00</span>
-            <div class="pm-bar"></div>
-            <span class="pm-icons">CC 🔊 ⚙ ⛶</span>
-          </div>
+          <button id="ytTeaserMuteBtn" type="button" aria-label="Unmute video" title="Unmute" style="position:absolute; right:10px; bottom:10px; width:28px; height:28px; border-radius:50%; border:none; background:rgba(0,0,0,.55); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; backdrop-filter:blur(4px); z-index:2; padding:0;">
+            <svg id="ytTeaserMuteIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"></svg>
+          </button>
         </div>
         <div class="pshowcase-cardcol">
           <div class="pshowcase-cardwrap">
@@ -1039,6 +1033,7 @@ function backFromYoutubeAutomation(){ backFromDetailOverlay('youtube-automation-
 
   initScrollSoundVideo(document.getElementById('howVideo'), document.getElementById('howVideoMuteBtn'), document.getElementById('howVideoMuteIcon'));
   initScrollSoundVideo(document.getElementById('ccTeaserVideo'), document.getElementById('ccTeaserMuteBtn'), document.getElementById('ccTeaserMuteIcon'));
+  initScrollSoundVideo(document.getElementById('ytTeaserVideo'), document.getElementById('ytTeaserMuteBtn'), document.getElementById('ytTeaserMuteIcon'));
 
   var glow=document.getElementById('cursorGlow');
   var gx=innerWidth/2, gy=innerHeight/2, mx=gx, my=gy;
