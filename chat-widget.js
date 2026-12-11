@@ -188,11 +188,23 @@
     return scored.slice(0, n || 3).map(function(s){ return s.entry; });
   }
 
+  // A random per-browser-tab id (not tied to any identity) so logged
+  // conversations can be grouped into one chat thread for review, without
+  // storing anything personal.
+  function getSessionId(){
+    try {
+      var id = sessionStorage.getItem('fsGenieSession');
+      if (!id){ id = 'g_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('fsGenieSession', id); }
+      return id;
+    } catch(e){ return null; }
+  }
+
   function askGenie(text, onReply, onFail){
     var matches = bestMatches(text, 3);
     var payload = {
       messages: history.concat([{ role: 'user', content: text }]).slice(-10),
-      kb: matches.map(function(m){ return { q: m.q, a: m.a }; })
+      kb: matches.map(function(m){ return { q: m.q, a: m.a }; }),
+      session_id: getSessionId()
     };
     // Backend can take up to ~6s on Gemini + ~8s on Groq if Gemini times out
     // first, so this needs real headroom over that combined worst case.
