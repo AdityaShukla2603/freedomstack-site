@@ -1485,13 +1485,13 @@
 "id": "TA-048",
 "product": "Trading Agent",
 "q": "Which broker is supported?",
-"a": "FYERS is the broker documented as fully wired in the reference setup. Verify any other broker with support before buying or hosting."
+"a": "Any broker with algo/API trading access can work — it's not limited to FYERS. FYERS is just the easy, pre-wired default that's already running daily in the reference setup; for any other broker, the broker layer is a small adapter file your AI assistant can help build."
 },
 {
 "id": "TA-049",
 "product": "Trading Agent",
 "q": "Can I use Zerodha, Upstox or an international broker?",
-"a": "The supplied reference does not verify those integrations. Confirm the specific broker, market and release with support before assuming compatibility."
+"a": "Yes, as long as it offers algo/API trading access. FYERS is just the easy, pre-built default — Zerodha, Upstox, Angel One, Dhan or others all work in principle, you'd just need the broker-adapter file built (your AI assistant can help). The system itself is built around NSE/BSE cash equities, so an international broker would need to cover those markets."
 },
 {
 "id": "TA-050",

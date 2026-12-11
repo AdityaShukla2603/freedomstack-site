@@ -90,7 +90,7 @@
     { q: "Is Trading Agent legal / are you a SEBI-registered adviser?", k: ["sebi","legal","investment advice","registered adviser","compliance"],
       a: "This is a research and paper-trading framework, not investment advice, and we are not SEBI-registered investment advisers. For anything about reselling it or operating it for other people, please email support@freedomstack.in — that's a regulatory question we'd rather have Aditya answer directly than risk giving you an incomplete answer here." },
     { q: "What broker does Trading Agent support?", k: ["broker","fyers","zerodha","upstox","angel one","dhan"],
-      a: "FYERS is supported and running daily today. Upstox and Angel One are planned next; Zerodha and Dhan are planned but need a paid data-API plan on those platforms. If your broker isn't listed, the broker layer is one small adapter file your AI assistant can help build." },
+      a: "Any broker that offers algo/API trading access works — it's not limited to one. FYERS is the easy, recommended default since it's already fully wired and running daily in the reference setup; for any other broker (Zerodha, Upstox, Angel One, Dhan, etc.) with API access, the broker layer is one small adapter file, and your AI assistant can help you build it." },
     { q: "What server do I need for Trading Agent?", k: ["server","aws","lightsail","hosting cost"],
       a: "An AWS Lightsail server (Ubuntu 24.04, 2GB RAM, Mumbai region) — about $10–12/month, a real ongoing cost separate from the one-time ₹149 purchase." },
     { q: "Do I need trading experience or a lot of capital?", k: ["trading experience","how much capital","need to know trading"],
@@ -146,6 +146,15 @@
     return (w.length > 3 && w.charAt(w.length - 1) === 's') ? w.slice(0, -1) : w;
   }
 
+  // Product names (and generic site words) appear in almost every entry about
+  // that product, so a keyword-list hit on one of these carries much weaker
+  // disambiguating signal than a real distinguishing word like "broker" or
+  // "refund". Capping their weight is what lets a specific entry beat a
+  // generic one when a query mentions the product by name (which almost
+  // every real question does) — without this, "which broker does trading
+  // agent support" loses to "what does trading agent do" on a raw score tie.
+  var PRODUCT_WORDS = { trading:1, agent:1, career:1, choice:1, youtube:1, automation:1, builder:1, bundle:1 };
+
   function bestMatch(query){
     var qTokens = tokenize(query);
     if (!qTokens.length) return null;
@@ -167,8 +176,8 @@
       var score = 0;
       qTokens.forEach(function(t){
         var s = stem(t);
-        if (kWords[s]) score += 3;       // whole-word hit in the keyword list — once per token, however many phrases repeat it
-        else if (haySet[s]) score += 1;  // weaker fallback: appears anywhere in q/k/product
+        if (kWords[s]) score += PRODUCT_WORDS[s] ? 2 : 3;  // whole-word hit — capped for product/generic words, full weight for real distinguishing keywords
+        else if (haySet[s]) score += 1;                     // weaker fallback: appears anywhere in q/k/product
       });
       if (score > bestScore){ bestScore = score; best = entry; }
     });
