@@ -293,7 +293,7 @@
       linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.02) 45%, rgba(0,0,0,.05) 100%),
       rgba(18,14,9,.42);
     border:1px solid rgba(255,255,255,.16);
-    backdrop-filter:blur(22px) saturate(160%); -webkit-backdrop-filter:blur(22px) saturate(160%);
+    backdrop-filter:blur(14px) saturate(150%); -webkit-backdrop-filter:blur(14px) saturate(150%);
     box-shadow:
       inset 0 1px 0 rgba(255,255,255,.22),
       inset 0 -1px 0 rgba(0,0,0,.3),
@@ -305,9 +305,15 @@
   }
   /* the same thin top highlight + top-left radial sheen the navbar pill
      uses — makes the glass actually read as glass against this section's
-     mostly-flat surroundings, not just a blur with no visible light — plus
-     the same gold halo + looping diagonal shimmer the flip-cards have,
-     so the whole box reads as "lit up" the same way the card does. */
+     mostly-flat surroundings, not just a blur with no visible light. The
+     gold halo above gives the "lit up" look; the moving shimmer itself
+     comes from the .liquid-sheen span already placed inside each section
+     (a transform-based sweep, same as the navbar) rather than a second,
+     heavier background-position animation here — animating a gradient's
+     background-position forces a full repaint of this whole (large) box
+     every frame, which was the actual cause of the video/scroll stutter
+     reported after this was first added; transform animations are
+     GPU-composited and essentially free by comparison. */
   .pshowcase-section::before{
     content:""; position:absolute; z-index:1; top:0; left:10%; right:10%; height:1px;
     background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
@@ -315,19 +321,7 @@
   }
   .pshowcase-section::after{
     content:""; position:absolute; z-index:1; inset:0; border-radius:inherit; pointer-events:none;
-    background:
-      radial-gradient(120% 140% at 15% -30%, rgba(255,255,255,.12), transparent 55%),
-      linear-gradient(115deg, transparent 40%, rgba(255,255,255,.4) 50%, transparent 60%);
-    background-size:100% 100%, 220% 220%;
-    mix-blend-mode:overlay;
-    animation:pshowcaseShimmer 4.5s ease-in-out infinite;
-  }
-  @keyframes pshowcaseShimmer{
-    0%{background-position:0 0, -120% -120%;}
-    55%,100%{background-position:0 0, 120% 120%;}
-  }
-  @media (prefers-reduced-motion: reduce){
-    .pshowcase-section::after{animation:none;}
+    background:radial-gradient(120% 140% at 15% -30%, rgba(255,255,255,.12), transparent 55%);
   }
   .pshowcase-section > *{position:relative; z-index:2;}
   .pshowcase-section:last-child{margin-bottom:0;}
