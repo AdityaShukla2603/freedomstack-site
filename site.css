@@ -349,6 +349,11 @@
      the card itself (still centered) is shown. */
   @media (max-width:700px){
     .pshowcase-peek{display:none;}
+    .pshowcase-eyebrow{gap:8px; font-size:11px;}
+    .pshowcase-eyebrow::before, .pshowcase-eyebrow::after{width:14px; flex:none;}
+  }
+  @media (max-width:480px){
+    .pshowcase-eyebrow::before, .pshowcase-eyebrow::after{display:none;}
   }
   .pshowcase-dots{display:flex; gap:8px; justify-content:center; margin-top:20px;}
   .pshowcase-dots .dot{width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.18);}
