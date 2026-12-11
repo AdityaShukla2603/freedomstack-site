@@ -222,7 +222,14 @@ document.getElementById('details-form').addEventListener('submit', function(e){
   doSignUp(name, email, password).then(function(res){
     btn.disabled = false; btn.textContent = 'Create account';
     if (res.error){
-      showError('details-error', res.error.message || 'Could not create your account. Please try again.');
+      var msg = (res.error.message || '').toLowerCase();
+      if (msg.indexOf('rate limit') !== -1){
+        showError('details-error', 'Too many signups attempted in a short time — please wait a few minutes and try again.');
+      } else if (msg.indexOf('already registered') !== -1 || msg.indexOf('already exists') !== -1 || msg.indexOf('user already') !== -1){
+        showError('details-error', 'An account with that email already exists. Try logging in instead.');
+      } else {
+        showError('details-error', 'Could not create your account. Please try again.');
+      }
       return;
     }
     // If email confirmation is off in the project, signUp() returns an
