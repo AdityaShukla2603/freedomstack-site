@@ -29,37 +29,28 @@
   .btn{width:100%; background:linear-gradient(100deg,var(--gold1),var(--gold2) 60%,var(--gold3)); color:#1a1304; border:none; padding:13px 20px; border-radius:999px; font-weight:800; font-size:15px; cursor:pointer; margin-top:6px;}
   .btn:disabled{opacity:.6; cursor:default;}
   .foot{text-align:center; font-size:13px; color:var(--muted); margin-top:18px;}
-  .step{display:none;}
-  .step.active{display:block;}
-  .resend{font-size:13px; color:var(--muted); text-align:center; margin-top:14px;}
-  .resend a{cursor:pointer;}
-  .icon-mail{font-size:38px; text-align:center; margin-bottom:14px;}
+  .foot-row{display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-top:4px;}
+  .foot-row a{cursor:pointer;}
 </style>
 </head>
 <body>
 <div class="card">
   <a href="index.html" class="brand"><span class="dot"></span>FreedomStack</a>
 
-  <div class="step active" id="step-email">
-    <h1>Log in</h1>
-    <p class="sub">We'll email you a link — no password needed.</p>
-    <form id="email-form" novalidate>
-      <label class="field">Email Address
-        <input type="email" id="li-email" autocomplete="email" required>
-      </label>
-      <p class="error" id="email-error"></p>
-      <button type="submit" class="btn" id="email-submit">Send me the link</button>
-    </form>
-    <p class="foot">New here? <a href="signup.html">Create a free account</a></p>
-  </div>
-
-  <div class="step" id="step-sent">
-    <div class="icon-mail">📬</div>
-    <h1>Check your email</h1>
-    <p class="sub" id="sent-sub">We sent a link to your inbox. Click it to log in.</p>
-    <p class="sub" style="margin-top:-10px; font-size:12.5px;">It may open in a new tab — once it does, this page will move on by itself.</p>
-    <p class="resend">Didn't get it? <a id="resend-link">Send it again</a></p>
-  </div>
+  <h1>Log in</h1>
+  <p class="sub">Your email and password — straight to My Account.</p>
+  <form id="login-form" novalidate>
+    <label class="field">Email Address
+      <input type="email" id="li-email" autocomplete="email" required>
+    </label>
+    <label class="field">Password
+      <input type="password" id="li-password" autocomplete="current-password" required>
+    </label>
+    <p class="error" id="login-error"></p>
+    <button type="submit" class="btn" id="login-submit">Log In</button>
+    <p class="foot-row"><a id="forgot-link">Forgot password?</a></p>
+  </form>
+  <p class="foot">New here? <a href="signup.html">Create a free account</a></p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -68,9 +59,7 @@ var SUPABASE_URL = "https://oxcwfvavvkfhitlbqeyi.supabase.co";
 var SUPABASE_KEY = "sb_publishable_voPj2AaLFE2g_1Oo6Joyhw_69R-80Eb";
 var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// If a session already exists (or appears — e.g. the user clicked the
-// magic-link in a different tab, which Supabase syncs back to this one),
-// jump straight to My Account instead of sitting on this form.
+// If a session already exists, skip straight to My Account.
 supabase.auth.getSession().then(function(res){
   if (res.data && res.data.session){ window.location.replace('my-account.html'); }
 });
@@ -78,12 +67,6 @@ supabase.auth.onAuthStateChange(function(event, session){
   if (session && session.user){ window.location.replace('my-account.html'); }
 });
 
-var email = "";
-
-function showStep(id){
-  document.querySelectorAll('.step').forEach(function(s){ s.classList.remove('active'); });
-  document.getElementById(id).classList.add('active');
-}
 function showError(elId, msg){
   var el = document.getElementById(elId);
   el.textContent = msg;
@@ -93,43 +76,51 @@ function clearError(elId){
   document.getElementById(elId).style.display = 'none';
 }
 
-function sendLink(addr){
-  return supabase.auth.signInWithOtp({
-    email: addr,
-    options: {
-      shouldCreateUser: false,
-      emailRedirectTo: window.location.origin + '/my-account.html'
-    }
-  });
-}
-
-document.getElementById('email-form').addEventListener('submit', function(e){
+document.getElementById('login-form').addEventListener('submit', function(e){
   e.preventDefault();
-  clearError('email-error');
-  email = document.getElementById('li-email').value.trim();
-  if (!email){
-    showError('email-error', 'Please enter your email.');
+  clearError('login-error');
+  var email = document.getElementById('li-email').value.trim();
+  var password = document.getElementById('li-password').value;
+  if (!email || !password){
+    showError('login-error', 'Please enter your email and password.');
     return;
   }
-  var btn = document.getElementById('email-submit');
-  btn.disabled = true; btn.textContent = 'Sending…';
-  sendLink(email).then(function(res){
-    btn.disabled = false; btn.textContent = 'Send me the link';
+  var btn = document.getElementById('login-submit');
+  btn.disabled = true; btn.textContent = 'Logging in…';
+  supabase.auth.signInWithPassword({ email:email, password:password }).then(function(res){
     if (res.error){
-      showError('email-error', 'No account found with that email, or we could not send the link. Try signing up instead.');
+      btn.disabled = false; btn.textContent = 'Log In';
+      var msg = res.error.message || 'Could not log in.';
+      if (/confirm/i.test(msg)){
+        showError('login-error', 'Please confirm your email first — check the inbox from when you signed up.');
+      } else {
+        showError('login-error', 'Incorrect email or password.');
+      }
       return;
     }
-    document.getElementById('sent-sub').textContent = 'We sent a link to ' + email + '. Click it to log in.';
-    showStep('step-sent');
+    window.location.replace('my-account.html');
   }).catch(function(){
-    btn.disabled = false; btn.textContent = 'Send me the link';
-    showError('email-error', 'Something went wrong. Please try again.');
+    btn.disabled = false; btn.textContent = 'Log In';
+    showError('login-error', 'Something went wrong. Please try again.');
   });
 });
 
-document.getElementById('resend-link').addEventListener('click', function(){
-  if (!email) return;
-  sendLink(email);
+document.getElementById('forgot-link').addEventListener('click', function(){
+  var email = document.getElementById('li-email').value.trim();
+  if (!email){
+    showError('login-error', 'Enter your email above first, then click "Forgot password?" again.');
+    return;
+  }
+  clearError('login-error');
+  supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/reset-password.html' }).then(function(res){
+    if (res.error){
+      showError('login-error', 'Could not send a reset link. Please try again.');
+      return;
+    }
+    showError('login-error', '');
+    document.getElementById('login-error').style.display = 'none';
+    alert('If an account exists for ' + email + ', a password reset link has been sent.');
+  });
 });
 </script>
 </body>

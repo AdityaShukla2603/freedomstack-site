@@ -51,20 +51,22 @@
       </label>
       <label class="field">Email Address
         <input type="email" id="su-email" autocomplete="email" required>
-        <span class="hint">We'll email you a link to finish creating your account — no password needed.</span>
+      </label>
+      <label class="field">Password
+        <input type="password" id="su-password" autocomplete="new-password" minlength="6" required>
+        <span class="hint">At least 6 characters.</span>
       </label>
       <p class="error" id="details-error"></p>
-      <button type="submit" class="btn" id="details-submit">Send me the link</button>
+      <button type="submit" class="btn" id="details-submit">Create account</button>
     </form>
     <p class="foot">Already have an account? <a href="login.html">Log in</a></p>
   </div>
 
-  <!-- Step 2: check your email -->
+  <!-- Step 2: confirm your email (only shown if the project requires email confirmation) -->
   <div class="step" id="step-sent">
     <div class="icon-mail">📬</div>
-    <h1>Check your email</h1>
-    <p class="sub" id="sent-sub">We sent a link to your inbox. Click it to finish creating your account.</p>
-    <p class="sub" style="margin-top:-10px; font-size:12.5px;">It may open in a new tab — once it does, this page will move on by itself.</p>
+    <h1>Confirm your email</h1>
+    <p class="sub" id="sent-sub">We sent a confirmation link to your inbox. Click it once to activate your account — after that, you'll just log in with your email and password.</p>
     <p class="resend">Didn't get it? <a id="resend-link">Send it again</a></p>
   </div>
 </div>
@@ -75,9 +77,7 @@ var SUPABASE_URL = "https://oxcwfvavvkfhitlbqeyi.supabase.co";
 var SUPABASE_KEY = "sb_publishable_voPj2AaLFE2g_1Oo6Joyhw_69R-80Eb";
 var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// If a session already exists (or appears — e.g. the user clicked the
-// magic-link in a different tab, which Supabase syncs back to this one),
-// jump straight to My Account instead of sitting on this form.
+// If a session already exists, skip straight to My Account.
 supabase.auth.getSession().then(function(res){
   if (res.data && res.data.session){ window.location.replace('my-account.html'); }
 });
@@ -85,7 +85,7 @@ supabase.auth.onAuthStateChange(function(event, session){
   if (session && session.user){ window.location.replace('my-account.html'); }
 });
 
-var state = { name:"", email:"" };
+var state = { name:"", email:"", password:"" };
 
 function showStep(id){
   document.querySelectorAll('.step').forEach(function(s){ s.classList.remove('active'); });
@@ -100,11 +100,11 @@ function clearError(elId){
   document.getElementById(elId).style.display = 'none';
 }
 
-function sendLink(name, email, btn){
-  return supabase.auth.signInWithOtp({
+function doSignUp(name, email, password){
+  return supabase.auth.signUp({
     email: email,
+    password: password,
     options: {
-      shouldCreateUser: true,
       data: name ? { full_name: name } : undefined,
       emailRedirectTo: window.location.origin + '/my-account.html'
     }
@@ -116,30 +116,42 @@ document.getElementById('details-form').addEventListener('submit', function(e){
   clearError('details-error');
   var name = document.getElementById('su-name').value.trim();
   var email = document.getElementById('su-email').value.trim();
-  if (!name || !email){
-    showError('details-error', 'Please fill in both fields.');
+  var password = document.getElementById('su-password').value;
+  if (!name || !email || !password){
+    showError('details-error', 'Please fill in all fields.');
     return;
   }
-  state = { name:name, email:email };
+  if (password.length < 6){
+    showError('details-error', 'Password must be at least 6 characters.');
+    return;
+  }
+  state = { name:name, email:email, password:password };
   var btn = document.getElementById('details-submit');
-  btn.disabled = true; btn.textContent = 'Sending…';
-  sendLink(name, email, btn).then(function(res){
-    btn.disabled = false; btn.textContent = 'Send me the link';
+  btn.disabled = true; btn.textContent = 'Creating…';
+  doSignUp(name, email, password).then(function(res){
+    btn.disabled = false; btn.textContent = 'Create account';
     if (res.error){
-      showError('details-error', res.error.message || 'Could not send the link. Please try again.');
+      showError('details-error', res.error.message || 'Could not create your account. Please try again.');
       return;
     }
-    document.getElementById('sent-sub').textContent = 'We sent a link to ' + email + '. Click it to finish creating your account.';
+    // If email confirmation is off in the project, signUp() returns an
+    // active session immediately — go straight to My Account. Otherwise
+    // show the "confirm your email" step (one-time, only at signup).
+    if (res.data && res.data.session){
+      window.location.replace('my-account.html');
+      return;
+    }
+    document.getElementById('sent-sub').textContent = 'We sent a confirmation link to ' + email + '. Click it once to activate your account — after that, you\'ll just log in with your email and password.';
     showStep('step-sent');
   }).catch(function(){
-    btn.disabled = false; btn.textContent = 'Send me the link';
+    btn.disabled = false; btn.textContent = 'Create account';
     showError('details-error', 'Something went wrong. Please try again in a moment.');
   });
 });
 
 document.getElementById('resend-link').addEventListener('click', function(){
   if (!state.email) return;
-  sendLink(state.name, state.email);
+  supabase.auth.resend({ type:'signup', email: state.email, options:{ emailRedirectTo: window.location.origin + '/my-account.html' } });
 });
 </script>
 </body>
