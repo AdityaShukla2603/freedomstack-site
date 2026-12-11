@@ -194,8 +194,10 @@
       messages: history.concat([{ role: 'user', content: text }]).slice(-10),
       kb: matches.map(function(m){ return { q: m.q, a: m.a }; })
     };
+    // Backend can take up to ~6s on Gemini + ~8s on Groq if Gemini times out
+    // first, so this needs real headroom over that combined worst case.
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 9000);
+    var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 16000);
     fetch(GENIE_API, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -208,9 +210,15 @@
   }
 
   function bestMatch(query){
+    // This is the LAST-RESORT reply, used only when Genie's AI backend (both
+    // Gemini and Groq) failed. A wrong canned answer here is worse than
+    // admitting "I don't know" — so unlike bestMatches() below (which just
+    // feeds hints to the AI, where a loose guess is harmless), this one
+    // requires at least one real keyword hit, not just a few weak
+    // appears-anywhere-in-the-text coincidences, before it'll answer at all.
     var qTokens = tokenize(query);
     if (!qTokens.length) return null;
-    var best = null, bestScore = 0;
+    var best = null, bestScore = 0, bestHadStrongHit = false;
     KB.forEach(function(entry){
       // Build a de-duplicated set of whole (stemmed) words from the keyword
       // phrases, instead of looping per-phrase. A phrase that repeats
@@ -225,15 +233,17 @@
       });
       var haySet = {};
       tokenize(entry.q + " " + entry.k.join(" ") + " " + (entry.product || "")).forEach(function(w){ haySet[stem(w)] = true; });
-      var score = 0;
+      var score = 0, hadStrongHit = false;
       qTokens.forEach(function(t){
         var s = stem(t);
-        if (kWords[s]) score += PRODUCT_WORDS[s] ? 2 : 3;  // whole-word hit — capped for product/generic words, full weight for real distinguishing keywords
+        if (kWords[s]) { score += PRODUCT_WORDS[s] ? 2 : 3; hadStrongHit = true; }  // whole-word hit — capped for product/generic words, full weight for real distinguishing keywords
         else if (haySet[s]) score += 1;                     // weaker fallback: appears anywhere in q/k/product
       });
-      if (score > bestScore){ bestScore = score; best = entry; }
+      if (score > bestScore){ bestScore = score; best = entry; bestHadStrongHit = hadStrongHit; }
     });
-    return bestScore >= 3 ? best : null;
+    // Require both a decent score AND at least one real keyword hit — never
+    // answer confidently off weak, coincidental word overlaps alone.
+    return (bestScore >= 3 && bestHadStrongHit) ? best : null;
   }
 
   function mailLink(label, questionText){
